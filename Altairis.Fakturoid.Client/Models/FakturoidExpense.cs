@@ -1,3 +1,5 @@
+﻿using System.Text.Json.Serialization;
+
 namespace Altairis.Fakturoid.Client.Models;
 
 /// <summary>
@@ -8,6 +10,7 @@ public class FakturoidExpense {
     /// <summary>
     /// Unique identifier in Fakturoid.
     /// </summary>
+    [FakturoidReadOnly]
     public int Id { get; set; }
 
     /// <summary>
@@ -33,51 +36,60 @@ public class FakturoidExpense {
     /// <summary>
     /// Subject company name.
     /// </summary>
+    [FakturoidReadOnly]
     public string SupplierName { get; set; }
 
     /// <summary>
     /// Subject address street.
     /// </summary>
+    [FakturoidReadOnly]
     public string SupplierStreet { get; set; }
 
     /// <summary>
     /// Subject address city.
     /// </summary>
+    [FakturoidReadOnly]
     public string SupplierCity { get; set; }
 
     /// <summary>
     /// Subject address postal code.
     /// </summary>
+    [FakturoidReadOnly]
     public string SupplierZip { get; set; }
 
     /// <summary>
     /// Subject address country (ISO Code).
     /// </summary>
+    [FakturoidReadOnly]
     public string SupplierCountry { get; set; }
 
     /// <summary>
     /// Subject registration number (IČO).
     /// </summary>
+    [FakturoidReadOnly]
     public string SupplierRegistrationNo { get; set; }
 
     /// <summary>
     /// Subject VAT number (DIČ).
     /// </summary>
+    [FakturoidReadOnly]
     public string SupplierVatNo { get; set; }
 
     /// <summary>
     /// Subject SK DIČ (only for Slovakia, does not start with country code).
     /// </summary>
+    [FakturoidReadOnly]
     public string SupplierLocalVatNo { get; set; }
 
     /// <summary>
     /// Subject ID.
     /// </summary>
-    public int SubjectId { get; set; }
+    public int? SubjectId { get; set; }
 
     /// <summary>
     /// Current state of the expense. Values: open, overdue, paid.
     /// </summary>
+    [FakturoidReadOnly]
     public string Status { get; set; }
 
     /// <summary>
@@ -87,38 +99,45 @@ public class FakturoidExpense {
 
     /// <summary>
     /// Date of issue.
+    /// The caller passes the local calendar date; the time and the DateTimeKind are ignored.
     /// </summary>
+    [JsonConverter(typeof(FakturoidDateConverter))]
     public DateTime? IssuedOn { get; set; }
 
     /// <summary>
     /// Chargeable event date.
     /// </summary>
-    public DateTime TaxableFulfillmentDue { get; set; }
+    [JsonConverter(typeof(FakturoidDateConverter))]
+    public DateTime? TaxableFulfillmentDue { get; set; }
 
     /// <summary>
     /// Date when you received the expense from your supplier.
     /// </summary>
-    public DateTime ReceivedOn { get; set; }
+    [JsonConverter(typeof(FakturoidDateConverter))]
+    public DateTime? ReceivedOn { get; set; }
 
     /// <summary>
     /// Date when the expense becomes overdue.
     /// </summary>
-    public DateTime DueOn { get; set; }
+    [JsonConverter(typeof(FakturoidDateConverter))]
+    public DateTime? DueOn { get; set; }
 
     /// <summary>
     /// Remind the upcoming due date with a Todo. Default: true.
     /// </summary>
-    public bool RemindDueDate { get; set; }
+    public bool? RemindDueDate { get; set; }
 
     /// <summary>
     /// Date when the expense was marked as paid.
     /// </summary>
-    public DateTime PaidOn { get; set; }
+    [FakturoidReadOnly]
+    public DateTime? PaidOn { get; set; }
 
     /// <summary>
     /// Date and time when the expense was locked.
     /// </summary>
-    public DateTime LockedAt { get; set; }
+    [FakturoidReadOnly]
+    public DateTime? LockedAt { get; set; }
 
     /// <summary>
     /// Expense description.
@@ -173,7 +192,7 @@ public class FakturoidExpense {
     /// <summary>
     /// Self-assesment of VAT? Default: false.
     /// </summary>
-    public bool TransferredTaxLiability { get; set; }
+    public bool? TransferredTaxLiability { get; set; }
 
     /// <summary>
     /// Supply code for statement about expenses in reverse charge.
@@ -193,26 +212,41 @@ public class FakturoidExpense {
     /// <summary>
     /// Tax deductible. Default: true.
     /// </summary>
-    public bool TaxDeductible { get; set; }
+    public bool? TaxDeductible { get; set; }
+
+    /// <summary>
+    /// Round the total. Default: false.
+    /// </summary>
+    public bool? RoundTotal { get; set; }
+
+    /// <summary>
+    /// Rounding adjustment amount.
+    /// </summary>
+    [FakturoidReadOnly]
+    public decimal? RoundingAdjustment { get; set; }
 
     /// <summary>
     /// Total without VAT.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? Subtotal { get; set; }
 
     /// <summary>
     /// Total with VAT.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? Total { get; set; }
 
     /// <summary>
     /// Total without VAT in the account currency.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? NativeSubtotal { get; set; }
 
     /// <summary>
     /// Total with VAT in the account currency.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? NativeTotal { get; set; }
 
     /// <summary>
@@ -223,40 +257,53 @@ public class FakturoidExpense {
     /// <summary>
     /// VAT rates summary.
     /// </summary>
+    [FakturoidReadOnly]
     public List<FakturoidVatRateSummary> VatRatesSummary { get; set; }
 
     /// <summary>
     /// List of payments.
     /// </summary>
+    [FakturoidReadOnly]
     public List<FakturoidExpensePayment> Payments { get; set; }
 
     /// <summary>
     /// List of attachments.
+    /// Only attachments with <see cref="FakturoidAttachment.DataUrl"/> are uploaded. To add files to an existing document, assign a new list holding only the new attachments; do not append to the list read from the API.
     /// </summary>
     public List<FakturoidAttachment> Attachments { get; set; }
+
+    /// <remarks>
+    /// Only attachments with <see cref="FakturoidAttachment.DataUrl"/> are uploaded. To add files to an existing expense, assign a list holding only the new attachments.
+    /// </remarks>
+    internal bool ShouldSerializeAttachments() => this.Attachments != null && this.Attachments.Any(a => a.DataUrl != null);
 
     /// <summary>
     /// Expense HTML web address.
     /// </summary>
+    [FakturoidReadOnly]
     public string HtmlUrl { get; set; }
 
     /// <summary>
     /// Expense API address.
     /// </summary>
+    [FakturoidReadOnly]
     public string Url { get; set; }
 
     /// <summary>
     /// Subject API address.
     /// </summary>
+    [FakturoidReadOnly]
     public string SubjectUrl { get; set; }
 
     /// <summary>
     /// Date and time of expense creation.
     /// </summary>
+    [FakturoidReadOnly]
     public DateTimeOffset CreatedAt { get; set; }
 
     /// <summary>
     /// Date and time of last expense update.
     /// </summary>
+    [FakturoidReadOnly]
     public DateTimeOffset UpdatedAt { get; set; }
 }

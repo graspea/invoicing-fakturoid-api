@@ -1,0 +1,13 @@
+# Maintainer keys for release tags. The check job of release.yml (graspea/.github/actions/verify-release-tag) verifies
+# every v* tag against this file as stored in the tagged commit and on master, as
+#   git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag <tag>
+# does, and also requires the key on master. Without a key line below, every release stops before anything is built.
+#
+# Format: git's allowed signers file (ssh-keygen(1), section ALLOWED SIGNERS), one line per key:
+#   <email> namespaces="git" <key type> <base64 public key> [comment]
+# The email is the maintainer's git user.email, which is also the tagger email of their tags. One email per line, no
+# wildcards, no cert-authority lines; namespaces="git" is required.
+#
+# A key is added or removed only through a pull request reviewed by the maintainers team (.github/CODEOWNERS). A key
+# removed on master no longer verifies any tag.
+git@graspea.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIqxPD0TotCZgTWqtCI2MBUnz1+rWwsqoRJK0EsqBfR1

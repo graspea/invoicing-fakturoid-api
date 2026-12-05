@@ -1,4 +1,6 @@
-﻿namespace Altairis.Fakturoid.Client.Models; 
+﻿using System.Text.Json.Serialization;
+
+namespace Altairis.Fakturoid.Client.Models; 
 
 /// <summary>
 /// Account data.
@@ -176,6 +178,16 @@ public class FakturoidAccount {
     public bool SendRepeatedReminders { get; set; }
 
     /// <summary>
+    /// Send due date reminder emails automatically?
+    /// </summary>
+    public bool? SendDueDateReminderEmail { get; set; }
+
+    /// <summary>
+    /// Number of days before the due date to send the due date reminder.
+    /// </summary>
+    public int? DueDateReminderEmailDays { get; set; }
+
+    /// <summary>
     /// Send email automatically when proforma is paid?
     /// </summary>
     public bool SendInvoiceFromProformaEmail { get; set; }
@@ -208,7 +220,38 @@ public class FakturoidAccount {
     /// <summary>
     /// Number of remaining extractions by Digitoo service.
     /// </summary>
+    [JsonPropertyName("digitoo_remaining_extractions")]
     public int DigitooExtractionsRemaining { get; set; }
+
+    /// <summary>
+    /// Monthly API request quota.
+    /// </summary>
+    public int? ApiCallsLimit { get; set; }
+
+    /// <summary>
+    /// Number of API requests made this month, updated hourly.
+    /// </summary>
+    public int? ApiCallsUsed { get; set; }
+
+    /// <summary>
+    /// EET is set up and included in the plan. EET settings are changed only in the app.
+    /// </summary>
+    public bool? Eet { get; set; }
+
+    /// <summary>
+    /// New invoices are registered in EET by default. EET settings are changed only in the app.
+    /// </summary>
+    public bool? InvoiceEet { get; set; }
+
+    /// <summary>
+    /// EET is set up, included in the plan, and the certificate is valid and not rejected.
+    /// </summary>
+    public bool? EetCertificateValid { get; set; }
+
+    /// <summary>
+    /// Flat tax band 1 in EET OFF mode. Informational only.
+    /// </summary>
+    public bool? FlatTaxEetOff { get; set; }
 
     /// <summary>
     /// Account creation date.

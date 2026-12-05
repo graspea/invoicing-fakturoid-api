@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "loxsmoke.mddox": {
+      "version": "0.16.0",
+      "commands": [
+        "mddox"
+      ],
+      "rollForward": false
+    }
+  }
+}

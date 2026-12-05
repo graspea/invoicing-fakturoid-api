@@ -1,13 +1,20 @@
-﻿using System;
-using System.Linq;
+﻿// Deletes ALL invoices and subjects of a Fakturoid account (LIVE API; development accounts only).
+//
+// Usage:  dotnet run --project Altairis.Fakturoid.Client.Purge -- accountname clientid clientsecret
+//
+// Configuration (environment variable):
+//   FAKTUROID_USER_AGENT  required; Fakturoid wants every request to name the calling application
+//                         and a technical contact, e.g. "YourAppName (admin@contact.com)".
+//
+// The purge starts only after typing 'yes' at the prompt.
 
 namespace Altairis.Fakturoid.Client.Purge {
     internal class Program {
-        private static void Main(string[] args) {
+        private static async Task Main(string[] args) {
             // Show banner
             Console.WriteLine("Fakturoid API v3 C#/.NET Client Purge Application");
-            Console.WriteLine("http://github.com/ridercz/Fakturoid-API");
-            Console.WriteLine("Copyright (c) Michal A. Valášek - Altairis, 2013-2025");
+            Console.WriteLine("https://github.com/graspea/invoicing-fakturoid-api");
+            Console.WriteLine("Copyright (c) Michal A. Valášek - Altairis, 2013-2025; GRASPEA s.r.o. 2025-2026");
             Console.WriteLine();
 
             // Verify commandline arguments
@@ -20,10 +27,15 @@ namespace Altairis.Fakturoid.Client.Purge {
             var clientSecret = args[2];
 
             // Create context
-            var context = new FakturoidContext(accountName, clientId, clientSecret, "Fakturoid API v3 C#/.NET Client Purge Application (fakturoid@rider.cz)");
+            var userAgent = Environment.GetEnvironmentVariable("FAKTUROID_USER_AGENT");
+            if (string.IsNullOrWhiteSpace(userAgent)) {
+                Console.WriteLine("Set environment variable FAKTUROID_USER_AGENT to \"YourAppName (contact@e-mail)\".");
+                return;
+            }
+            var context = new FakturoidContext(accountName, clientId, clientSecret, userAgent);
 
             // Get account info
-            var info = context.GetAccountInfoAsync().Result;
+            var info = await context.GetAccountInfoAsync();
             Console.WriteLine("Company name:     {0}", info.Name);
             Console.WriteLine("Company reg. no.: {0}", info.RegistrationNo);
             Console.WriteLine("Account name:     {0}", info.Subdomain);
@@ -44,7 +56,7 @@ namespace Altairis.Fakturoid.Client.Purge {
             Console.WriteLine();
             Console.WriteLine("Type 'yes' (without quotes) and press ENTER if you want to do that.");
             var r = Console.ReadLine();
-            if (!r.Equals("yes")) {
+            if (r != "yes") {
                 Console.WriteLine("Cancelled.");
                 return;
             }
@@ -52,25 +64,25 @@ namespace Altairis.Fakturoid.Client.Purge {
 
             // Delete all invoices
             Console.Write("Getting list of invoices...");
-            var invoices = context.Invoices.SelectAsync().Result;
+            var invoices = await context.Invoices.SelectAsync();
             Console.WriteLine($"OK, {invoices.Count()} items");
 
             Console.WriteLine("Deleting invoices:");
             foreach (var invoice in invoices) {
                 Console.Write($"  #{invoice.Id}: ({invoice.Number}) {invoice.ClientName}...");
-                context.Invoices.DeleteAsync(invoice.Id).Wait();
+                await context.Invoices.DeleteAsync(invoice.Id);
                 Console.WriteLine("OK");
             }
 
             // Delete all subjects
             Console.Write("Getting list of subjects...");
-            var subjects = context.Subjects.SelectAsync().Result;
+            var subjects = await context.Subjects.SelectAsync();
             Console.WriteLine($"OK, {subjects.Count()} items");
 
             Console.WriteLine("Deleting subjects:");
             foreach (var subject in subjects) {
                 Console.Write($"  #{subject.Id}: {subject.Name}...");
-                context.Subjects.DeleteAsync(subject.Id).Wait();
+                await context.Subjects.DeleteAsync(subject.Id);
                 Console.WriteLine("OK");
             }
 

@@ -31,12 +31,9 @@ public class FakturoidTodosProxy : FakturoidEntityProxy {
     /// </summary>
     /// <param name="id">The ID of the todo task to toggle.</param>
     /// <returns>The updated <see cref="FakturoidTodo"/> instance.</returns>
-    public async Task<FakturoidTodo> ToggleCompletion(int id) {
-        var c = this.Context.GetHttpClient();
-        var r = await c.PostAsync($"todos/{id}/toggle_completion.json", null);
-        r.EnsureFakturoidSuccess();
-        return await r.Content.FakturoidReadAsAsync<FakturoidTodo>();
-    }
-
+    /// <exception cref="ArgumentOutOfRangeException">id;Value must be greater than zero.</exception>
+    public async Task<FakturoidTodo> ToggleCompletion(int id) => id < 1
+        ? throw new ArgumentOutOfRangeException(nameof(id), "Value must be greater than zero.")
+        : await this.PostAsync<FakturoidTodo>($"todos/{id}/toggle_completion.json");
 
 }

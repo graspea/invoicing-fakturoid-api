@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/graspea/invoicing-fakturoid-api/security/advisories/new
+    about: Report vulnerabilities privately, never in a public issue (SECURITY.md).
+  - name: The Fakturoid API documentation
+    url: https://www.fakturoid.cz/api/v3
+    about: How the API itself behaves; problems of the Fakturoid service belong to Fakturoid.

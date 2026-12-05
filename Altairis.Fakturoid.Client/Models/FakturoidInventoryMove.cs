@@ -1,4 +1,6 @@
-﻿namespace Altairis.Fakturoid.Client.Models;
+﻿using System.Text.Json.Serialization;
+
+namespace Altairis.Fakturoid.Client.Models;
 
 /// <summary>
 /// Inventory move.
@@ -8,25 +10,28 @@ public class FakturoidInventoryMove {
     /// <summary>
     /// Unique identifier in Fakturoid.
     /// </summary>
+    [FakturoidReadOnly]
     public int Id { get; set; }
 
     /// <summary>
-    /// Move direction. Values: in, out.
+    /// Move direction. Values: in, out. Set on create; it cannot be changed afterwards.
     /// </summary>
+    [FakturoidCreateOnly]
     public string Direction { get; set; }
 
     /// <summary>
     /// Move date.
     /// </summary>
-    public DateTime MovedOn { get; set; }
+    [JsonConverter(typeof(FakturoidDateConverter))]
+    public DateTime? MovedOn { get; set; }
 
     /// <summary>
     /// Item quantity in move.
     /// </summary>
-    public decimal QuantityChange { get; set; }
+    public decimal? QuantityChange { get; set; }
 
     /// <summary>
-    /// Purchase price per unit (without VAT).
+    /// Purchase price per unit (without VAT). Required on create.
     /// </summary>
     public decimal? PurchasePrice { get; set; }
 
@@ -53,7 +58,7 @@ public class FakturoidInventoryMove {
     /// <summary>
     /// Retail price in account currency.
     /// </summary>
-    public decimal NativeRetailPrice { get; set; }
+    public decimal? NativeRetailPrice { get; set; }
 
     /// <summary>
     /// Private note.
@@ -63,21 +68,25 @@ public class FakturoidInventoryMove {
     /// <summary>
     /// Inventory item ID.
     /// </summary>
-    public int InventoryItemId { get; set; }
+    [FakturoidReadOnly]
+    public int? InventoryItemId { get; set; }
 
     /// <summary>
     /// Details about document and line the move is tied to. Default: null.
     /// </summary>
+    [FakturoidReadOnly]
     public FakturoidInventoryMoveDocument Document { get; set; }
 
     /// <summary>
     /// Date and time of move creation.
     /// </summary>
+    [FakturoidReadOnly]
     public DateTimeOffset CreatedAt { get; set; }
 
     /// <summary>
     /// Date and time of last move update.
     /// </summary>
+    [FakturoidReadOnly]
     public DateTimeOffset UpdatedAt { get; set; }
 
 }

@@ -1,12 +1,15 @@
-﻿namespace Altairis.Fakturoid.Client.Models;
+﻿using System.Text.Json.Serialization;
+
+namespace Altairis.Fakturoid.Client.Models;
 
 /// <summary>
 /// Recurring invoice generator.
 /// </summary>
-public class RecurringGenerator {
+public class FakturoidRecurringGenerator {
     /// <summary>
     /// Unique identifier in Fakturoid.
     /// </summary>
+    [FakturoidReadOnly]
     public int Id { get; set; }
 
     /// <summary>
@@ -22,81 +25,98 @@ public class RecurringGenerator {
     /// <summary>
     /// Generator is active or paused.
     /// </summary>
-    /// <value>true (active), false (paused). Default: true</value>
-    public bool Active { get; set; } = true;
+    /// <value>true (active), false (paused). Changed with pause and activate</value>
+    [FakturoidReadOnly]
+    public bool Active { get; set; }
 
     /// <summary>
     /// Issue invoice as a proforma.
     /// </summary>
     /// <value>Default: false</value>
-    public bool Proforma { get; set; } = false;
+    public bool? Proforma { get; set; }
 
     /// <summary>
     /// Show PayPal pay button on invoice.
     /// </summary>
     /// <value>Default: false</value>
-    public bool Paypal { get; set; } = false;
+    public bool? Paypal { get; set; }
 
     /// <summary>
     /// Show GoPay pay button on invoice.
     /// </summary>
     /// <value>Default: false</value>
-    public bool Gopay { get; set; } = false;
+    public bool? Gopay { get; set; }
 
     /// <summary>
     /// Start date.
     /// </summary>
-    public DateTime StartDate { get; set; }
+    [JsonConverter(typeof(FakturoidDateConverter))]
+    public DateTime? StartDate { get; set; }
 
     /// <summary>
     /// End date.
     /// </summary>
-    public DateTime EndDate { get; set; }
+    [JsonConverter(typeof(FakturoidDateConverter))]
+    public DateTime? EndDate { get; set; }
 
     /// <summary>
     /// Number of months until the next invoice.
     /// </summary>
-    public int MonthsPeriod { get; set; }
+    /// <value>Deprecated, use <see cref="Period" /> and <see cref="PeriodType" />. Ignored by the API when the replacement attributes are also sent, which is always the case for an entity read from the API; change <see cref="Period" /> and <see cref="PeriodType" /> instead.</value>
+    public int? MonthsPeriod { get; set; }
+
+    /// <summary>
+    /// Number of <see cref="PeriodType" /> units until the next invoice.
+    /// </summary>
+    /// <value>Greater than zero. Required unless <see cref="MonthsPeriod" /> is used</value>
+    public int? Period { get; set; }
+
+    /// <summary>
+    /// Unit of <see cref="Period" />.
+    /// </summary>
+    /// <value>Values: day, month</value>
+    public string PeriodType { get; set; }
 
     /// <summary>
     /// Next invoice date.
     /// </summary>
-    public DateTime NextOccurrenceOn { get; set; }
+    [JsonConverter(typeof(FakturoidDateConverter))]
+    public DateTime? NextOccurrenceOn { get; set; }
 
     /// <summary>
     /// Issue an invoice on the last day of the month.
     /// </summary>
     /// <value>Default: false</value>
-    public bool LastDayInMonth { get; set; } = false;
+    public bool? LastDayInMonth { get; set; }
 
     /// <summary>
     /// Set CED at the end of last month.
     /// </summary>
     /// <value>Default: false</value>
-    public bool TaxDateAtEndOfLastMonth { get; set; } = false;
+    public bool? TaxDateAtEndOfLastMonth { get; set; }
 
     /// <summary>
     /// Number of days until the invoice is overdue.
     /// </summary>
     /// <value>Default: Inherit from account settings</value>
-    public int Due { get; set; }
+    public int? Due { get; set; }
 
     /// <summary>
     /// Send invoice by email.
     /// </summary>
     /// <value>Default: false</value>
-    public bool SendEmail { get; set; } = false;
+    public bool? SendEmail { get; set; }
 
     /// <summary>
     /// Subject ID.
     /// </summary>
-    public int SubjectId { get; set; }
+    public int? SubjectId { get; set; }
 
     /// <summary>
     /// Number format ID.
     /// </summary>
     /// <value>Default: Inherit from default account settings</value>
-    public int NumberFormatId { get; set; }
+    public int? NumberFormatId { get; set; }
 
     /// <summary>
     /// Text before invoice lines.
@@ -112,13 +132,14 @@ public class RecurringGenerator {
     /// Display IBAN, BIC (SWIFT) and bank account number for legacy generators set without bank account ID.
     /// </summary>
     /// <value>Default: null</value>
+    [FakturoidReadOnly]
     public FakturoidLegacyBankDetails LegacyBankDetails { get; set; }
 
     /// <summary>
     /// Bank account ID.
     /// </summary>
     /// <value>Default: Inherit from account settings</value>
-    public int BankAccountId { get; set; }
+    public int? BankAccountId { get; set; }
 
     /// <summary>
     /// Controls IBAN visibility on the document webinvoice and PDF. IBAN must be valid to show.
@@ -145,7 +166,7 @@ public class RecurringGenerator {
     /// <summary>
     /// Exchange rate.
     /// </summary>
-    public decimal ExchangeRate { get; set; }
+    public decimal? ExchangeRate { get; set; }
 
     /// <summary>
     /// Payment method.
@@ -175,12 +196,13 @@ public class RecurringGenerator {
     /// Use reverse charge.
     /// </summary>
     /// <value>Default: false</value>
-    public bool TransferredTaxLiability { get; set; } = false;
+    public bool? TransferredTaxLiability { get; set; }
 
     /// <summary>
     /// Supply code for reverse charge.
     /// </summary>
-    public int SupplyCode { get; set; }
+    [JsonConverter(typeof(FakturoidBlankAsNullInt32Converter))]
+    public int? SupplyCode { get; set; }
 
     /// <summary>
     /// Use OSS mode on invoice.
@@ -192,27 +214,43 @@ public class RecurringGenerator {
     /// Round total amount (VAT included).
     /// </summary>
     /// <value>Default: false</value>
-    public bool RoundTotal { get; set; } = false;
+    public bool? RoundTotal { get; set; }
+
+    /// <summary>
+    /// Rounding adjustment of the total amount.
+    /// </summary>
+    [FakturoidReadOnly]
+    public decimal? RoundingAdjustment { get; set; }
+
+    /// <summary>
+    /// Invoices created by this generator are registered in EET 2.0 accordingly.
+    /// </summary>
+    /// <value>Null inherits the account's invoice_eet</value>
+    public bool? Eet { get; set; }
 
     /// <summary>
     /// Total amount without VAT.
     /// </summary>
-    public decimal Subtotal { get; set; }
+    [FakturoidReadOnly]
+    public decimal? Subtotal { get; set; }
 
     /// <summary>
     /// Total amount with VAT.
     /// </summary>
-    public decimal Total { get; set; }
+    [FakturoidReadOnly]
+    public decimal? Total { get; set; }
 
     /// <summary>
     /// Total amount without VAT in the account currency.
     /// </summary>
-    public decimal NativeSubtotal { get; set; }
+    [FakturoidReadOnly]
+    public decimal? NativeSubtotal { get; set; }
 
     /// <summary>
     /// Total amount with VAT in the account currency.
     /// </summary>
-    public decimal NativeTotal { get; set; }
+    [FakturoidReadOnly]
+    public decimal? NativeTotal { get; set; }
 
     /// <summary>
     /// List of lines to invoice. You can use variables for inserting dates to your text.
@@ -222,25 +260,30 @@ public class RecurringGenerator {
     /// <summary>
     /// Generator HTML web address.
     /// </summary>
+    [FakturoidReadOnly]
     public string HtmlUrl { get; set; }
 
     /// <summary>
     /// Generator API address.
     /// </summary>
+    [FakturoidReadOnly]
     public string Url { get; set; }
 
     /// <summary>
     /// API address of subject.
     /// </summary>
+    [FakturoidReadOnly]
     public string SubjectUrl { get; set; }
 
     /// <summary>
     /// Date and time of generator creation.
     /// </summary>
+    [FakturoidReadOnly]
     public DateTimeOffset CreatedAt { get; set; }
 
     /// <summary>
     /// Date and time of last generator update.
     /// </summary>
+    [FakturoidReadOnly]
     public DateTimeOffset UpdatedAt { get; set; }
 }

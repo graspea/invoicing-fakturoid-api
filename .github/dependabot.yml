@@ -1,0 +1,23 @@
+# Keeps the action SHA pins and the NuGet dependencies current. Major versions of NuGet packages are ignored: a new
+# System.Text.Json major raises the minimum version for every consumer of the package, so it is a deliberate, reviewed
+# change listed in CHANGELOG.md.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      nuget:
+        patterns: ["*"]

@@ -1,0 +1,42 @@
+# Build, the offline serialization check and the package on every push to master and every pull request. Read-only
+# token, no secrets. release.yml calls this workflow as its test suite. Every action is pinned to a full commit SHA with
+# its tag in a comment.
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet restore Altairis.Fakturoid.sln
+      # The library, the demo app and the purge tool, built deterministically as the release builds the package.
+      - run: dotnet build Altairis.Fakturoid.sln -c Release --no-restore -p:ContinuousIntegrationBuild=true
+      # Request serialization, error parsing and webhook parsing, offline; it never calls the API.
+      - run: dotnet run Checks/serialization-check.cs
+      # The project's version, 0.0.0-local; release.yml packs with the tag's version.
+      - run: dotnet pack Altairis.Fakturoid.Client -c Release --no-build -p:ContinuousIntegrationBuild=true -o artifacts/pack
+      # Id, metadata, LICENSE, the System.Text.Json dependency alone; only the library, its XML docs, README.md and LICENSE.
+      - run: scripts/check-nupkg.sh artifacts/pack/Graspea.Fakturoid.Client.0.0.0-local.nupkg 0.0.0-local

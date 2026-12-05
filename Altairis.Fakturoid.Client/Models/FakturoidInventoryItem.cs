@@ -1,4 +1,6 @@
-﻿namespace Altairis.Fakturoid.Client.Models;
+﻿using System.Text.Json.Serialization;
+
+namespace Altairis.Fakturoid.Client.Models;
 
 /// <summary>
 /// Inventory item data.
@@ -7,6 +9,7 @@ public class FakturoidInventoryItem {
     /// <summary>
     /// Unique identifier in Fakturoid.
     /// </summary>
+    [FakturoidReadOnly]
     public int Id { get; set; }
 
     /// <summary>
@@ -37,11 +40,12 @@ public class FakturoidInventoryItem {
     /// <summary>
     /// Track quantity via inventory moves? Default: false.
     /// </summary>
-    public bool TrackQuantity { get; set; }
+    public bool? TrackQuantity { get; set; }
 
     /// <summary>
-    /// Quantity in stock. Required if track_quantity is enabled. Becomes read-only after item creation and can be changed only via inventory moves.
+    /// Quantity in stock. Required on create when track_quantity is true; afterwards changed only via inventory moves.
     /// </summary>
+    [FakturoidCreateOnly]
     public decimal? Quantity { get; set; }
 
     /// <summary>
@@ -57,12 +61,13 @@ public class FakturoidInventoryItem {
     /// <summary>
     /// Allow quantity below zero. Default: false.
     /// </summary>
-    public bool AllowBelowZero { get; set; }
+    public bool? AllowBelowZero { get; set; }
 
     /// <summary>
     /// Date when item quantity dropped below min_quantity.
     /// </summary>
-    public DateTime LowQuantityDate { get; set; }
+    [JsonConverter(typeof(FakturoidDateConverter))]
+    public DateTime? LowQuantityDate { get; set; }
 
     /// <summary>
     /// Unit purchase price without VAT in account currency. Required if track_quantity is enabled.
@@ -82,6 +87,7 @@ public class FakturoidInventoryItem {
     /// <summary>
     /// Average purchase price in account currency.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? AverageNativePurchasePrice { get; set; }
 
     /// <summary>
@@ -92,7 +98,13 @@ public class FakturoidInventoryItem {
     /// <summary>
     /// If item is archived.
     /// </summary>
+    [FakturoidReadOnly]
     public bool Archived { get; set; }
+
+    /// <summary>
+    /// Retail prices in other currencies.
+    /// </summary>
+    public List<FakturoidRetailPrice> RetailPrices { get; set; }
 
     /// <summary>
     /// Private note.
@@ -107,10 +119,12 @@ public class FakturoidInventoryItem {
     /// <summary>
     /// Date and time of item creation.
     /// </summary>
+    [FakturoidReadOnly]
     public DateTimeOffset CreatedAt { get; set; }
 
     /// <summary>
     /// Date and time of last item update.
     /// </summary>
+    [FakturoidReadOnly]
     public DateTimeOffset UpdatedAt { get; set; }
 }

@@ -1,0 +1,131 @@
+# A maintainer pushes an annotated, SSH-signed v* tag on master; this workflow checks the tag and its signer (advisory,
+# see job check), reads the version and its CHANGELOG.md entry, runs ci.yml without secrets, waits for approval in the
+# nuget environment, then packs Graspea.Fakturoid.Client with the tag's version, checks it, attests it (Sigstore build
+# provenance) and publishes it through NuGet Trusted Publishing (OIDC, no API key secret) in that one approved job, and
+# finally creates the GitHub release. The publish job stays in this file: the Trusted Publishing policy names this
+# repository and release.yml.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      # Full history and the tag objects: the tag check needs the annotated tag and origin/master.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Before anything is built: the tag is annotated and its object names it, its SSH signature verifies against
+      # .github/allowed_signers of the tagged commit and of origin/master, the signer is the tagger and the tagged commit
+      # is on master. This step runs from the tagged commit, so it is advisory: the tag ruleset and the nuget reviewers,
+      # who run the same check locally before approving, are the security boundary.
+      - uses: graspea/.github/actions/verify-release-tag@d3ee81a376ce8c364c482361ca57bf76f637f8d2 # v1.0.0
+      # The version is the tag without its v (SemVer); CHANGELOG.md has exactly one dated, non-empty entry for it.
+      - id: release
+        uses: graspea/.github/actions/release-check@d3ee81a376ce8c364c482361ca57bf76f637f8d2 # v1.0.0
+
+  ci:
+    needs: check
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  # The only job that produces the package, and only after a maintainer approves the nuget deployment. The tests ran in
+  # job ci without secrets; this job holds the OIDC token for NuGet and the attestation.
+  publish:
+    needs: [check, ci]
+    runs-on: ubuntu-latest
+    # Required reviewers (the maintainers team), deployment policy tags v*, and the Trusted Publishing policy (owner,
+    # graspea/invoicing-fakturoid-api, release.yml, nuget).
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    # The artifact of the attempt that ran this job; a re-run of only github-release keeps the earlier attempt's output.
+    outputs:
+      artifact: package-${{ github.run_attempt }}
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - run: dotnet pack Altairis.Fakturoid.Client -c Release -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -o artifacts/pack
+      # The .nupkg and its .snupkg in the tag's version: id, metadata, LICENSE, the System.Text.Json dependency alone.
+      - run: scripts/check-nupkg.sh "artifacts/pack/Graspea.Fakturoid.Client.$VERSION.nupkg" "$VERSION"
+      # Sigstore build provenance for the files exactly as built; `gh attestation verify` checks them (SECURITY.md).
+      # nuget.org adds its repository signature on upload, so the copy downloaded from nuget.org has another digest: the
+      # GitHub release carries these files.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            artifacts/pack/Graspea.Fakturoid.Client.${{ env.VERSION }}.nupkg
+            artifacts/pack/Graspea.Fakturoid.Client.${{ env.VERSION }}.snupkg
+      # One artifact per attempt: a run cannot upload an artifact name twice, and a re-run packs and attests again.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ github.run_attempt }}
+          path: artifacts/pack/
+          if-no-files-found: error
+      - id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      # The push also sends the .snupkg of the same folder to the symbol server. --skip-duplicate lets a re-run after a
+      # partial failure complete: a version already on nuget.org is skipped, never replaced.
+      - env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "artifacts/pack/Graspea.Fakturoid.Client.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # The notes come from the tagged commit's CHANGELOG.md, read here: an artifact of this run could have been
+      # replaced by any earlier job, including ci, which runs NuGet dependencies. The package artifact is uploaded by
+      # publish, after ci has finished.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: release
+        uses: graspea/.github/actions/release-check@d3ee81a376ce8c364c482361ca57bf76f637f8d2 # v1.0.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.publish.outputs.artifact }}
+          path: package
+      # The attested .nupkg and .snupkg are attached as built.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          PRERELEASE: ${{ steps.release.outputs.prerelease }}
+          NOTES_FILE: ${{ steps.release.outputs.notes-file }}
+        run: |
+          flags=()
+          if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$NOTES_FILE" "${flags[@]}" \
+            package/*.nupkg package/*.snupkg

@@ -1,0 +1,42 @@
+name: Bug report
+description: The client sends a request wrongly, reads a response wrongly, or fails to build or run.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Graspea.Fakturoid.Client is an unofficial client of the Fakturoid API v3. If the API itself answers wrongly, please report it to Fakturoid. Never paste client secrets, access or refresh tokens, or your customers' data.
+  - type: input
+    id: version
+    attributes:
+      label: Graspea.Fakturoid.Client version
+      placeholder: 3.2.0
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: .NET runtime and OS
+      placeholder: .NET 8.0.10 on Linux x64
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The smallest C# code that shows the problem.
+      render: csharp
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens
+      description: The request body sent, the response received, or the exception with its stack trace (FakturoidException.Errors if set). Remove secrets, tokens and personal data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Link the section of the Fakturoid API v3 documentation that describes the behaviour, if there is one.
+    validations:
+      required: true

@@ -3,9 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.12.35707.178
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Altairis.Fakturoid.Client.DemoApp", "Altairis.Fakturoid.Client.DemoApp\Altairis.Fakturoid.Client.DemoApp.csproj", "{585D7E5A-1222-4B21-92DE-95078693150A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Altairis.Fakturoid.Client.DemoApp", "Altairis.Fakturoid.Client.DemoApp\Altairis.Fakturoid.Client.DemoApp.csproj", "{585D7E5A-1222-4B21-92DE-95078693150A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Altairis.Fakturoid.Client.Purge", "Altairis.Fakturoid.Client.Purge\Altairis.Fakturoid.Client.Purge.csproj", "{9BBAECBD-0A8D-4F3C-A07E-9FA518E999E8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Altairis.Fakturoid.Client.Purge", "Altairis.Fakturoid.Client.Purge\Altairis.Fakturoid.Client.Purge.csproj", "{9BBAECBD-0A8D-4F3C-A07E-9FA518E999E8}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Altairis.Fakturoid.Client", "Altairis.Fakturoid.Client\Altairis.Fakturoid.Client.csproj", "{ECCF38E7-7148-41B9-ADEB-67763E01970A}"
 EndProject

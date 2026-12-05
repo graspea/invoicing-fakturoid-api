@@ -1,4 +1,6 @@
-﻿namespace Altairis.Fakturoid.Client.Models; 
+﻿using System.Text.Json.Serialization;
+
+namespace Altairis.Fakturoid.Client.Models;
 
 /// <summary>
 /// Invoice line.
@@ -6,6 +8,7 @@
 public class FakturoidLine {
     /// <summary>
     /// Unique identifier in Fakturoid.
+    /// Send back to update this line; omit to add a new line.
     /// </summary>
     public int? Id { get; set; }
 
@@ -16,8 +19,9 @@ public class FakturoidLine {
 
     /// <summary>
     /// Quantity.
+    /// Default: 1
     /// </summary>
-    public decimal Quantity { get; set; } = 1;
+    public decimal? Quantity { get; set; }
 
     /// <summary>
     /// Unit name.
@@ -26,42 +30,50 @@ public class FakturoidLine {
 
     /// <summary>
     /// Unit price.
+    /// Required on create.
     /// </summary>
-    public decimal UnitPrice { get; set; }
+    public decimal? UnitPrice { get; set; }
 
     /// <summary>
     /// VAT rate.
+    /// Default: 0
     /// </summary>
-    public decimal VatRate { get; set; } = 0;
+    public decimal? VatRate { get; set; }
 
     /// <summary>
     /// Unit price without VAT.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal UnitPriceWithoutVat { get; set; }
 
     /// <summary>
     /// Unit price including VAT.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal UnitPriceWithVat { get; set; }
 
     /// <summary>
     /// Total price without VAT.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal TotalPriceWithoutVat { get; set; }
 
     /// <summary>
     /// Total VAT.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal TotalVat { get; set; }
 
     /// <summary>
     /// Total price without VAT in account currency.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal NativeTotalPriceWithoutVat { get; set; }
 
     /// <summary>
     /// Total VAT in account currency.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal NativeTotalVat { get; set; }
 
     /// <summary>
@@ -75,7 +87,14 @@ public class FakturoidLine {
     public string Sku { get; set; }
 
     /// <summary>
-    /// Inventory information.
+    /// Inventory information (remove = null).
     /// </summary>
-    public FakturoidInventory Inventory { get; set; } = null;
+    [FakturoidReadOnly]
+    public FakturoidInventory Inventory { get; set; }
+
+    /// <summary>
+    /// Set true together with Id to delete the line.
+    /// </summary>
+    [JsonPropertyName("_destroy")]
+    public bool? Destroy { get; set; }
 }

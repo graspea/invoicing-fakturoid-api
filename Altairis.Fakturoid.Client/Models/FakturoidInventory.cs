@@ -7,7 +7,7 @@ public class FakturoidInventory {
     /// <summary>
     /// ID of the related inventory item.
     /// </summary>
-    public int ItemId { get; set; }
+    public int? ItemId { get; set; }
 
     /// <summary>
     /// Stock Keeping Unit (SKU).
@@ -28,6 +28,6 @@ public class FakturoidInventory {
     /// <summary>
     /// ID of the related inventory move.
     /// </summary>
-    public int MoveId { get; set; }
+    public int? MoveId { get; set; }
 
 }

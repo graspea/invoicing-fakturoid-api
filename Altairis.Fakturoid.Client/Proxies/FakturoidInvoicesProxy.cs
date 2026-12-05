@@ -1,7 +1,4 @@
-﻿using System.Net;
-using System.Xml;
-
-namespace Altairis.Fakturoid.Client.Proxies;
+﻿namespace Altairis.Fakturoid.Client.Proxies;
 
 #region Enums
 
@@ -62,7 +59,11 @@ public enum InvoiceTypeCondition {
     /// <summary>
     /// Tax document invoice.
     /// </summary>
-    TaxDocument
+    TaxDocument,
+    /// <summary>
+    /// Only invoices (document_type=invoice).
+    /// </summary>
+    Invoice
 }
 
 #endregion
@@ -140,6 +141,9 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
                 break;
             case InvoiceTypeCondition.TaxDocument:
                 documentTypeString = "tax_document";
+                break;
+            case InvoiceTypeCondition.Invoice:
+                documentTypeString = "invoice";
                 break;
             case InvoiceTypeCondition.Any:
                 break;
@@ -230,6 +234,9 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
             case InvoiceTypeCondition.TaxDocument:
                 documentTypeString = "tax_document";
                 break;
+            case InvoiceTypeCondition.Invoice:
+                documentTypeString = "invoice";
+                break;
             case InvoiceTypeCondition.Any:
                 break;
         }
@@ -252,30 +259,34 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
     }
 
     /// <summary>
-    /// Searches asynchronously for invoices based on the specified query.
+    /// Searches asynchronously for invoices based on the specified query and/or tags.
     /// </summary>
     /// <param name="query">The search query string.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result contains a list of <see cref="FakturoidInvoice"/> instances that match the search query.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when <paramref name="query"/> is null or whitespace.</exception>
-    public Task<IEnumerable<FakturoidInvoice>> SearchAsync(string query) {
-        if (string.IsNullOrWhiteSpace(query)) throw new ArgumentNullException(nameof(query));
+    /// <param name="tags">Tags the invoices must have.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains a list of <see cref="FakturoidInvoice"/> instances that match the search.</returns>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="query"/> is null or whitespace and <paramref name="tags"/> is null or empty.</exception>
+    public Task<IEnumerable<FakturoidInvoice>> SearchAsync(string query = null, IEnumerable<string> tags = null) {
+        if (string.IsNullOrWhiteSpace(query) && (tags == null || !tags.Any())) throw new ArgumentException("Specify query or tags.");
 
         // Get entities
-        return this.GetAllPagedEntitiesAsync<FakturoidInvoice>("invoices/search.json", new { query });
+        return this.GetAllPagedEntitiesAsync<FakturoidInvoice>("invoices/search.json", new { query = string.IsNullOrWhiteSpace(query) ? null : query, tags });
     }
 
     /// <summary>
-    /// Searches asynchronously for invoices based on the specified query.
+    /// Searches asynchronously for invoices based on the specified query and/or tags.
     /// </summary>
     /// <param name="page">The page number.</param>
     /// <param name="query">The search query string.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result contains a list of <see cref="FakturoidInvoice"/> instances that match the search query.</returns>
-    /// <exception cref="ArgumentNullException">Thrown when <paramref name="query"/> is null or whitespace.</exception>
-    public Task<IEnumerable<FakturoidInvoice>> SearchAsync(int page, string query) {
-        if (string.IsNullOrWhiteSpace(query)) throw new ArgumentNullException(nameof(query));
+    /// <param name="tags">Tags the invoices must have.</param>
+    /// <returns>A task that represents the asynchronous operation. The task result contains a list of <see cref="FakturoidInvoice"/> instances that match the search.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="page"/> is less than 1.</exception>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="query"/> is null or whitespace and <paramref name="tags"/> is null or empty.</exception>
+    public Task<IEnumerable<FakturoidInvoice>> SearchAsync(int page, string query = null, IEnumerable<string> tags = null) {
+        if (page < 1) throw new ArgumentOutOfRangeException(nameof(page), "Value must be greater than zero.");
+        if (string.IsNullOrWhiteSpace(query) && (tags == null || !tags.Any())) throw new ArgumentException("Specify query or tags.");
 
         // Get entities
-        return this.GetPagedEntitiesAsync<FakturoidInvoice>("invoices/search.json", page, new { query });
+        return this.GetPagedEntitiesAsync<FakturoidInvoice>("invoices/search.json", page, new { query = string.IsNullOrWhiteSpace(query) ? null : query, tags });
     }
 
     /// <summary>
@@ -294,17 +305,10 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
     /// <param name="id">The ID of the invoice to download.</param>
     /// <returns>A task that represents the asynchronous operation. The task result contains the PDF file as a byte array or <c>null</c>, if file is not ready yet. If file is not ready, try again in a second or two.</returns>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="id"/> is less than 1.</exception>
-    /// <exception cref="InvalidOperationException">Thrown when the response is not a PDF file.</exception>
-    public async Task<byte[]> DownloadPdfAsync(int id) {
+    public Task<byte[]> DownloadPdfAsync(int id) {
         if (id < 1) throw new ArgumentOutOfRangeException(nameof(id), "Value must be greater than zero.");
 
-        var c = this.Context.GetHttpClient();
-        var r = await c.GetAsync($"invoices/{id}/download.pdf");
-        if (r.StatusCode == HttpStatusCode.NoContent) return null; // Return null if no content - client should try again later
-        r.EnsureFakturoidSuccess();
-        return r.Content.Headers.ContentType.MediaType != "application/pdf"
-            ? throw new InvalidOperationException("The response is not a PDF file.")
-            : await r.Content.ReadAsByteArrayAsync();
+        return this.DownloadBytesAsync($"invoices/{id}/download.pdf");
     }
 
     /// <summary>
@@ -312,20 +316,15 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
     /// </summary>
     /// <param name="invoiceId">The ID of the invoice.</param>
     /// <param name="attachmentId">The ID of the attachment.</param>
-    /// <returns>A task that represents the asynchronous operation. The task result contains the attachment file as a byte array.</returns>
+    /// <returns>A task that represents the asynchronous operation. The task result contains the file bytes, or null when the file cannot be downloaded (204 No Content).</returns>
     /// <exception cref="ArgumentOutOfRangeException">
     /// Thrown when <paramref name="invoiceId"/> or <paramref name="attachmentId"/> is less than 1.
     /// </exception>
-    /// <exception cref="FakturoidException">Thrown when the response status is NoContent.</exception>
-    public async Task<byte[]> DownloadAttachment(int invoiceId, int attachmentId) {
+    public Task<byte[]> DownloadAttachment(int invoiceId, int attachmentId) {
         if (invoiceId < 1) throw new ArgumentOutOfRangeException(nameof(invoiceId), "Value must be greater than zero.");
         if (attachmentId < 1) throw new ArgumentOutOfRangeException(nameof(attachmentId), "Value must be greater than zero.");
 
-        var c = this.Context.GetHttpClient();
-        var r = await c.GetAsync($"invoices/{invoiceId}/attachments/{attachmentId}/download");
-        if (r.StatusCode == HttpStatusCode.NoContent) throw new FakturoidException(r);
-        r.EnsureFakturoidSuccess();
-        return await r.Content.ReadAsByteArrayAsync();
+        return this.DownloadBytesAsync($"invoices/{invoiceId}/attachments/{attachmentId}/download");
     }
 
     /// <summary>
@@ -333,12 +332,10 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
     /// </summary>
     /// <param name="invoiceId">The ID of the invoice to mark as sent.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="invoiceId"/> is less than 1.</exception>
-    public async Task MarkAsSent(int invoiceId) {
+    public Task MarkAsSent(int invoiceId) {
         if (invoiceId < 1) throw new ArgumentOutOfRangeException(nameof(invoiceId), "Value must be greater than zero.");
 
-        var c = this.Context.GetHttpClient();
-        var r = await c.PostAsync($"invoices/{invoiceId}/fire.json?event=mark_as_sent", new StringContent(string.Empty));
-        r.EnsureFakturoidSuccess();
+        return this.PostAsync($"invoices/{invoiceId}/fire.json?event=mark_as_sent");
     }
 
     /// <summary>
@@ -346,12 +343,10 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
     /// </summary>
     /// <param name="invoiceId">The ID of the invoice to cancel.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="invoiceId"/> is less than 1.</exception>
-    public async Task Cancel(int invoiceId) {
+    public Task Cancel(int invoiceId) {
         if (invoiceId < 1) throw new ArgumentOutOfRangeException(nameof(invoiceId), "Value must be greater than zero.");
 
-        var c = this.Context.GetHttpClient();
-        var r = await c.PostAsync($"invoices/{invoiceId}/fire.json?event=cancel", new StringContent(string.Empty));
-        r.EnsureFakturoidSuccess();
+        return this.PostAsync($"invoices/{invoiceId}/fire.json?event=cancel");
     }
 
     /// <summary>
@@ -359,12 +354,10 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
     /// </summary>
     /// <param name="invoiceId">The ID of the invoice to undo cancellation.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="invoiceId"/> is less than 1.</exception>
-    public async Task UndoCancelAsync(int invoiceId) {
+    public Task UndoCancelAsync(int invoiceId) {
         if (invoiceId < 1) throw new ArgumentOutOfRangeException(nameof(invoiceId), "Value must be greater than zero.");
 
-        var c = this.Context.GetHttpClient();
-        var r = await c.PostAsync($"invoices/{invoiceId}/fire.json?event=undo_cancel", new StringContent(string.Empty));
-        r.EnsureFakturoidSuccess();
+        return this.PostAsync($"invoices/{invoiceId}/fire.json?event=undo_cancel");
     }
 
     /// <summary>
@@ -372,12 +365,10 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
     /// </summary>
     /// <param name="invoiceId">The ID of the invoice to lock.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="invoiceId"/> is less than 1.</exception>
-    public async Task LockAsync(int invoiceId) {
+    public Task LockAsync(int invoiceId) {
         if (invoiceId < 1) throw new ArgumentOutOfRangeException(nameof(invoiceId), "Value must be greater than zero.");
 
-        var c = this.Context.GetHttpClient();
-        var r = await c.PostAsync($"invoices/{invoiceId}/fire.json?event=lock", new StringContent(string.Empty));
-        r.EnsureFakturoidSuccess();
+        return this.PostAsync($"invoices/{invoiceId}/fire.json?event=lock");
     }
 
     /// <summary>
@@ -385,12 +376,10 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
     /// </summary>
     /// <param name="invoiceId">The ID of the invoice to unlock.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="invoiceId"/> is less than 1.</exception>
-    public async Task UnlockAsync(int invoiceId) {
+    public Task UnlockAsync(int invoiceId) {
         if (invoiceId < 1) throw new ArgumentOutOfRangeException(nameof(invoiceId), "Value must be greater than zero.");
 
-        var c = this.Context.GetHttpClient();
-        var r = await c.PostAsync($"invoices/{invoiceId}/fire.json?event=unlock", new StringContent(string.Empty));
-        r.EnsureFakturoidSuccess();
+        return this.PostAsync($"invoices/{invoiceId}/fire.json?event=unlock");
     }
 
     /// <summary>
@@ -398,12 +387,10 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
     /// </summary>
     /// <param name="invoiceId">The ID of the invoice to mark as uncollectible.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="invoiceId"/> is less than 1.</exception>
-    public async Task MarkAsUncollectibleAsync(int invoiceId) {
+    public Task MarkAsUncollectibleAsync(int invoiceId) {
         if (invoiceId < 1) throw new ArgumentOutOfRangeException(nameof(invoiceId), "Value must be greater than zero.");
 
-        var c = this.Context.GetHttpClient();
-        var r = await c.PostAsync($"invoices/{invoiceId}/fire.json?event=mark_as_uncollectible", new StringContent(string.Empty));
-        r.EnsureFakturoidSuccess();
+        return this.PostAsync($"invoices/{invoiceId}/fire.json?event=mark_as_uncollectible");
     }
 
     /// <summary>
@@ -411,12 +398,10 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
     /// </summary>
     /// <param name="invoiceId">The ID of the invoice to undo uncollectible status.</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="invoiceId"/> is less than 1.</exception>
-    public async Task UndoUncollectibleAsync(int invoiceId) {
+    public Task UndoUncollectibleAsync(int invoiceId) {
         if (invoiceId < 1) throw new ArgumentOutOfRangeException(nameof(invoiceId), "Value must be greater than zero.");
 
-        var c = this.Context.GetHttpClient();
-        var r = await c.PostAsync($"invoices/{invoiceId}/fire.json?event=undo_uncollectible", new StringContent(string.Empty));
-        r.EnsureFakturoidSuccess();
+        return this.PostAsync($"invoices/{invoiceId}/fire.json?event=undo_uncollectible");
     }
 
     /// <summary>
@@ -447,24 +432,5 @@ public class FakturoidInvoicesProxy : FakturoidEntityProxy {
     public async Task<FakturoidInvoice> UpdateAsync(FakturoidInvoice entity) => entity == null
             ? throw new ArgumentNullException(nameof(entity))
             : await this.UpdateSingleEntityAsync(string.Format("invoices/{0}.json", entity.Id), entity);
-    
-    /// <summary>
-    /// Creates asynchronously a payment for specified invoice.
-    /// </summary>
-    /// <param name="invoiceId"></param>
-    /// <param name="entity"></param>
-    /// <returns></returns>
-    /// <exception cref="ArgumentNullException"></exception>
-    public async Task<int> CreatePaymentAsync(int invoiceId, FakturoidInvoicePayment entity) => entity == null
-            ? throw new ArgumentNullException(nameof(entity))
-            : await this.CreateEntityAsync(string.Format("invoices/{0}/payments.json", invoiceId), entity);
-
-    /// <summary>
-    /// Deletes asynchronously the specified invoice payment.
-    /// </summary>
-    /// <param name="invoiceId"></param>
-    /// <param name="paymentId"></param>
-    public async Task DeleteInvoicePaymentAsync(int invoiceId, int paymentId) =>
-            await this.DeleteSingleEntityAsync(string.Format("invoices/{0}/payments/{1}.json", invoiceId, paymentId));
 
 }

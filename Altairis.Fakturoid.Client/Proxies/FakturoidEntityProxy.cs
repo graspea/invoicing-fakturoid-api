@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Text;
+using System.Text.Json.Nodes;
 using System.Xml;
 
 namespace Altairis.Fakturoid.Client.Proxies;
@@ -43,8 +44,8 @@ public abstract class FakturoidEntityProxy {
         var page = 1;
 
         while (true) {
-            var partialList = await this.GetPagedEntitiesAsync<T>(baseUri, page, additionalQueryParams);
-            if (!partialList.Any()) break; // no more entities
+            var partialList = (await this.GetPagedEntitiesAsync<T>(baseUri, page, additionalQueryParams)).ToList();
+            if (partialList.Count == 0) break; // no more entities
             completeList.AddRange(partialList);
             page++;
         }
@@ -109,11 +110,7 @@ public abstract class FakturoidEntityProxy {
         if (string.IsNullOrWhiteSpace(uri)) throw new ArgumentException("Value cannot be empty or whitespace only string.", nameof(uri));
 
         // Get result
-        var c = this.Context.GetHttpClient();
-        var r = await c.GetAsync(uri);
-
-        // Ensure result was successfull
-        r.EnsureFakturoidSuccess();
+        var r = await this.SendCoreAsync(HttpMethod.Get, uri, null);
 
         // Parse and return result
         return await r.Content.FakturoidReadAsAsync<T>();
@@ -139,18 +136,24 @@ public abstract class FakturoidEntityProxy {
         if (newEntity == null) throw new ArgumentNullException(nameof(newEntity));
 
         // Create new entity
-        var c = this.Context.GetHttpClient();
-        var r = await c.FakturoidPostAsJsonAsync(uri, newEntity);
-        r.EnsureFakturoidSuccess();
+        var r = await this.SendCoreAsync(HttpMethod.Post, uri, FakturoidExtensionMethods.FakturoidJsonContent(newEntity, FakturoidJson.Options));
 
-        // Extract ID from URI
+        // Extract ID from URI or body
         try {
-            var idString = r.Headers.Location.ToString();
-            if (idString.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) idString = idString.Substring(0, idString.Length - 5); // remove .json extension
-            idString = idString.Substring(idString.LastIndexOf('/') + 1); // last path component should now be numeric ID
-            return int.Parse(idString);
+            if(r.Headers.Location is not null) {
+                var idString = r.Headers.Location.ToString();
+                if (idString.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) idString = idString.Substring(0, idString.Length - 5); // remove .json extension
+                idString = idString.Substring(idString.LastIndexOf('/') + 1); // last path component should now be numeric ID
+                return int.Parse(idString);
+            }
+            
+            var body = await r.Content.ReadAsStringAsync();
+            
+            if(string.IsNullOrWhiteSpace(body)) throw new FormatException("Unable to resolve.");
+            
+            return (await JsonNode.ParseAsync(await r.Content.ReadAsStreamAsync()))?["id"]?.GetValue<int>() ?? throw new ArgumentNullException("Missing ID");
         } catch (Exception) {
-            throw new FormatException(string.Format("Unexpected format of new entity URI. Expected format 'scheme://anystring/123456.json', got '{0}' instead.", r.Headers.Location));
+            throw new FormatException(string.Format("Unexpected format of new entity URI. Expected format 'scheme://anystring/123456.json', got '{0}' instead. Or body without entity id", r.Headers.Location));
         }
     }
 
@@ -165,11 +168,7 @@ public abstract class FakturoidEntityProxy {
         if (string.IsNullOrWhiteSpace(uri)) throw new ArgumentException("Value cannot be empty or whitespace only string.", nameof(uri));
 
         // Get result
-        var c = this.Context.GetHttpClient();
-        var r = await c.DeleteAsync(uri);
-
-        // Ensure result was successfull
-        r.EnsureFakturoidSuccess();
+        await this.SendCoreAsync(HttpMethod.Delete, uri, null);
     }
 
     /// <summary>
@@ -192,17 +191,86 @@ public abstract class FakturoidEntityProxy {
         if (entity == null) throw new ArgumentNullException(nameof(entity));
 
         // Get result
-        var c = this.Context.GetHttpClient();
-        var r = await c.FakturoidPatchAsJsonAsync(uri, entity);
-
-        // Ensure result was successfull
-        r.EnsureFakturoidSuccess();
+        var r = await this.SendCoreAsync(PatchMethod, uri, FakturoidExtensionMethods.FakturoidJsonContent(entity, FakturoidJson.UpdateOptions));
 
         // Return updated entity
         return await r.Content.FakturoidReadAsAsync<T>();
     }
 
+    /// <summary>
+    /// Posts asynchronously to the endpoint, ignoring the response body.
+    /// </summary>
+    /// <param name="uri">The endpoint URI.</param>
+    /// <param name="body">Optional request body, serialized as JSON. Null sends empty content.</param>
+    /// <exception cref="ArgumentNullException">uri</exception>
+    /// <exception cref="ArgumentException">Value cannot be empty or whitespace only string.;uri</exception>
+    protected async Task PostAsync(string uri, object body = null) {
+        EnsureUri(uri);
+        await this.SendCoreAsync(HttpMethod.Post, uri, FakturoidExtensionMethods.FakturoidJsonContent(body, FakturoidJson.Options));
+    }
+
+    /// <summary>
+    /// Posts asynchronously to the endpoint and returns the parsed response body.
+    /// </summary>
+    /// <typeparam name="T">Response entity type.</typeparam>
+    /// <param name="uri">The endpoint URI.</param>
+    /// <param name="body">Optional request body, serialized as JSON. Null sends empty content.</param>
+    /// <returns>The parsed response body.</returns>
+    /// <exception cref="ArgumentNullException">uri</exception>
+    /// <exception cref="ArgumentException">Value cannot be empty or whitespace only string.;uri</exception>
+    protected async Task<T> PostAsync<T>(string uri, object body = null) {
+        EnsureUri(uri);
+        var r = await this.SendCoreAsync(HttpMethod.Post, uri, FakturoidExtensionMethods.FakturoidJsonContent(body, FakturoidJson.Options));
+        return await r.Content.FakturoidReadAsAsync<T>();
+    }
+
+    /// <summary>
+    /// Sends asynchronously a PATCH request and returns the parsed response body.
+    /// </summary>
+    /// <typeparam name="T">Response entity type.</typeparam>
+    /// <param name="uri">The endpoint URI.</param>
+    /// <param name="body">Optional request body, serialized as JSON for update. Null sends empty content.</param>
+    /// <returns>The parsed response body.</returns>
+    /// <exception cref="ArgumentNullException">uri</exception>
+    /// <exception cref="ArgumentException">Value cannot be empty or whitespace only string.;uri</exception>
+    protected async Task<T> PatchAsync<T>(string uri, object body = null) {
+        EnsureUri(uri);
+        var r = await this.SendCoreAsync(PatchMethod, uri, FakturoidExtensionMethods.FakturoidJsonContent(body, FakturoidJson.UpdateOptions));
+        return await r.Content.FakturoidReadAsAsync<T>();
+    }
+
+    /// <summary>
+    /// Downloads asynchronously binary content.
+    /// </summary>
+    /// <param name="uri">The URI.</param>
+    /// <returns>The content bytes, or null when the server answers 204 No Content.</returns>
+    /// <exception cref="ArgumentNullException">uri</exception>
+    /// <exception cref="ArgumentException">Value cannot be empty or whitespace only string.;uri</exception>
+    protected async Task<byte[]> DownloadBytesAsync(string uri) {
+        EnsureUri(uri);
+        var r = await this.SendCoreAsync(HttpMethod.Get, uri, null);
+        if (r.StatusCode == System.Net.HttpStatusCode.NoContent) return null;
+        return await r.Content.ReadAsByteArrayAsync();
+    }
+
     // Helper methods for this class
+
+    private static readonly HttpMethod PatchMethod = new HttpMethod("PATCH");
+
+    private static void EnsureUri(string uri) {
+        if (uri == null) throw new ArgumentNullException(nameof(uri));
+        if (string.IsNullOrWhiteSpace(uri)) throw new ArgumentException("Value cannot be empty or whitespace only string.", nameof(uri));
+    }
+
+    /// <summary>
+    /// Sends the request through the context and throws on an unsuccessful status.
+    /// </summary>
+    private async Task<HttpResponseMessage> SendCoreAsync(HttpMethod method, string uri, HttpContent content) {
+        var request = new HttpRequestMessage(method, uri) { Content = content };
+        var r = await this.Context.SendAsync(request);
+        await r.EnsureFakturoidSuccessAsync();
+        return r;
+    }
 
     /// <summary>
     /// Gets the query string from properties of any (usually anonymous) object.
@@ -221,6 +289,20 @@ public abstract class FakturoidEntityProxy {
             // Get property value
             var rawValue = descriptor.GetValue(queryParams);
             if (rawValue == null) continue; // null queryParams do not propagate to query
+
+            if (rawValue is System.Collections.IEnumerable items && rawValue is not string) {
+                // Array parameter: repeated name[]=value
+                foreach (var item in items) {
+                    if (item == null) continue;
+                    var itemValue = item is DateTimeOffset itemDto ? XmlConvert.ToString(itemDto)
+                        : item is DateTime itemTime ? XmlConvert.ToString(itemTime, XmlDateTimeSerializationMode.RoundtripKind)
+                        : item is IFormattable itemFormattable ? itemFormattable.ToString(null, System.Globalization.CultureInfo.InvariantCulture)
+                        : item.ToString();
+                    if (string.IsNullOrWhiteSpace(itemValue)) continue;
+                    qsb.AppendFormat("{0}[]={1}&", descriptor.Name, Uri.EscapeDataString(itemValue));
+                }
+                continue;
+            }
 
             string stringValue = null;
             if (rawValue is DateTimeOffset dto) {

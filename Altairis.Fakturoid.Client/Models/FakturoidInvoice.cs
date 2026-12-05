@@ -1,12 +1,18 @@
-﻿namespace Altairis.Fakturoid.Client.Models;
+﻿using System.Text.Json.Serialization;
+
+namespace Altairis.Fakturoid.Client.Models;
 
 /// <summary>
 /// Invoice data.
 /// </summary>
+/// <remarks>
+/// Once an EET sale exists, number, currency, exchange_rate, vat_price_mode, round_total, transferred_tax_liability, oss, document_type, eet, eet_store, eet_cash_register, the deducted tax documents and the lines (adding, removing, quantity, vat_rate, price) cannot change (422) and the invoice cannot be deleted (403 document_locked).
+/// </remarks>
 public class FakturoidInvoice {
     /// <summary>
     /// Unique identifier in Fakturoid.
     /// </summary>
+    [FakturoidReadOnly]
     public int Id { get; set; }
 
     /// <summary>
@@ -18,6 +24,7 @@ public class FakturoidInvoice {
     /// Type of document.
     /// Values: partial_proforma, proforma, correction, tax_document, final_invoice, invoice
     /// </summary>
+    [FakturoidCreateOnly]
     public string DocumentType { get; set; }
 
     /// <summary>
@@ -44,6 +51,7 @@ public class FakturoidInvoice {
     /// <summary>
     /// ID of a number format.
     /// </summary>
+    [FakturoidCreateOnly]
     public int? NumberFormatId { get; set; }
 
     /// <summary>
@@ -54,41 +62,49 @@ public class FakturoidInvoice {
     /// <summary>
     /// Name of your company.
     /// </summary>
+    [FakturoidReadOnly]
     public string YourName { get; set; }
 
     /// <summary>
     /// Your address street.
     /// </summary>
+    [FakturoidReadOnly]
     public string YourStreet { get; set; }
 
     /// <summary>
     /// Your address city.
     /// </summary>
+    [FakturoidReadOnly]
     public string YourCity { get; set; }
 
     /// <summary>
     /// Your address postal code.
     /// </summary>
+    [FakturoidReadOnly]
     public string YourZip { get; set; }
 
     /// <summary>
     /// Your address country (ISO code).
     /// </summary>
+    [FakturoidReadOnly]
     public string YourCountry { get; set; }
 
     /// <summary>
     /// Your registration number (IČO).
     /// </summary>
+    [FakturoidReadOnly]
     public string YourRegistrationNo { get; set; }
 
     /// <summary>
     /// Your VAT number (DIČ).
     /// </summary>
+    [FakturoidReadOnly]
     public string YourVatNo { get; set; }
 
     /// <summary>
     /// Your SK DIČ (only for Slovakia, does not start with country code).
     /// </summary>
+    [FakturoidReadOnly]
     public string YourLocalVatNo { get; set; }
 
     /// <summary>
@@ -119,7 +135,7 @@ public class FakturoidInvoice {
     /// <summary>
     /// Enable delivery address.
     /// </summary>
-    public bool ClientHasDeliveryAddress { get; set; }
+    public bool? ClientHasDeliveryAddress { get; set; }
 
     /// <summary>
     /// Subject company delivery name.
@@ -164,7 +180,7 @@ public class FakturoidInvoice {
     /// <summary>
     /// Subject ID.
     /// </summary>
-    public int SubjectId { get; set; }
+    public int? SubjectId { get; set; }
 
     /// <summary>
     /// Subject identifier in your application.
@@ -174,6 +190,7 @@ public class FakturoidInvoice {
     /// <summary>
     /// Generator ID from which the document was generated.
     /// </summary>
+    [FakturoidReadOnly]
     public int? GeneratorId { get; set; }
 
     /// <summary>
@@ -184,22 +201,24 @@ public class FakturoidInvoice {
     /// <summary>
     /// Enable PayPal payment button on invoice.
     /// </summary>
-    public bool Paypal { get; set; }
+    public bool? Paypal { get; set; }
 
     /// <summary>
     /// Enable GoPay payment button on invoice.
     /// </summary>
-    public bool Gopay { get; set; }
+    public bool? Gopay { get; set; }
 
     /// <summary>
     /// Token string for the webinvoice URL.
     /// </summary>
+    [FakturoidReadOnly]
     public string Token { get; set; }
 
     /// <summary>
     /// Current state of the document.
     /// Values: open, sent, overdue, paid, cancelled, uncollectible
     /// </summary>
+    [FakturoidReadOnly]
     public string Status { get; set; }
 
     /// <summary>
@@ -209,11 +228,14 @@ public class FakturoidInvoice {
 
     /// <summary>
     /// Date of issue.
+    /// The caller passes the local calendar date; the time and the DateTimeKind are ignored.
     /// </summary>
+    [JsonConverter(typeof(FakturoidDateConverter))]
     public DateTime? IssuedOn { get; set; }
 
     /// <summary>
     /// Chargeable event date.
+    /// Date, format yyyy-MM-dd.
     /// </summary>
     public string TaxableFulfillmentDue { get; set; }
 
@@ -225,42 +247,62 @@ public class FakturoidInvoice {
     /// <summary>
     /// Date when the invoice becomes overdue.
     /// </summary>
+    [FakturoidReadOnly]
     public DateTime DueOn { get; set; }
 
     /// <summary>
     /// Date and time of sending the document via email.
     /// </summary>
-    public DateTime SentAt { get; set; }
+    [FakturoidReadOnly]
+    public DateTime? SentAt { get; set; }
 
     /// <summary>
     /// Date when the document was marked as paid.
     /// </summary>
-    public DateTime PaidOn { get; set; }
+    [FakturoidReadOnly]
+    public DateTime? PaidOn { get; set; }
 
     /// <summary>
     /// Date and time of sending a reminder.
     /// </summary>
-    public DateTime ReminderSentAt { get; set; }
+    [FakturoidReadOnly]
+    public DateTime? ReminderSentAt { get; set; }
+
+    /// <summary>
+    /// Date and time of sending the last reminder.
+    /// </summary>
+    [FakturoidReadOnly]
+    public DateTime? LastReminderSentAt { get; set; }
+
+    /// <summary>
+    /// Date and time of sending the due date reminder.
+    /// </summary>
+    [FakturoidReadOnly]
+    public DateTime? DueDateReminderSentAt { get; set; }
 
     /// <summary>
     /// Date and time when the invoice was cancelled (only for non-VAT-payers).
     /// </summary>
-    public DateTime CancelledAt { get; set; }
+    [FakturoidReadOnly]
+    public DateTime? CancelledAt { get; set; }
 
     /// <summary>
     /// Date and time when an invoice was marked as uncollectible.
     /// </summary>
-    public DateTime UncollectibleAt { get; set; }
+    [FakturoidReadOnly]
+    public DateTime? UncollectibleAt { get; set; }
 
     /// <summary>
     /// Date and time when the document was locked.
     /// </summary>
-    public DateTime LockedAt { get; set; }
+    [FakturoidReadOnly]
+    public DateTime? LockedAt { get; set; }
 
     /// <summary>
     /// Date when the client visited the webinvoice.
     /// </summary>
-    public DateTime WebinvoiceSeenOn { get; set; }
+    [FakturoidReadOnly]
+    public DateTime? WebinvoiceSeenOn { get; set; }
 
     /// <summary>
     /// Text before lines.
@@ -285,6 +327,7 @@ public class FakturoidInvoice {
     /// <summary>
     /// Bank account ID (used only on create action).
     /// </summary>
+    [FakturoidCreateOnly]
     public int? BankAccountId { get; set; }
 
     /// <summary>
@@ -311,7 +354,7 @@ public class FakturoidInvoice {
     /// <summary>
     /// Show „Do not pay, …“ on document webinvoice and PDF.
     /// </summary>
-    public bool ShowAlreadyPaidNoteInPdf { get; set; }
+    public bool? ShowAlreadyPaidNoteInPdf { get; set; }
 
     /// <summary>
     /// Payment method.
@@ -327,7 +370,20 @@ public class FakturoidInvoice {
     /// <summary>
     /// Hide bank account on webinvoice and PDF.
     /// </summary>
-    public bool HideBankAccount { get; set; }
+    public bool? HideBankAccount { get; set; }
+
+    /// <summary>
+    /// Invoice visual theme.
+    /// Values: solaris, aurora, phoenix, orion, lyra, vega
+    /// Default: Inherit from account settings
+    /// </summary>
+    public string Theme { get; set; }
+
+    /// <summary>
+    /// Show QR payment code on webinvoice and PDF.
+    /// Default: Inherit from account settings
+    /// </summary>
+    public bool? QrPayment { get; set; }
 
     /// <summary>
     /// Currency ISO code.
@@ -348,7 +404,7 @@ public class FakturoidInvoice {
     /// <summary>
     /// Use reverse charge.
     /// </summary>
-    public bool TransferredTaxLiability { get; set; }
+    public bool? TransferredTaxLiability { get; set; }
 
     /// <summary>
     /// Supply code for statement about invoices in reverse charge.
@@ -370,37 +426,76 @@ public class FakturoidInvoice {
     /// <summary>
     /// Round total amount (VAT included).
     /// </summary>
-    public bool RoundTotal { get; set; }
+    public bool? RoundTotal { get; set; }
+
+    /// <summary>
+    /// Record the invoice as a sale in EET 2.0 (Czech electronic sales records).
+    /// Null = not sent: the invoice inherits from its proforma or corrected document, else the account's invoice_eet.
+    /// Cannot be set to false once a sale exists (422). Before 1 Jan 2027 the production environment stores false.
+    /// If a sale cannot be created, the API saves the invoice without error and with eet false; check Eet and EetRecords in the response.
+    /// </summary>
+    public bool? Eet { get; set; }
+
+    /// <summary>
+    /// EET unit number (evidenční jednotka, as registered in DIS+), 1-999999999.
+    /// Null in a response = account default.
+    /// </summary>
+    public int? EetStore { get; set; }
+
+    /// <summary>
+    /// EET cash register id, max 20 chars [A-Za-z0-9 .,:;/#-_].
+    /// Null in a response = account default.
+    /// </summary>
+    public string EetCashRegister { get; set; }
 
     /// <summary>
     /// Total without VAT.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? Subtotal { get; set; }
 
     /// <summary>
     /// Total with VAT.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? Total { get; set; }
 
     /// <summary>
     /// Total without VAT in the account currency.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? NativeSubtotal { get; set; }
 
     /// <summary>
     /// Total with VAT in the account currency.
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? NativeTotal { get; set; }
+
+    /// <summary>
+    /// Rounding adjustment (difference caused by rounding the total amount).
+    /// </summary>
+    [FakturoidReadOnly]
+    public decimal? RoundingAdjustment { get; set; }
 
     /// <summary>
     /// Remaining amount to pay (VAT included).
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? RemainingAmount { get; set; }
 
     /// <summary>
     /// Remaining amount to pay in the account currency (VAT included).
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? RemainingNativeAmount { get; set; }
+
+    /// <summary>
+    /// EET sale records of the invoice.
+    /// Every GET request counts against the API limit; prefer the invoice_eet_status_changed webhook to polling this list.
+    /// </summary>
+    [FakturoidReadOnly]
+    public List<FakturoidEetRecord> EetRecords { get; set; }
 
     /// <summary>
     /// List of lines to invoice.
@@ -410,55 +505,72 @@ public class FakturoidInvoice {
     /// <summary>
     /// VAT rates summary.
     /// </summary>
+    [FakturoidReadOnly]
     public List<FakturoidVatRateSummary> VatRatesSummary { get; set; }
 
     /// <summary>
     /// List of paid advances (if final invoice).
     /// </summary>
+    [FakturoidReadOnly]
     public List<FakturoidInvoicePaidAdvance> PaidAdvances { get; set; }
 
     /// <summary>
     /// List of payments.
     /// </summary>
+    [FakturoidReadOnly]
     public List<FakturoidInvoicePayment> Payments { get; set; }
 
     /// <summary>
     /// List of attachments.
+    /// Only attachments with <see cref="FakturoidAttachment.DataUrl"/> are uploaded. To add files to an existing document, assign a new list holding only the new attachments; do not append to the list read from the API.
     /// </summary>
     public List<FakturoidAttachment> Attachments { get; set; }
 
     /// <summary>
+    /// Serializes the attachments only when at least one holds a DataUrl.
+    /// Only attachments with DataUrl are uploaded; to add files to an existing invoice assign a list holding only the new attachments.
+    /// </summary>
+    internal bool ShouldSerializeAttachments() => this.Attachments != null && this.Attachments.Any(a => a.DataUrl != null);
+
+    /// <summary>
     /// Document HTML web address.
     /// </summary>
+    [FakturoidReadOnly]
     public string HtmlUrl { get; set; }
 
     /// <summary>
     /// Webinvoice web address.
     /// </summary>
+    [FakturoidReadOnly]
     public string PublicHtmlUrl { get; set; }
 
     /// <summary>
     /// Document API address.
     /// </summary>
+    [FakturoidReadOnly]
     public string Url { get; set; }
 
     /// <summary>
     /// PDF download address.
     /// </summary>
+    [FakturoidReadOnly]
     public string PdfUrl { get; set; }
 
     /// <summary>
     /// Subject API address.
     /// </summary>
+    [FakturoidReadOnly]
     public string SubjectUrl { get; set; }
 
     /// <summary>
     /// Date and time of document creation.
     /// </summary>
+    [FakturoidReadOnly]
     public DateTimeOffset CreatedAt { get; set; }
 
     /// <summary>
     /// Date and time of last document update.
     /// </summary>
+    [FakturoidReadOnly]
     public DateTimeOffset UpdatedAt { get; set; }
 }

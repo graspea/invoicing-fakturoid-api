@@ -34,6 +34,13 @@ public class FakturoidInvoiceMessage {
     /// Default: false
     /// This option has effect only if you have set e-mail delivery window in Fakturoid settings and you are outside of the given times. If the delivery times are not set or you are in the given window e-mail are always sent immediately.
     /// </summary>
-    public bool DeliverNow { get; set; } = false;
+    public bool? DeliverNow { get; set; }
+
+    /// <summary>
+    /// Replace empty fields with default values from subject and account e-mail settings.
+    /// Default: true
+    /// When false, empty email, email_copy, subject and message are not replaced.
+    /// </summary>
+    public bool? ReplaceWithDefaults { get; set; }
 
 }

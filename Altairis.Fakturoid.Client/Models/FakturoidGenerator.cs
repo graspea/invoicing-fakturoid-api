@@ -1,4 +1,6 @@
-﻿namespace Altairis.Fakturoid.Client.Models;
+﻿using System.Text.Json.Serialization;
+
+namespace Altairis.Fakturoid.Client.Models;
 
 /// <summary>
 /// Generator
@@ -8,6 +10,7 @@ public class FakturoidGenerator {
     /// <summary>
     /// Unique identifier in Fakturoid
     /// </summary>
+    [FakturoidReadOnly]
     public int Id { get; set; }
 
     /// <summary>
@@ -24,36 +27,36 @@ public class FakturoidGenerator {
     /// Issue invoice as a proforma
     /// Default: false
     /// </summary>
-    public bool Proforma { get; set; } = false;
+    public bool? Proforma { get; set; }
 
     /// <summary>
     /// Show PayPal pay button on invoice
     /// Default: false
     /// </summary>
-    public bool Paypal { get; set; } = false;
+    public bool? Paypal { get; set; }
 
     /// <summary>
     /// Show GoPay pay button on invoice
     /// Default: false
     /// </summary>
-    public bool Gopay { get; set; } = false;
+    public bool? Gopay { get; set; }
 
     /// <summary>
     /// Set CED at the end of last month
     /// Default: false
     /// </summary>
-    public bool TaxDateAtEndOfLastMonth { get; set; } = false;
+    public bool? TaxDateAtEndOfLastMonth { get; set; }
 
     /// <summary>
     /// Number of days until the invoice is overdue
     /// Default: Inherit from account settings
     /// </summary>
-    public int Due { get; set; }
+    public int? Due { get; set; }
 
     /// <summary>
     /// Subject ID
     /// </summary>
-    public int SubjectId { get; set; }
+    public int? SubjectId { get; set; }
 
     /// <summary>
     /// Number format ID
@@ -75,7 +78,8 @@ public class FakturoidGenerator {
     /// Display IBAN, BIC (SWIFT) and bank account number for legacy templates set without bank account ID
     /// Default: null
     /// </summary>
-    public FakturoidLegacyBankDetails LegacyBankDetails { get; set; } = null;
+    [FakturoidReadOnly]
+    public FakturoidLegacyBankDetails LegacyBankDetails { get; set; }
 
     /// <summary>
     /// Bank account ID
@@ -88,7 +92,7 @@ public class FakturoidGenerator {
     /// Values: automatically, always
     /// Default: automatically
     /// </summary>
-    public string IbanVisibility { get; set; } = "automatically";
+    public string IbanVisibility { get; set; }
 
     /// <summary>
     /// List of tags
@@ -143,12 +147,13 @@ public class FakturoidGenerator {
     /// Use reverse charge
     /// Default: false
     /// </summary>
-    public bool TransferredTaxLiability { get; set; } = false;
+    public bool? TransferredTaxLiability { get; set; }
 
     /// <summary>
     /// Supply code for reverse charge
     /// List of codes
     /// </summary>
+    [JsonConverter(typeof(FakturoidBlankAsNullInt32Converter))]
     public int? SupplyCode { get; set; }
 
     /// <summary>
@@ -156,32 +161,47 @@ public class FakturoidGenerator {
     /// Values: disabled, service, goods
     /// Default: disabled
     /// </summary>
-    public string Oss { get; set; } = "disabled";
+    public string Oss { get; set; }
 
     /// <summary>
     /// Round total amount (VAT included)
     /// Default: false
     /// </summary>
-    public bool RoundTotal { get; set; } = false;
+    public bool? RoundTotal { get; set; }
+
+    /// <summary>
+    /// Rounding adjustment of the total amount
+    /// </summary>
+    [FakturoidReadOnly]
+    public decimal? RoundingAdjustment { get; set; }
+
+    /// <summary>
+    /// Invoices created from this template are registered in EET 2.0 accordingly. Null inherits the account's invoice_eet
+    /// </summary>
+    public bool? Eet { get; set; }
 
     /// <summary>
     /// Total amount without VAT
     /// </summary>
-    public decimal Subtotal { get; set; }
+    [FakturoidReadOnly]
+    public decimal? Subtotal { get; set; }
 
     /// <summary>
     /// Total amount with VAT
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? Total { get; set; }
 
     /// <summary>
     /// Total amount without VAT in the account currency
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? NativeSubtotal { get; set; }
 
     /// <summary>
     /// Total amount with VAT in the account currency
     /// </summary>
+    [FakturoidReadOnly]
     public decimal? NativeTotal { get; set; }
 
     /// <summary>
@@ -192,25 +212,30 @@ public class FakturoidGenerator {
     /// <summary>
     /// Template HTML web address
     /// </summary>
+    [FakturoidReadOnly]
     public string HtmlUrl { get; set; }
 
     /// <summary>
     /// Template API address
     /// </summary>
+    [FakturoidReadOnly]
     public string Url { get; set; }
 
     /// <summary>
     /// API address of subject
     /// </summary>
+    [FakturoidReadOnly]
     public string SubjectUrl { get; set; }
 
     /// <summary>
     /// Date and time of template creation
     /// </summary>
+    [FakturoidReadOnly]
     public DateTimeOffset CreatedAt { get; set; }
 
     /// <summary>
     /// Date and time of last template update
     /// </summary>
+    [FakturoidReadOnly]
     public DateTimeOffset UpdatedAt { get; set; }
 }

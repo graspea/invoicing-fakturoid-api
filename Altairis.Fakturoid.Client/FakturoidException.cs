@@ -1,6 +1,5 @@
 ﻿using System.Runtime.Serialization;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
 
 namespace Altairis.Fakturoid.Client;
 
@@ -61,7 +60,31 @@ public class FakturoidException : Exception {
             Enum.GetName(typeof(System.Net.HttpStatusCode), response.StatusCode))) {
 
         this.Response = response;
-        this.PopulateFromResponse();
+        this.Populate(response.Content == null ? null : response.Content.ReadAsStringAsync().Result);
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="FakturoidException"/> class from an already read response body.
+    /// </summary>
+    /// <param name="response">The HTTP response to get exception information from.</param>
+    /// <param name="responseBody">The response body, already read; may be null.</param>
+    internal FakturoidException(HttpResponseMessage response, string responseBody)
+        : base(string.Format("API returned HTTP error {0} {1}",
+            (int)response.StatusCode,
+            Enum.GetName(typeof(System.Net.HttpStatusCode), response.StatusCode))) {
+
+        this.Response = response;
+        this.Populate(responseBody);
+    }
+
+    /// <summary>
+    /// Creates the exception for an unsuccessful response, reading its body asynchronously.
+    /// </summary>
+    /// <param name="response">The unsuccessful HTTP response.</param>
+    /// <returns>A <see cref="FakturoidRateLimitException"/> for HTTP 429, otherwise a <see cref="FakturoidException"/>.</returns>
+    internal static async Task<FakturoidException> CreateAsync(HttpResponseMessage response) {
+        var body = response.Content == null ? null : await response.Content.ReadAsStringAsync();
+        return (int)response.StatusCode == 429 ? new FakturoidRateLimitException(response, body) : new FakturoidException(response, body);
     }
 
     /// <summary>
@@ -73,8 +96,7 @@ public class FakturoidException : Exception {
         : base(info, context) {
 
         this.Response = (HttpResponseMessage)info.GetValue("Response", typeof(HttpResponseMessage));
-        this.PopulateFromResponse();
-
+        this.Populate(this.Response?.Content == null ? null : this.Response.Content.ReadAsStringAsync().Result);
     }
 
     /// <summary>
@@ -112,38 +134,75 @@ public class FakturoidException : Exception {
     /// Gets the errors returned by Fakturoid API.
     /// </summary>
     /// <value>
-    /// The list of errors returned by Fakturoid API.
+    /// The list of errors returned by Fakturoid API, one entry per attribute and message. Never null.
     /// </value>
     public IEnumerable<KeyValuePair<string, string>> Errors { get; private set; }
 
     /// <summary>
-    /// Populates the exception properties from already set HttpResponseMessage in Response property.
+    /// Gets the error code from an <c>{ "error": ..., "error_description": ... }</c> response body, e.g. <c>document_locked</c>.
     /// </summary>
-    private void PopulateFromResponse() {
-        // Publish response body
-        this.ResponseBody = this.Response.Content.ReadAsStringAsync().Result;
+    /// <value>
+    /// The error code, or null when the body has no such attribute.
+    /// </value>
+    public string ErrorCode { get; private set; }
 
-        // Populate list of errors
+    /// <summary>
+    /// Gets the error description from an <c>{ "error": ..., "error_description": ... }</c> response body.
+    /// </summary>
+    /// <value>
+    /// The error description, or null when the body has no such attribute.
+    /// </value>
+    public string ErrorDescription { get; private set; }
+
+    /// <summary>
+    /// Gets a message that describes the current exception, including the error description returned by the API when there is one.
+    /// </summary>
+    /// <value>
+    /// The error message.
+    /// </value>
+    public override string Message => this.ErrorDescription == null ? base.Message : base.Message + ": " + this.ErrorDescription;
+
+    /// <summary>
+    /// Populates the exception properties from the response body.
+    /// </summary>
+    /// <param name="body">The response body; may be null or empty.</param>
+    private void Populate(string body) {
+        this.ResponseBody = body;
         var errors = new List<KeyValuePair<string, string>>();
-        if ((int)this.Response.StatusCode == 422) {
-            // Unprocessable entity
-            try {
-                // Try to deserialize the error structure
-                var jsonError = (JObject)JsonConvert.DeserializeObject(this.ResponseBody);
-                foreach (var prop in jsonError["errors"].Children().OfType<JProperty>()) {
-                    var valueArray = ((JArray)prop.Value).Select(x => ((JValue)x).Value as string);
-                    foreach (var value in valueArray) {
-                        errors.Add(new KeyValuePair<string, string>(prop.Name, value));
+        this.Errors = errors;
+        if (string.IsNullOrWhiteSpace(body)) return;
+
+        try {
+            using var document = JsonDocument.Parse(body);
+            if (document.RootElement.ValueKind != JsonValueKind.Object) return;
+
+            foreach (var member in document.RootElement.EnumerateObject()) {
+                if (member.NameEquals("errors") && member.Value.ValueKind == JsonValueKind.Object) {
+                    foreach (var attribute in member.Value.EnumerateObject()) {
+                        if (attribute.Value.ValueKind == JsonValueKind.Array) {
+                            foreach (var item in attribute.Value.EnumerateArray()) {
+                                errors.Add(new KeyValuePair<string, string>(attribute.Name, ElementToString(item)));
+                            }
+                        } else {
+                            errors.Add(new KeyValuePair<string, string>(attribute.Name, ElementToString(attribute.Value)));
+                        }
                     }
+                } else if (member.NameEquals("error") && member.Value.ValueKind == JsonValueKind.String) {
+                    this.ErrorCode = member.Value.GetString();
+                } else if (member.NameEquals("error_description") && member.Value.ValueKind == JsonValueKind.String) {
+                    this.ErrorDescription = member.Value.GetString();
                 }
+            }
 #pragma warning disable CA1031 // Do not catch general exception types
-            } catch (Exception ex) {
-                // Deserialization failed
+        } catch (Exception ex) {
+            // Deserialization failed
+            if (this.Response != null && (int)this.Response.StatusCode == 422) {
                 errors.Add(new KeyValuePair<string, string>("json_parse_on_client_failed", "Error while parsing received body: " + ex.Message));
             }
-#pragma warning restore CA1031 // Do not catch general exception types
         }
-        this.Errors = errors;
+#pragma warning restore CA1031 // Do not catch general exception types
     }
+
+    private static string ElementToString(JsonElement element) => element.ValueKind == JsonValueKind.String ? element.GetString() : element.GetRawText();
 
 }

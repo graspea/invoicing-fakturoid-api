@@ -1,0 +1,5 @@
+# Reviewers for every change. The team is created once by an organisation owner. The master-review ruleset requires a
+# code-owner review, so the workflows and the release signing keys cannot change without the maintainers.
+*                        @graspea/invoicing-fakturoid-api-maintainers
+/.github/                @graspea/invoicing-fakturoid-api-maintainers
+/.github/allowed_signers @graspea/invoicing-fakturoid-api-maintainers
