@@ -51,6 +51,14 @@ public sealed class TelemetryRuleTests : TestBase {
             var grant = Options(o => o.RefreshToken = RefreshToken);
             var tokenDown = Options();
             var exchange = Options();
+            const string Rotated = "rotated-refresh-7d2f";
+            const string HandlerFailure = "handover-store-down-4b8c";
+            var rotating = Options(o => { o.RefreshToken = RefreshToken; o.OnRefreshTokenRotated = (rotation, ct) => Task.CompletedTask; });
+            var failingHandover = Options(o => { o.RefreshToken = RefreshToken; o.OnRefreshTokenRotated = (rotation, ct) => throw new IOException(HandlerFailure + " " + rotation.RefreshToken + " " + Slug); });
+            var accountless = Options(o => {
+                o.RefreshToken = RefreshToken;
+                o.AccountName = null;
+            });
             var failingCache = Options(o => o.AccessTokenCache = new RecordingCache { FailGet = true, FailSet = true, FailRemove = true });
             var invalid = "{\"error\":\"invalid_grant\",\"error_description\":\"The grant of " + Slug + " " + EntityId + " is invalid.\"}";
             var refusedOnce = 0;
@@ -67,6 +75,7 @@ public sealed class TelemetryRuleTests : TestBase {
                     : r.Uri.AbsolutePath.EndsWith("/refused.json", StringComparison.Ordinal) && Interlocked.Exchange(ref refusedOnce, 1) == 0 ? FakeHandler.Json(401)
                     : null),
             };
+            handler.RefreshTokenField = "\"" + Rotated + "\""; // A refresh answer carries a new refresh token; client credentials ignore it
             var thrown = new List<Exception>();
             async Task RunAsync(Func<Task> call) {
                 var ex = await Wait.Catch(() => call().Within()).ConfigureAwait(false);
@@ -91,10 +100,18 @@ public sealed class TelemetryRuleTests : TestBase {
             using (var down = new FakturoidContext(handler, tokenDown)) await RunAsync(() => down.GetAccountInfoAsync());
             using (var cache = new FakturoidContext(handler, failingCache)) await RunAsync(() => cache.GetAccountInfoAsync());
             using (var client = new HttpClient(handler)) await RunAsync(() => FakturoidContext.ExchangeAuthorizationCodeAsync(exchange, Code, "https://example.com/callback", client));
-            Assert.AreEqual(7, thrown.Count, "Seven calls of the scenario fail: " + string.Join("; ", thrown.Select(e => e.GetType().Name + ":" + e.Message)));
+
+            // The calls of the OAuth gaps: a rotated refresh token handed over, a hand-over that fails, a revoke and a current-user call without an account
+            using (var withHandler = new FakturoidContext(handler, rotating)) await RunAsync(() => withHandler.GetAccountInfoAsync());
+            using (var failing = new FakturoidContext(handler, failingHandover)) await RunAsync(() => failing.GetAccountInfoAsync());
+            using (var client = new HttpClient(handler)) {
+                await RunAsync(() => FakturoidContext.RevokeRefreshTokenAsync(accountless, client));
+                await RunAsync(() => FakturoidContext.GetCurrentUserAsync(accountless, client));
+            }
+            Assert.AreEqual(8, thrown.Count, "Eight calls of the scenario fail: " + string.Join("; ", thrown.Select(e => e.GetType().Name + ":" + e.Message)));
 
             // What a secret, an identifier or a query could be: everything the scenario knew.
-            var forbidden = new List<string> { TestOptions.Secret, RefreshToken, Code, Query, EntityId, "fakturoid:token:", "dev@example.com", "example.com/callback", main.ClientId, grant.ClientId, tokenDown.ClientId, exchange.ClientId, failingCache.ClientId };
+            var forbidden = new List<string> { TestOptions.Secret, RefreshToken, Code, Query, EntityId, "fakturoid:token:", "dev@example.com", "example.com/callback", main.ClientId, grant.ClientId, tokenDown.ClientId, exchange.ClientId, failingCache.ClientId, rotating.ClientId, failingHandover.ClientId, accountless.ClientId, Rotated, HandlerFailure };
             forbidden.AddRange(handler.Requests.Where(r => r.Authorization != null).Select(r => r.Authorization.Substring(r.Authorization.IndexOf(' ') + 1)).Distinct());
             if (handler.LastToken != null) forbidden.Add(handler.LastToken);
             forbidden.Add(Slug);
@@ -129,11 +146,10 @@ public sealed class TelemetryRuleTests : TestBase {
             // The slug: only as fakturoid.account, on operation spans, and only when asked for; never on a metric.
             var accounts = own.SelectMany(s => s.TagObjects.Where(t => t.Key == "fakturoid.account").Select(t => new { Span = s, t.Value })).ToArray();
             if (record) {
-                // A static call (here the exchange of the code) has no account: the options drop it.
+                // A static call (the exchange of the code, the revoke, the current user) has no account on its span.
                 var withoutAccount = spans.Operations.Where(o => o.GetTagItem("fakturoid.account") == null).ToArray();
-                Assert.AreEqual(1, withoutAccount.Length);
-                Assert.AreEqual("POST oauth/token", withoutAccount[0].DisplayName);
-                Assert.AreEqual(spans.Operations.Length - 1, accounts.Length);
+                CollectionAssert.AreEquivalent(new[] { "POST oauth/token", "POST oauth/revoke", "GET user.json" }, withoutAccount.Select(o => o.DisplayName).ToArray());
+                Assert.AreEqual(spans.Operations.Length - 3, accounts.Length);
                 Assert.IsTrue(accounts.All(a => Equals(a.Value, Slug) && a.Span.GetTagItem("fakturoid.operation") != null));
             }
             else {
@@ -335,6 +351,29 @@ public sealed class TelemetryRuleTests : TestBase {
         Assert.AreEqual(1, http.Count(s => spans.Tokens.Any(t => t.Id == s.ParentId)));
 #endif
     }
+
+#if NET9_0_OR_GREATER
+    // The README says it: on .NET 9 and later the CLIENT span below ours has url.full with the account name and the record IDs in the path, and the query as "?*".
+    [TestMethod]
+    [TestCategory("OTEL-06")]
+    public async Task OTEL_06_ClientSpanUrlFull_KeepsThePathWithAccountAndIds_AndRedactsTheQuery() {
+        using var server = new TestServer {
+            Script = r => r.IsToken ? null : r.Path.EndsWith("/search.json", StringComparison.Ordinal) ? TestReply.Json(HttpStatusCode.OK, "[]") : null,
+        };
+        using var spans = new ActivityCollector("System.Net.Http");
+        using var context = new FakturoidContext(TestOptions.For(server, o => {
+            o.AccountName = Slug;
+            o.UseOpenTelemetry();
+        }));
+        await context.Subjects.SearchAsync(Query).Within();
+        await context.Subjects.SelectSingleAsync(int.Parse(EntityId, CultureInfo.InvariantCulture)).Within();
+
+        var urls = spans.Spans.Select(s => (string)s.GetTagItem("url.full")).ToArray();
+        Assert.IsTrue(urls.Any(u => u.EndsWith("/accounts/" + Slug + "/subjects/search.json?*", StringComparison.Ordinal)), string.Join("; ", urls));
+        Assert.IsTrue(urls.Any(u => u.EndsWith("/accounts/" + Slug + "/subjects/" + EntityId + ".json", StringComparison.Ordinal)), string.Join("; ", urls));
+        Assert.IsFalse(urls.Any(u => u.Contains(Query, StringComparison.Ordinal)), "The query value is in url.full.");
+    }
+#endif
 
     private static HttpResponseMessage WithHeader(HttpResponseMessage response, string name, string value) {
         response.Headers.TryAddWithoutValidation(name, value);

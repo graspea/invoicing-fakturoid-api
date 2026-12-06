@@ -4,7 +4,7 @@ namespace Graspea.Fakturoid.Client;
 
 /// <summary>
 /// The events of the library, under the name <c>Graspea-Fakturoid-Client</c>: listen with an <see cref="EventListener"/>, dotnet-trace or PerfView.
-/// Payloads are fixed: methods, paths without the query string, counts, status codes and type names; never a header, a body, a token, a secret or a cache key.
+/// Payloads are fixed: methods, path templates such as <c>invoices/{id}.json</c> (never the account name, a record ID or the query string), counts, status codes and type names; never a header, a body, a token, a secret or a cache key.
 /// A retry is Informational; Warning is reserved for a call that finally failed, once per call. A call the caller cancelled logs no failure.
 /// </summary>
 [EventSource(Name = "Graspea-Fakturoid-Client")]

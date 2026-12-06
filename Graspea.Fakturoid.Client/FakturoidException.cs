@@ -84,14 +84,77 @@ public class FakturoidException : Exception {
     /// <param name="responseBody">The response body, already read; may be null.</param>
     /// <param name="tokenEndpoint">True for a response of the token endpoint, where the error code <c>invalid_grant</c> gives <see cref="FakturoidInvalidGrantException"/>.</param>
     /// <param name="now">The current time, for a Retry-After date.</param>
+    /// <param name="sentSecrets">The secrets the library sent with the request (client secret, refresh token, authorization code), for an OAuth endpoint (also when all are blank); null for any other endpoint.</param>
     /// <returns>A <see cref="FakturoidRateLimitException"/> for HTTP 429, a <see cref="FakturoidInvalidGrantException"/> for a rejected grant, otherwise a <see cref="FakturoidException"/>.</returns>
-    internal static FakturoidException Create(HttpStatusCode statusCode, IReadOnlyDictionary<string, IReadOnlyList<string>> responseHeaders, string responseBody, bool tokenEndpoint, DateTimeOffset now) {
-        if ((int)statusCode == 429) return new FakturoidRateLimitException(statusCode, responseHeaders, responseBody, now);
+    internal static FakturoidException Create(HttpStatusCode statusCode, IReadOnlyDictionary<string, IReadOnlyList<string>> responseHeaders, string responseBody, bool tokenEndpoint, DateTimeOffset now, IReadOnlyList<string> sentSecrets = null) {
+        FakturoidException result;
+        if ((int)statusCode == 429) {
+            result = new FakturoidRateLimitException(statusCode, responseHeaders, responseBody, now);
+        } else {
+            var exception = new FakturoidException(statusCode, responseHeaders, responseBody);
+            result = tokenEndpoint && string.Equals(exception.ErrorCode, "invalid_grant", StringComparison.Ordinal)
+                ? new FakturoidInvalidGrantException(statusCode, responseHeaders, responseBody)
+                : exception;
+        }
+        result.Mask(sentSecrets);
+        return result;
+    }
 
-        var exception = new FakturoidException(statusCode, responseHeaders, responseBody);
-        return tokenEndpoint && string.Equals(exception.ErrorCode, "invalid_grant", StringComparison.Ordinal)
-            ? new FakturoidInvalidGrantException(statusCode, responseHeaders, responseBody)
-            : exception;
+    internal const string Masked = "***";
+
+    private static readonly System.Text.RegularExpressions.Regex SafeErrorCode = new System.Text.RegularExpressions.Regex("^[A-Za-z0-9_.-]{1,64}\\z", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// Applies the rule for an error answer of an OAuth endpoint: the body and the errors are dropped, the code and the description are kept only when they hold none of the secrets the library sent.
+    /// </summary>
+    /// <param name="secrets">The secrets the library sent; null, empty and white-space values are ignored.</param>
+    private void Mask(IReadOnlyList<string> secrets) {
+        if (secrets == null) return;
+        var list = new List<string>(secrets.Count);
+        foreach (var secret in secrets) if (!string.IsNullOrWhiteSpace(secret)) list.Add(secret);
+
+        this.ResponseBody = null;
+        this.Errors = new List<KeyValuePair<string, string>>();
+
+        if (this.ErrorCode != null && (!SafeErrorCode.IsMatch(this.ErrorCode) || HoldsSecret(this.ErrorCode, list))) this.ErrorCode = null;
+
+        if (!string.IsNullOrEmpty(this.ErrorDescription)) {
+            var description = this.ErrorDescription;
+            list.Sort((x, y) => y.Length.CompareTo(x.Length)); // The longest first, so a secret that contains another one is masked whole
+            foreach (var secret in list) description = description.Replace(secret, Masked);
+            this.ErrorDescription = HoldsSecret(description, list) ? Masked : description;
+        }
+
+        if (this.ResponseHeaders is Dictionary<string, IReadOnlyList<string>> headers) {
+            foreach (var name in new List<string>(headers.Keys)) {
+                if (HoldsSecret(name, list)) { headers.Remove(name); continue; }
+                var values = headers[name];
+                var cleaned = new List<string>(values.Count);
+                foreach (var value in values) cleaned.Add(HoldsSecret(value, list) ? Masked : value);
+                headers[name] = cleaned;
+            }
+        }
+    }
+
+    /// <summary>
+    /// True when a sent secret occurs in the text as it is or after percent-decoding (<see cref="Uri.UnescapeDataString(string)"/>, any hex case). Nothing else is looked for: no JSON, no base64 of a secret alone, no double encoding. Any failure counts as a secret held.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    /// <param name="sentSecrets">The secrets the library sent, no empty or white-space value.</param>
+    internal static bool HoldsSecret(string text, IReadOnlyList<string> sentSecrets) {
+        if (string.IsNullOrEmpty(text) || sentSecrets == null || sentSecrets.Count == 0) return false;
+#pragma warning disable CA1031 // Do not catch general exception types
+        try {
+            var unescaped = Uri.UnescapeDataString(text);
+            foreach (var secret in sentSecrets) {
+                if (string.IsNullOrWhiteSpace(secret)) continue;
+                if (text.Contains(secret) || unescaped.Contains(secret)) return true;
+            }
+            return false;
+        } catch (Exception) {
+            return true;
+        }
+#pragma warning restore CA1031 // Do not catch general exception types
     }
 
     /// <summary>
@@ -109,6 +172,7 @@ public class FakturoidException : Exception {
 
     /// <summary>
     /// Gets a copy of the response and content headers, keyed case-insensitively.
+    /// For an error answer of an OAuth endpoint (token request, authorization-code exchange, revoke) a value that holds a secret the library sent, as it is or percent-encoded, is replaced whole with <c>***</c>, and a header whose name holds one is left out. See <see cref="ResponseBody"/>.
     /// </summary>
     /// <value>
     /// The headers; empty when the exception was not built from a response. Never null.
@@ -116,10 +180,12 @@ public class FakturoidException : Exception {
     public IReadOnlyDictionary<string, IReadOnlyList<string>> ResponseHeaders { get; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Gets the HTTP response body as string.
+    /// Gets the HTTP response body as string. It is the server's text: it can repeat values you sent.
+    /// For an error answer of an OAuth endpoint (token request, authorization-code exchange, revoke) this property is always null, because the raw answer can repeat what the library sent (client secret, refresh token, authorization code). <see cref="ErrorCode"/> and <see cref="ErrorDescription"/> stay for diagnostics.
+    /// For every other endpoint it is the raw body.
     /// </summary>
     /// <value>
-    /// The response body as string.
+    /// The response body as string; null for an error answer of an OAuth endpoint.
     /// </value>
     public string ResponseBody { get; private set; }
 
@@ -127,7 +193,7 @@ public class FakturoidException : Exception {
     /// Gets the errors returned by Fakturoid API.
     /// </summary>
     /// <value>
-    /// The list of errors returned by Fakturoid API, one entry per attribute and message. Never null.
+    /// The list of errors returned by Fakturoid API, one entry per attribute and message. Never null. Empty for an error answer of an OAuth endpoint, as for <see cref="ResponseBody"/>.
     /// </value>
     public IEnumerable<KeyValuePair<string, string>> Errors { get; private set; } = new List<KeyValuePair<string, string>>();
 
@@ -135,7 +201,7 @@ public class FakturoidException : Exception {
     /// Gets the error code from an <c>{ "error": ..., "error_description": ... }</c> response body, e.g. <c>document_locked</c>.
     /// </summary>
     /// <value>
-    /// The error code, or null when the body has no such attribute.
+    /// The error code, or null when the body has no such attribute. For an error answer of an OAuth endpoint it is kept only when it has 1 to 64 letters, digits, underscores, dots or hyphens and holds no secret the library sent; otherwise it is null.
     /// </value>
     public string ErrorCode { get; private set; }
 
@@ -143,7 +209,7 @@ public class FakturoidException : Exception {
     /// Gets the error description from an <c>{ "error": ..., "error_description": ... }</c> response body.
     /// </summary>
     /// <value>
-    /// The error description, or null when the body has no such attribute.
+    /// The error description, or null when the body has no such attribute. For an error answer of an OAuth endpoint every occurrence of a secret the library sent is replaced with <c>***</c>; when the text still holds a secret after percent-decoding, the whole value is <c>***</c>.
     /// </value>
     public string ErrorDescription { get; private set; }
 

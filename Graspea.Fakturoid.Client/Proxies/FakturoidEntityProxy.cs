@@ -161,8 +161,9 @@ public abstract class FakturoidEntityProxy {
             if(string.IsNullOrWhiteSpace(r.Body)) throw new FormatException("Unable to resolve.");
             
             return JsonNode.Parse(r.Body)?["id"]?.GetValue<int>() ?? throw new ArgumentNullException("Missing ID");
-        } catch (Exception) {
-            throw new FormatException(string.Format("Unexpected format of new entity URI. Expected format 'scheme://anystring/123456.json', got '{0}' instead. Or body without entity id", r.Location));
+        } catch (Exception ex) {
+            // The location and the body are server data (account name, record IDs): the message is fixed and holds none of them
+            throw new FormatException("The answer to the create request holds no usable entity id. Expected a Location header that ends with '123456.json', or a body with an id.", ex);
         }
     }
 

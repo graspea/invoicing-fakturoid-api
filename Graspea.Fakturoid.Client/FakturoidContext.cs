@@ -271,8 +271,8 @@ public class FakturoidContext : IDisposable {
     /// <returns>The tokens. Set <see cref="FakturoidAccessToken.RefreshToken"/> as <see cref="FakturoidContextOptions.RefreshToken"/>, and pass it to <see cref="GetCurrentUserAsync"/> to find the accounts.</returns>
     /// <exception cref="ArgumentNullException">options, code or redirectUri is null.</exception>
     /// <exception cref="ArgumentException">A setting is missing or not valid, or code or redirectUri is empty.</exception>
-    /// <exception cref="FakturoidInvalidGrantException">The code expired or was already used.</exception>
-    /// <exception cref="FakturoidException">The server rejected the request, or its answer holds no usable token.</exception>
+    /// <exception cref="FakturoidInvalidGrantException">The token endpoint answered <c>invalid_grant</c>. Fakturoid documents that the code expires after 5 minutes.</exception>
+    /// <exception cref="FakturoidException">The server rejected the request, or its answer holds no usable token. In its error answer <see cref="FakturoidException.ResponseBody"/> is null and <see cref="FakturoidException.Errors"/> is empty.</exception>
     /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
     public static async Task<FakturoidAccessToken> ExchangeAuthorizationCodeAsync(FakturoidContextOptions options, string code, string redirectUri, HttpClient httpClient = null, CancellationToken cancellationToken = default) {
         var pipeline = CreatePipeline(options, httpClient, OptionsUse.Exchange);
@@ -284,7 +284,7 @@ public class FakturoidContext : IDisposable {
 
     /// <summary>
     /// Gets the current user and the accounts the user can access, without an account name.
-    /// Use it after <see cref="ExchangeAuthorizationCodeAsync"/> to find the account slug; without a refresh token it returns the API user who owns the client credentials.
+    /// Use it after <see cref="ExchangeAuthorizationCodeAsync"/> to find the account slug. It returns the user that Fakturoid answers for the access token of the options.
     /// Set <see cref="FakturoidContextOptions.OAuthFlow"/> to <see cref="FakturoidOAuthFlow.AuthorizationCode"/> so that options without a refresh token are rejected instead of using the Client Credentials Flow.
     /// </summary>
     /// <param name="options">The settings; the account name is ignored. With <see cref="FakturoidContextOptions.AccessTokenCache"/>, the token obtained here is reused by the contexts with the same credentials.</param>
@@ -293,8 +293,8 @@ public class FakturoidContext : IDisposable {
     /// <returns>The current <see cref="FakturoidUser"/>; <see cref="FakturoidUser.Accounts"/> lists the accounts and <see cref="FakturoidUser.DefaultAccount"/> the default slug.</returns>
     /// <exception cref="ArgumentNullException">options is null.</exception>
     /// <exception cref="ArgumentException">A setting is missing or not valid.</exception>
-    /// <exception cref="FakturoidInvalidGrantException">The refresh token was revoked or is not valid.</exception>
-    /// <exception cref="FakturoidException">The server rejected the request.</exception>
+    /// <exception cref="FakturoidInvalidGrantException">The token endpoint answered <c>invalid_grant</c>.</exception>
+    /// <exception cref="FakturoidException">The token request or the user.json request failed. For a failure of the token request <see cref="FakturoidException.ResponseBody"/> is null and <see cref="FakturoidException.Errors"/> is empty; a failure of user.json carries the server's body and errors, as for other endpoints.</exception>
     /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
     public static async Task<FakturoidUser> GetCurrentUserAsync(FakturoidContextOptions options, HttpClient httpClient = null, CancellationToken cancellationToken = default) {
         var pipeline = CreatePipeline(options, httpClient, OptionsUse.CurrentUser);
@@ -321,8 +321,8 @@ public class FakturoidContext : IDisposable {
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The access token, its expiry as the server reported it (local time) and its type.</returns>
-    /// <exception cref="FakturoidInvalidGrantException">The refresh token was revoked or is not valid.</exception>
-    /// <exception cref="FakturoidException">The token request failed.</exception>
+    /// <exception cref="FakturoidInvalidGrantException">The token endpoint answered <c>invalid_grant</c>.</exception>
+    /// <exception cref="FakturoidException">The token request failed. In its error answer <see cref="FakturoidException.ResponseBody"/> is null and <see cref="FakturoidException.Errors"/> is empty.</exception>
     /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
     public async ValueTask<(string accessToken, DateTime accessTokenValidity, string accessTokenType)> GetAccessTokenAsync(CancellationToken cancellationToken = default) {
         var token = await this.Pipeline.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false);
@@ -336,7 +336,7 @@ public class FakturoidContext : IDisposable {
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the token is revoked.</returns>
     /// <exception cref="InvalidOperationException">The context has no refresh token.</exception>
-    /// <exception cref="FakturoidException">The server rejected the request.</exception>
+    /// <exception cref="FakturoidException">The server rejected the request. In its error answer <see cref="FakturoidException.ResponseBody"/> is null and <see cref="FakturoidException.Errors"/> is empty.</exception>
     /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
     public async Task RevokeRefreshTokenAsync(CancellationToken cancellationToken = default) {
         if (string.IsNullOrEmpty(this.Pipeline.Options.RefreshToken)) throw new InvalidOperationException("The context has no refresh token.");
@@ -356,7 +356,7 @@ public class FakturoidContext : IDisposable {
     /// <returns>A task that completes when the token is revoked.</returns>
     /// <exception cref="ArgumentNullException">options is null.</exception>
     /// <exception cref="ArgumentException">A setting is missing or not valid, <see cref="FakturoidContextOptions.RefreshToken"/> is null, empty or white space, or <see cref="FakturoidContextOptions.OAuthFlow"/> is <see cref="FakturoidOAuthFlow.ClientCredentials"/>.</exception>
-    /// <exception cref="FakturoidException">The server rejected the request. Fakturoid does not document the errors of this endpoint, so an <c>invalid_grant</c> answer is a <see cref="FakturoidException"/> here, not a <see cref="FakturoidInvalidGrantException"/>.</exception>
+    /// <exception cref="FakturoidException">The server rejected the request. Fakturoid does not document the errors of this endpoint, so an <c>invalid_grant</c> answer is a <see cref="FakturoidException"/> here, not a <see cref="FakturoidInvalidGrantException"/>. In its error answer <see cref="FakturoidException.ResponseBody"/> is null and <see cref="FakturoidException.Errors"/> is empty.</exception>
     /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
     public static async Task RevokeRefreshTokenAsync(FakturoidContextOptions options, HttpClient httpClient = null, CancellationToken cancellationToken = default) {
         var pipeline = CreatePipeline(options, httpClient, OptionsUse.Revoke);

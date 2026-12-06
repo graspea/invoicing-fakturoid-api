@@ -272,7 +272,7 @@ public sealed class RetryTests : TestBase {
         using var provider = services.BuildServiceProvider();
         using var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient("fakturoid");
         using var events = new EventCollector();
-        int[] Attempts() => events.Take().Where(e => e.Id == 1 && ((string)e.Payload[1]).EndsWith("/account.json", StringComparison.Ordinal)).Select(e => (int)e.Payload[2]).ToArray();
+        int[] Attempts() => events.Take().Where(e => e.Id == 1 && (string)e.Payload[1] == "account.json").Select(e => (int)e.Payload[2]).ToArray();
 
         // One 503: the host sends it again, the library made one attempt.
         answers.Enqueue(503);
