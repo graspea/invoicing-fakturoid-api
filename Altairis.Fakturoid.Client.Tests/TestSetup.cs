@@ -101,6 +101,11 @@ internal static class Library {
     internal static readonly string TargetFramework = typeof(FakturoidContext).Assembly.GetCustomAttribute<TargetFrameworkAttribute>().FrameworkName;
 
     /// <summary>
+    /// The framework of the add-on assembly this run loaded; it follows the same switch as the library's.
+    /// </summary>
+    internal static readonly string AddOnTargetFramework = typeof(FakturoidTelemetry).Assembly.GetCustomAttribute<TargetFrameworkAttribute>().FrameworkName;
+
+    /// <summary>
     /// True for the netstandard2.0 assembly (runs 2 to 4), which recycles its handler; false for the net10.0 assembly.
     /// </summary>
     internal static bool IsNetStandard => TargetFramework.StartsWith(".NETStandard", StringComparison.Ordinal);

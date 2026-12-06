@@ -30,6 +30,11 @@
 		<PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.15" />
 		<PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.6" />
 		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+		<!-- The end-to-end test of the add-on (OTEL-05) runs the OpenTelemetry SDK with its in-memory exporter. -->
+		<PackageReference Include="OpenTelemetry" Version="1.21.0" />
+		<PackageReference Include="OpenTelemetry.Exporter.InMemory" Version="1.21.0" />
+		<!-- AddOpenTelemetry() of the README sample (DOC-01). -->
+		<PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
 	</ItemGroup>
 	<ItemGroup>
 		<None Include="..\README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
@@ -42,6 +47,9 @@
 	<ItemGroup>
 		<ProjectReference Include="..\Altairis.Fakturoid.Client\Altairis.Fakturoid.Client.csproj" Condition="'$(LibraryTargetFramework)' == ''" />
 		<ProjectReference Include="..\Altairis.Fakturoid.Client\Altairis.Fakturoid.Client.csproj" Condition="'$(LibraryTargetFramework)' != ''" SetTargetFramework="TargetFramework=$(LibraryTargetFramework)" />
+		<!-- The add-on follows the same switch, so PKG_02 and the OTEL tests see the assembly the run is about. -->
+		<ProjectReference Include="..\Altairis.Fakturoid.Client.OpenTelemetry\Altairis.Fakturoid.Client.OpenTelemetry.csproj" Condition="'$(LibraryTargetFramework)' == ''" />
+		<ProjectReference Include="..\Altairis.Fakturoid.Client.OpenTelemetry\Altairis.Fakturoid.Client.OpenTelemetry.csproj" Condition="'$(LibraryTargetFramework)' != ''" SetTargetFramework="TargetFramework=$(LibraryTargetFramework)" />
 	</ItemGroup>
 
 </Project>

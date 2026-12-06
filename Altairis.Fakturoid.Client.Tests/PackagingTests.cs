@@ -25,6 +25,24 @@ public sealed class PackagingTests : TestBase {
     }
 
     [TestMethod]
+    [TestCategory("PKG-02")]
+    public void PKG_02_Run_UsesTheExpectedAddOnAssembly() {
+        // The add-on follows the library's switch, so a run never mixes the net10.0 core with the netstandard2.0 add-on or the other way round.
+        Assert.AreEqual(Library.TargetFramework, Library.AddOnTargetFramework);
+        var expected = Environment.GetEnvironmentVariable("FAKTUROID_TEST_LIBRARY_TFM");
+        if (string.IsNullOrEmpty(expected)) {
+            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("CI"))) Assert.Fail("FAKTUROID_TEST_LIBRARY_TFM is not set.");
+            Assert.Inconclusive("FAKTUROID_TEST_LIBRARY_TFM is not set; the loaded add-on is " + Library.AddOnTargetFramework + ".");
+        }
+        var names = new Dictionary<string, string> {
+            ["net10.0"] = ".NETCoreApp,Version=v10.0",
+            ["netstandard2.0"] = ".NETStandard,Version=v2.0",
+        };
+        Assert.IsTrue(names.ContainsKey(expected), "Unknown FAKTUROID_TEST_LIBRARY_TFM: " + expected);
+        Assert.AreEqual(names[expected], Library.AddOnTargetFramework);
+    }
+
+    [TestMethod]
     [TestCategory("GUARD")]
     public async Task GUARD_01_RequestToAnotherHost_EndsAtTheRecordingProxy() {
         var before = Guard.Proxy.Connects.Length;
