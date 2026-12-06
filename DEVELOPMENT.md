@@ -21,9 +21,10 @@ dotnet pack Graspea.Fakturoid.Client -c Release -o artifacts/pack
 dotnet pack Graspea.Fakturoid.Client.OpenTelemetry -c Release -o artifacts/pack
 scripts/check-nupkg.sh artifacts/pack/Graspea.Fakturoid.Client.0.0.0-local.nupkg 0.0.0-local
 scripts/check-nupkg-opentelemetry.sh artifacts/pack/Graspea.Fakturoid.Client.OpenTelemetry.0.0.0-local.nupkg 0.0.0-local
+scripts/check-lockstep.sh artifacts/pack 0.0.0-local
 ```
 
-`check-nupkg.sh` requires System.Text.Json as the only dependency of the core, none on .NET 10. `check-nupkg-opentelemetry.sh` requires the core in the package's own version and `System.Diagnostics.DiagnosticSource` 9.0.x on .NET Standard 2.0, only the core on .NET 10, and no `Microsoft.Extensions.*`, `System.Net.Http` or `OpenTelemetry*` package. CI runs both after packing.
+`check-nupkg.sh` requires System.Text.Json as the only dependency of the core, none on .NET 10. `check-nupkg-opentelemetry.sh` requires the core as the exact range `[version]` in both groups, the core package of that version next to it, and `System.Diagnostics.DiagnosticSource` 9.0.x on .NET Standard 2.0, only the core on .NET 10, and no `Microsoft.Extensions.*`, `System.Net.Http` or `OpenTelemetry*` package. `check-lockstep.sh` requires both packages in the given version. CI runs all three after packing.
 
 The analyzers check the asynchronous code of the library for both target frameworks at build time: CA2007 (every `await` has `ConfigureAwait(false)`) and the banned blocking calls of `BannedSymbols.txt` (RS0030) are errors in both packages, CA2016 (a cancellation token is passed on) and CA1068 (it is the last parameter) everywhere.
 
@@ -94,7 +95,7 @@ The shared release checks and the general checklist for a library repository are
 
 ## Versions in lockstep
 
-The two packages always carry the same version and are released together from one tag, even when only one of them changed. The version has one source: `-p:Version`, which the release takes from the tag, and `0.0.0-local` in `build/Package.props` for local builds. The add-on depends on the core by the exact range `[x.y.z]`, not on `x.y.z` or later; a target in its project file rewrites the version that the pack task reads from the project reference. Without it, NuGet restores a newer core next to an older add-on, and a core with another assembly or API breaks the add-on at run time.
+The two packages always carry the same version and are released together from one tag, even when only one of them changed. The version has one source, the `Version` property. `build/Package.props` sets it to `0.0.0-local` for local builds, and the release sets it from the tag with `-p:Version`. The add-on depends on the core by the exact range `[x.y.z]`, not on `x.y.z` or later; a target in its project file rewrites the version that the pack task reads from the project reference. Without it, NuGet restores a newer core next to an older add-on without a warning, and a core with another assembly or API breaks the add-on at run time.
 
 CI and the release check this on the packed files. `scripts/check-lockstep.sh` fails unless both packages have the expected version, and `scripts/check-nupkg-opentelemetry.sh` fails unless every dependency group of the add-on names the core as `[version]`. The release runs both checks before it attests or publishes anything.
 

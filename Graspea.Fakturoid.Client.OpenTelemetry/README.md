@@ -1,6 +1,6 @@
 ﻿# Graspea.Fakturoid.Client.OpenTelemetry
 
-Traces and metrics for [Graspea.Fakturoid.Client](https://github.com/graspea/invoicing-fakturoid-api), through `System.Diagnostics`. It has no dependency on any OpenTelemetry package, and nothing is recorded until you switch it on.
+Traces and metrics for [Graspea.Fakturoid.Client](https://github.com/graspea/invoicing-fakturoid-api), through `System.Diagnostics`. It has no dependency on any OpenTelemetry package, and nothing is recorded until you switch it on. It depends on exactly the same version of Graspea.Fakturoid.Client, so upgrade both packages together.
 
 ```csharp
 var options = new FakturoidContextOptions {
