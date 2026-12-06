@@ -1,37 +1,23 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+	<Import Project="..\build\Package.props" />
+
 	<PropertyGroup>
 		<TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
-		<LangVersion>latestMajor</LangVersion>
-		<Version>0.0.0-local</Version>
 		<PackageId>Graspea.Fakturoid.Client</PackageId>
-		<Authors>GRASPEA</Authors>
-		<Company>GRASPEA s.r.o.</Company>
 		<Description>Unofficial .NET client for the Fakturoid.cz API v3. An independent fork of Altairis.Fakturoid.Client (originally by Michal A. Valášek, Altairis), maintained by GRASPEA. Not affiliated with or endorsed by Fakturoid or the original author.</Description>
-		<PackageReleaseNotes>https://github.com/graspea/invoicing-fakturoid-api/blob/master/CHANGELOG.md</PackageReleaseNotes>
 		<PackageTags>fakturoid;invoicing;accounting;api-client;rest;oauth2</PackageTags>
-		<PackageProjectUrl>https://github.com/graspea/invoicing-fakturoid-api</PackageProjectUrl>
-		<Copyright>Copyright (c) Michal A. Valášek - Altairis, 2013-2025; GRASPEA s.r.o. 2025-2026</Copyright>
-		<RepositoryUrl>https://github.com/graspea/invoicing-fakturoid-api.git</RepositoryUrl>
-		<RepositoryType>git</RepositoryType>
-		<PublishRepositoryUrl>true</PublishRepositoryUrl>
-		<IncludeSymbols>true</IncludeSymbols>
-		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
-		<PackageLicenseExpression>MIT</PackageLicenseExpression>
-		<PackageReadmeFile>README.md</PackageReadmeFile>
-		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<ImplicitUsings>enable</ImplicitUsings>
-		<!-- Off by default for netstandard2.0; CA2007, CA2016 and CA1068 must hold for both assemblies. -->
-		<EnableNETAnalyzers>true</EnableNETAnalyzers>
-		<!-- dotnet pack fails when the public API of the two assemblies differs. -->
-		<EnablePackageValidation>true</EnablePackageValidation>
-		<EnableStrictModeForCompatibleFrameworksInPackage>true</EnableStrictModeForCompatibleFrameworksInPackage>
+		<!-- The last published release; dotnet pack fails on a break against it. -->
+		<PackageValidationBaselineVersion>3.2.0</PackageValidationBaselineVersion>
+	</PropertyGroup>
+
+	<!-- A local pack carries the placeholder version 0.0.0, which is below the baseline by definition; a release stamps the real version. -->
+	<PropertyGroup Condition="$(Version.StartsWith('0.0.0'))">
+		<NoWarn>$(NoWarn);CP0003</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="System.Text.Json" Version="9.0.4" />
-		<PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
-		<AdditionalFiles Include="BannedSymbols.txt" />
 		<InternalsVisibleTo Include="Altairis.Fakturoid.Client.Tests" />
 	</ItemGroup>
 
@@ -39,11 +25,6 @@
 		<None Include="..\README.md">
 			<Pack>True</Pack>
 			<PackagePath>\</PackagePath>
-		</None>
-		<!-- An empty PackagePath: with \ the extensionless file gets the invalid part name //LICENSE. -->
-		<None Include="..\LICENSE">
-			<Pack>True</Pack>
-			<PackagePath></PackagePath>
 		</None>
 	</ItemGroup>
 </Project>
