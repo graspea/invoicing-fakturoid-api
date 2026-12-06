@@ -12,7 +12,7 @@ Notes for contributors. The library is `Graspea.Fakturoid.Client` (package `Gras
 dotnet build Graspea.Fakturoid.sln -c Release
 ```
 
-The version is never set in the project: it is `0.0.0-local` for local builds, and the release passes `-p:Version=<tag version>` to both packable projects. Package validation checks the target frameworks of both packages but has no baseline comparison in 3.4.0, because the renamed assembly would report every type of 3.3.0 as removed. After 3.4.0 is published, both packages get `PackageValidationBaselineVersion` 3.4.0, and the core gets back the conditional `NoWarn` of `CP0003` for `0.0.0` versions that the add-on has (a local pack is below any baseline).
+The version is never set in the project: it is `0.0.0-local` for local builds, and the release passes `-p:Version=<tag version>` to both packable projects. Package validation checks the target frameworks of both packages and compares each with its baseline, `PackageValidationBaselineVersion` in the project file: the latest published version. When a release ships, bump the baseline of both projects to that version in a following commit. A local pack is below any baseline, so a conditional `NoWarn` of `CP0003` covers the `0.0.0` versions. An intentional break fails `dotnet pack`; record it with `-p:ApiCompatGenerateSuppressionFile=true`, which writes `CompatibilitySuppressions.xml`, and commit that file with the change.
 
 To check the packages, pack both projects and run the check of each:
 

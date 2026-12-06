@@ -7,7 +7,13 @@
 		<PackageId>Graspea.Fakturoid.Client</PackageId>
 		<Description>Unofficial .NET client for the Fakturoid.cz API v3. An independent fork of Altairis.Fakturoid.Client (originally by Michal A. Valášek, Altairis), maintained by GRASPEA. Not affiliated with or endorsed by Fakturoid or the original author.</Description>
 		<PackageTags>fakturoid;invoicing;accounting;api-client;rest;oauth2</PackageTags>
-		<!-- No baseline comparison in 3.4.0: the renamed assembly would report every type of 3.3.0 as removed. After 3.4.0 is published, set PackageValidationBaselineVersion to 3.4.0 and restore the conditional CP0003 NoWarn for 0.0.0 versions, as in the add-on. -->
+		<!-- The last published release; dotnet pack fails on a break against it. -->
+		<PackageValidationBaselineVersion>3.4.0</PackageValidationBaselineVersion>
+	</PropertyGroup>
+
+	<!-- A local pack carries the placeholder version 0.0.0, which is below the baseline by definition; a release stamps the real version. -->
+	<PropertyGroup Condition="$(Version.StartsWith('0.0.0'))">
+		<NoWarn>$(NoWarn);CP0003</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>
