@@ -3,8 +3,11 @@
 # should get: the id in the given version, authors GRASPEA, the MIT license expression, README.md, the git repository url
 # and commit, a LICENSE file with the original copyright notice, then GRASPEA s.r.o.'s, and the MIT permission notice,
 # and no files but the library and its XML documentation for netstandard2.0 and net10.0, README.md and LICENSE.
-# Dependencies: netstandard2.0 has exactly Graspea.Fakturoid.Client in the package's own version and
-# System.Diagnostics.DiagnosticSource 9.0.x; net10.0 has exactly Graspea.Fakturoid.Client in the package's own version.
+# Lockstep: the core and the add-on always have the same version. The core package of that version must sit in the same
+# folder, and every dependency group of the add-on names Graspea.Fakturoid.Client by the exact range [version], never
+# "version or later".
+# Dependencies: netstandard2.0 has exactly Graspea.Fakturoid.Client as [version] and
+# System.Diagnostics.DiagnosticSource 9.0.x; net10.0 has exactly Graspea.Fakturoid.Client as [version].
 # No Microsoft.Extensions.*, System.Net.Http or OpenTelemetry* package may appear anywhere. The DiagnosticSource version
 # is checked as 9.0.*, not as one patch version, so that a weekly patch bump of the dependency does not fail a release.
 # The .snupkg of the same name carries the two PDBs of the library and nothing else.
@@ -71,9 +74,16 @@ groups=$(printf '%s\n' "$nuspec" | grep '<group' | sed 's/^ *//' | LC_ALL=C sort
 # Nothing of OpenTelemetry, Microsoft.Extensions or System.Net.Http, in any group: the add-on speaks System.Diagnostics only.
 forbidden=$(printf '%s\n' "$dependencies" | grep -E '\|(Microsoft\.Extensions\.|OpenTelemetry|System\.Net\.Http)' || true)
 [ -z "$forbidden" ] || fail "$pkg" "a forbidden dependency: $forbidden"
-# The core, in the package's own version (what a ProjectReference packs: that version or later), in both groups.
-printf '%s\n' "$dependencies" | grep -qFx ".NETStandard2.0|$core|$version" || fail "$pkg" "netstandard2.0 does not depend on $core $version"
-printf '%s\n' "$dependencies" | grep -qFx "net10.0|$core|$version" || fail "$pkg" "net10.0 does not depend on $core $version"
+# The core, in exactly the package's own version, in both groups. [version] is an exact range; a bare version means
+# "or later", which lets NuGet restore a newer core next to this add-on.
+printf '%s\n' "$dependencies" | grep -qFx ".NETStandard2.0|$core|[$version]" || fail "$pkg" "lockstep: netstandard2.0 does not depend on $core exactly [$version]: $(printf '%s\n' "$dependencies" | grep -F "|$core|" | tr '\n' ' ')"
+printf '%s\n' "$dependencies" | grep -qFx "net10.0|$core|[$version]" || fail "$pkg" "lockstep: net10.0 does not depend on $core exactly [$version]: $(printf '%s\n' "$dependencies" | grep -F "|$core|" | tr '\n' ' ')"
+[ "$(printf '%s\n' "$dependencies" | grep -cF "|$core|")" = 2 ] || fail "$pkg" "lockstep: expected one $core dependency per group"
+# The core package of the same version is next to this one.
+corepkg=$(dirname "$pkg")/$core.$version.nupkg
+[ -f "$corepkg" ] || fail "$pkg" "lockstep: $corepkg not found; both packages carry the same version"
+coreversion=$(unzip -p "$corepkg" "$core.nuspec" | tr -d '\r' | sed -n 's:^ *<version>\(.*\)</version>$:\1:p')
+[ "$coreversion" = "$version" ] || fail "$corepkg" "lockstep: the core version is $coreversion, the add-on's is $version"
 # The only other dependency: DiagnosticSource 9.0.x, on netstandard2.0 only; net10.0 has it in the shared framework.
 others=$(printf '%s\n' "$dependencies" | grep -vF "|$core|" || true)
 printf '%s\n' "$others" | grep -qE '^\.NETStandard2\.0\|System\.Diagnostics\.DiagnosticSource\|9\.0\.[0-9]+$' || fail "$pkg" "netstandard2.0 does not depend on System.Diagnostics.DiagnosticSource 9.0.x: $others"
@@ -113,4 +123,4 @@ fi
 check_package "$symbols" "$lib.pdb" "$lib10.pdb"
 printf '%s\n' "$nuspec" | grep -qF '<packageType name="SymbolsPackage" />' || fail "$symbols" "the package type is not SymbolsPackage"
 
-echo "$pkg: $id $version, authors GRASPEA, MIT, README.md, LICENSE with both copyright notices and the MIT permission notice, repository commit, netstandard2.0 -> $core $version and System.Diagnostics.DiagnosticSource 9.0.x only, net10.0 -> $core $version only, no OpenTelemetry, Microsoft.Extensions or System.Net.Http dependency, no files but the libraries, XML documentation, README.md and LICENSE; $symbols: the two PDBs only"
+echo "$pkg: $id $version, authors GRASPEA, MIT, README.md, LICENSE with both copyright notices and the MIT permission notice, repository commit, netstandard2.0 -> $core [$version] and System.Diagnostics.DiagnosticSource 9.0.x only, net10.0 -> $core [$version] only, no OpenTelemetry, Microsoft.Extensions or System.Net.Http dependency, no files but the libraries, XML documentation, README.md and LICENSE; $symbols: the two PDBs only"

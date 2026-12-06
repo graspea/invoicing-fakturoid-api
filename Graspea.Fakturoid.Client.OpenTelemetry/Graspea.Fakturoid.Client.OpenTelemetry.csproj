@@ -26,6 +26,13 @@
 		<InternalsVisibleTo Include="Graspea.Fakturoid.Client.Tests" />
 	</ItemGroup>
 
+	<!-- Lockstep: the add-on and the core always carry the same version, so the add-on's nuspec depends on exactly that version, [x.y.z], not on x.y.z or later. NuGet would otherwise restore a newer core next to this add-on, and a core with another assembly or API can break it at run time. The pack task writes the version of a ProjectReference as a minimum; this target changes the metadata it reads from the reference into an exact range. -->
+	<Target Name="PinCoreToExactVersion" AfterTargets="_GetProjectReferenceVersions">
+		<ItemGroup>
+			<_ProjectReferencesWithVersions Update="@(_ProjectReferencesWithVersions)" Condition="!$([System.String]::Copy('%(ProjectVersion)').StartsWith('['))" ProjectVersion="[%(ProjectVersion)]" />
+		</ItemGroup>
+	</Target>
+
 	<ItemGroup>
 		<None Include="README.md">
 			<Pack>True</Pack>
