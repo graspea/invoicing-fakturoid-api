@@ -330,7 +330,8 @@ public class FakturoidContext : IDisposable {
     }
 
     /// <summary>
-    /// Revokes the refresh token of this context (Authorization Code Flow) and removes its access token from the built-in store and from the access-token cache.
+    /// Revokes the refresh token of this context (Authorization Code Flow) and removes its access token from the built-in store and from the access-token cache,
+    /// for every context with these credentials, whatever its account name. To revoke without a context, use <see cref="RevokeRefreshTokenAsync(FakturoidContextOptions, HttpClient, CancellationToken)"/>.
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the token is revoked.</returns>
@@ -340,6 +341,26 @@ public class FakturoidContext : IDisposable {
     public async Task RevokeRefreshTokenAsync(CancellationToken cancellationToken = default) {
         if (string.IsNullOrEmpty(this.Pipeline.Options.RefreshToken)) throw new InvalidOperationException("The context has no refresh token.");
         await this.Pipeline.RevokeRefreshTokenAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Revokes the refresh token in <see cref="FakturoidContextOptions.RefreshToken"/> (Authorization Code Flow) without a context or an account name, and removes the access token
+    /// obtained with it from the built-in store and from <see cref="FakturoidContextOptions.AccessTokenCache"/>, as <see cref="RevokeRefreshTokenAsync(CancellationToken)"/> does.
+    /// Fakturoid documents: "Revoking deletes both access and refresh tokens (the user will need to allow integration access again if needed)."
+    /// </summary>
+    /// <param name="options">The settings: <see cref="FakturoidContextOptions.ClientId"/>, <see cref="FakturoidContextOptions.ClientSecret"/> or <see cref="FakturoidContextOptions.ClientSecretProvider"/>,
+    /// <see cref="FakturoidContextOptions.RefreshToken"/> (required), <see cref="FakturoidContextOptions.UserAgent"/>, <see cref="FakturoidContextOptions.BaseAddress"/>, the timeouts and
+    /// <see cref="FakturoidContextOptions.AccessTokenCache"/> (the one your contexts use, so that its entry is removed). The account name is ignored.</param>
+    /// <param name="httpClient">Optional HTTP client, used for this call only and never changed or disposed; null uses the default transport.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the token is revoked.</returns>
+    /// <exception cref="ArgumentNullException">options is null.</exception>
+    /// <exception cref="ArgumentException">A setting is missing or not valid, <see cref="FakturoidContextOptions.RefreshToken"/> is null, empty or white space, or <see cref="FakturoidContextOptions.OAuthFlow"/> is <see cref="FakturoidOAuthFlow.ClientCredentials"/>.</exception>
+    /// <exception cref="FakturoidException">The server rejected the request. Fakturoid does not document the errors of this endpoint, so an <c>invalid_grant</c> answer is a <see cref="FakturoidException"/> here, not a <see cref="FakturoidInvalidGrantException"/>.</exception>
+    /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
+    public static async Task RevokeRefreshTokenAsync(FakturoidContextOptions options, HttpClient httpClient = null, CancellationToken cancellationToken = default) {
+        var pipeline = CreatePipeline(options, httpClient, OptionsUse.Revoke);
+        await pipeline.RevokeRefreshTokenAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
