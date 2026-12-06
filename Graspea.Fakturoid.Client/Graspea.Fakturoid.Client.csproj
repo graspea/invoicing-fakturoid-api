@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<Import Project="..\build\Package.props" />
+
+	<PropertyGroup>
+		<TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
+		<PackageId>Graspea.Fakturoid.Client</PackageId>
+		<Description>Unofficial .NET client for the Fakturoid.cz API v3. An independent fork of Altairis.Fakturoid.Client (originally by Michal A. Valášek, Altairis), maintained by GRASPEA. Not affiliated with or endorsed by Fakturoid or the original author.</Description>
+		<PackageTags>fakturoid;invoicing;accounting;api-client;rest;oauth2</PackageTags>
+		<!-- No baseline comparison in 3.4.0: the renamed assembly would report every type of 3.3.0 as removed. After 3.4.0 is published, set PackageValidationBaselineVersion to 3.4.0 and restore the conditional CP0003 NoWarn for 0.0.0 versions, as in the add-on. -->
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="System.Text.Json" Version="9.0.4" />
+		<InternalsVisibleTo Include="Graspea.Fakturoid.Client.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\README.md">
+			<Pack>True</Pack>
+			<PackagePath>\</PackagePath>
+		</None>
+	</ItemGroup>
+</Project>

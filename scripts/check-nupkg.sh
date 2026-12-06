@@ -12,8 +12,8 @@ set -eu
 pkg=$1
 version=$2
 id=Graspea.Fakturoid.Client
-lib=lib/netstandard2.0/Altairis.Fakturoid.Client
-lib10=lib/net10.0/Altairis.Fakturoid.Client
+lib=lib/netstandard2.0/Graspea.Fakturoid.Client
+lib10=lib/net10.0/Graspea.Fakturoid.Client
 repository=https://github.com/graspea/invoicing-fakturoid-api.git
 symbols=${pkg%.nupkg}.snupkg
 

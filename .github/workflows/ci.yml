@@ -33,25 +33,25 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - run: dotnet restore Altairis.Fakturoid.sln
+      - run: dotnet restore Graspea.Fakturoid.sln
       # The library (both target frameworks), the tests, the demo app and the purge tool, built deterministically as the
       # release builds the package. CA2007, CA2016, CA1068 and the banned blocking calls fail this step.
-      - run: dotnet build Altairis.Fakturoid.sln -c Release --no-restore -p:ContinuousIntegrationBuild=true
+      - run: dotnet build Graspea.Fakturoid.sln -c Release --no-restore -p:ContinuousIntegrationBuild=true
       # Request serialization, error parsing and webhook parsing, offline; it never calls the API.
       - run: dotnet run Checks/serialization-check.cs
       # Run 1 of 4: the net10.0 assembly on .NET 10. Local servers and fake handlers only. The variable tells the first
       # test which library assembly this run must load; a run that loads another one fails.
-      - run: dotnet test Altairis.Fakturoid.Client.Tests -c Release --no-build -f net10.0 -- RunConfiguration.TreatNoTestsAsError=true
+      - run: dotnet test Graspea.Fakturoid.Client.Tests -c Release --no-build -f net10.0 -- RunConfiguration.TreatNoTestsAsError=true
         env:
           FAKTUROID_TEST_LIBRARY_TFM: net10.0
       # Run 2 of 4: the netstandard2.0 assembly forced onto .NET 10, built into its own artifacts folder.
-      - run: dotnet test Altairis.Fakturoid.Client.Tests -c Release -f net10.0 -p:LibraryTargetFramework=netstandard2.0 --artifacts-path artifacts/netstandard -- RunConfiguration.TreatNoTestsAsError=true
+      - run: dotnet test Graspea.Fakturoid.Client.Tests -c Release -f net10.0 -p:LibraryTargetFramework=netstandard2.0 --artifacts-path artifacts/netstandard -- RunConfiguration.TreatNoTestsAsError=true
         env:
           FAKTUROID_TEST_LIBRARY_TFM: netstandard2.0
       # The projects' version, 0.0.0-local; release.yml packs with the tag's version. Packing runs the package validation:
       # the public API of the two target frameworks must be identical.
-      - run: dotnet pack Altairis.Fakturoid.Client -c Release --no-build -p:ContinuousIntegrationBuild=true -o artifacts/pack
-      - run: dotnet pack Altairis.Fakturoid.Client.OpenTelemetry -c Release --no-build -p:ContinuousIntegrationBuild=true -o artifacts/pack
+      - run: dotnet pack Graspea.Fakturoid.Client -c Release --no-build -p:ContinuousIntegrationBuild=true -o artifacts/pack
+      - run: dotnet pack Graspea.Fakturoid.Client.OpenTelemetry -c Release --no-build -p:ContinuousIntegrationBuild=true -o artifacts/pack
       # Id, metadata, LICENSE, the two lib folders, the System.Text.Json dependency alone.
       - run: scripts/check-nupkg.sh artifacts/pack/Graspea.Fakturoid.Client.0.0.0-local.nupkg 0.0.0-local
       # The add-on: the same, with the core in the same version and System.Diagnostics.DiagnosticSource on netstandard2.0 as
@@ -72,10 +72,10 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
-      - run: dotnet build Altairis.Fakturoid.Client.Tests -c Release
-      - run: dotnet test Altairis.Fakturoid.Client.Tests -c Release --no-build -f net462 -- RunConfiguration.TreatNoTestsAsError=true
+      - run: dotnet build Graspea.Fakturoid.Client.Tests -c Release
+      - run: dotnet test Graspea.Fakturoid.Client.Tests -c Release --no-build -f net462 -- RunConfiguration.TreatNoTestsAsError=true
         env:
           FAKTUROID_TEST_LIBRARY_TFM: netstandard2.0
-      - run: dotnet test Altairis.Fakturoid.Client.Tests -c Release --no-build -f net48 -- RunConfiguration.TreatNoTestsAsError=true
+      - run: dotnet test Graspea.Fakturoid.Client.Tests -c Release --no-build -f net48 -- RunConfiguration.TreatNoTestsAsError=true
         env:
           FAKTUROID_TEST_LIBRARY_TFM: netstandard2.0

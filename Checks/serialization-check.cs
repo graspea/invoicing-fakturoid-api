@@ -1,4 +1,4 @@
-﻿#:project ../Altairis.Fakturoid.Client/Altairis.Fakturoid.Client.csproj
+﻿#:project ../Graspea.Fakturoid.Client/Graspea.Fakturoid.Client.csproj
 #:property PublishAot=false
 using System.Collections.Concurrent;
 using System.Net;
@@ -7,14 +7,14 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Altairis.Fakturoid.Client;
-using Altairis.Fakturoid.Client.Models;
-using Altairis.Fakturoid.Client.Proxies;
+using Graspea.Fakturoid.Client;
+using Graspea.Fakturoid.Client.Models;
+using Graspea.Fakturoid.Client.Proxies;
 
 // Offline self-check of request serialization, error parsing, webhook parsing, the UpdateAsync argument checks and the OAuth handling
 // (account discovery, rejected grants, the token store and the access-token cache, the 401 resend, webhook header verification) against a fake HTTP handler. Never calls the API.
 const BindingFlags Hidden = BindingFlags.NonPublic | BindingFlags.Static;
-var jsonType = typeof(FakturoidContext).Assembly.GetType("Altairis.Fakturoid.Client.FakturoidJson", true)!;
+var jsonType = typeof(FakturoidContext).Assembly.GetType("Graspea.Fakturoid.Client.FakturoidJson", true)!;
 var create = (JsonSerializerOptions)jsonType.GetField("Options", Hidden)!.GetValue(null)!;
 var update = (JsonSerializerOptions)jsonType.GetField("UpdateOptions", Hidden)!.GetValue(null)!;
 var failures = 0;

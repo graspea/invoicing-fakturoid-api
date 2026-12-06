@@ -75,8 +75,8 @@ jobs:
           global-json-file: global.json
       # The two packable projects, not the solution, which also holds the demo app and the purge tool. Both get the tag's
       # version: every release carries both packages in lockstep.
-      - run: dotnet pack Altairis.Fakturoid.Client -c Release -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -o artifacts/pack
-      - run: dotnet pack Altairis.Fakturoid.Client.OpenTelemetry -c Release -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -o artifacts/pack
+      - run: dotnet pack Graspea.Fakturoid.Client -c Release -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -o artifacts/pack
+      - run: dotnet pack Graspea.Fakturoid.Client.OpenTelemetry -c Release -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -o artifacts/pack
       # The .nupkg and its .snupkg of each package in the tag's version: id, metadata, LICENSE and the dependencies (the
       # core: System.Text.Json alone; the add-on: the core and System.Diagnostics.DiagnosticSource on netstandard2.0).
       - run: scripts/check-nupkg.sh "artifacts/pack/Graspea.Fakturoid.Client.$VERSION.nupkg" "$VERSION"

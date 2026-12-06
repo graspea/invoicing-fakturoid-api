@@ -1,0 +1,55 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+	The acceptance tests of the HTTP, auth and async rules (issue #1); every test carries its rule ID as TestCategory.
+	They use local servers on 127.0.0.1 and fake handlers only. Runs (DEVELOPMENT.md):
+	  1. dotnet test Graspea.Fakturoid.Client.Tests -c Release -f net10.0
+	  2. the same with -p:LibraryTargetFramework=netstandard2.0: the netstandard2.0 assembly on .NET 10
+	  3. and 4. -f net462 and -f net48, on Windows: the netstandard2.0 assembly on .NET Framework
+	-->
+	<PropertyGroup>
+		<TargetFrameworks>net10.0</TargetFrameworks>
+		<!-- The .NET Framework test hosts build on Windows, and anywhere with -p:CompileNetFx=true; they run on Windows only. -->
+		<TargetFrameworks Condition="'$(OS)' == 'Windows_NT' Or '$(CompileNetFx)' == 'true'">$(TargetFrameworks);net48;net462</TargetFrameworks>
+		<LangVersion>latestMajor</LangVersion>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<IsPackable>false</IsPackable>
+		<EnableNETAnalyzers>true</EnableNETAnalyzers>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="MSTest" Version="4.5.3" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.15" />
+		<PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
+		<PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" />
+	</ItemGroup>
+
+	<!-- DOC-01 compiles the C# blocks of README.md with Roslyn; only the net10.0 host does it. -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+		<PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.15" />
+		<PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.6" />
+		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+		<!-- The end-to-end test of the add-on (OTEL-05) runs the OpenTelemetry SDK with its in-memory exporter. -->
+		<PackageReference Include="OpenTelemetry" Version="1.21.0" />
+		<PackageReference Include="OpenTelemetry.Exporter.InMemory" Version="1.21.0" />
+		<!-- AddOpenTelemetry() of the README sample (DOC-01). -->
+		<PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="..\README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="Baselines\*.txt" CopyToOutputDirectory="PreserveNewest" />
+		<!-- OTEL-05 reads the path literals of the built-in proxies, so that a new shape without a name fails the name test. -->
+		<None Include="..\Graspea.Fakturoid.Client\Proxies\*.cs" Link="Proxies\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<!-- LibraryTargetFramework=netstandard2.0 makes the net10.0 test host load the netstandard2.0 assembly of the library. -->
+	<ItemGroup>
+		<ProjectReference Include="..\Graspea.Fakturoid.Client\Graspea.Fakturoid.Client.csproj" Condition="'$(LibraryTargetFramework)' == ''" />
+		<ProjectReference Include="..\Graspea.Fakturoid.Client\Graspea.Fakturoid.Client.csproj" Condition="'$(LibraryTargetFramework)' != ''" SetTargetFramework="TargetFramework=$(LibraryTargetFramework)" />
+		<!-- The add-on follows the same switch, so PKG_02 and the OTEL tests see the assembly the run is about. -->
+		<ProjectReference Include="..\Graspea.Fakturoid.Client.OpenTelemetry\Graspea.Fakturoid.Client.OpenTelemetry.csproj" Condition="'$(LibraryTargetFramework)' == ''" />
+		<ProjectReference Include="..\Graspea.Fakturoid.Client.OpenTelemetry\Graspea.Fakturoid.Client.OpenTelemetry.csproj" Condition="'$(LibraryTargetFramework)' != ''" SetTargetFramework="TargetFramework=$(LibraryTargetFramework)" />
+	</ItemGroup>
+
+</Project>

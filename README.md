@@ -5,7 +5,7 @@
 
 Unofficial .NET client for the API v3 of [Fakturoid](https://www.fakturoid.cz), the Czech online invoicing and accounting service. It targets .NET 10 and .NET Standard 2.0, so it runs on current .NET and on .NET Framework 4.6.2 and later; its only dependency is System.Text.Json (on .NET 10 none, as it is part of the runtime), an optional add-on package adds [OpenTelemetry traces and metrics](#opentelemetry), and every call is asynchronous and cancellable. This project has no official relation to Fakturoid or its owner, and the original author of the library is not involved in this fork.
 
-It is a fork of [Fakturoid-API](https://github.com/ridercz/Fakturoid-API) (the `Altairis.Fakturoid.Client` package) by [Michal A. Valášek](https://github.com/ridercz) of Altairis, maintained by GRASPEA s.r.o. under a new package id. The namespaces and the assembly name are unchanged; see the migration section below.
+It is a fork of [Fakturoid-API](https://github.com/ridercz/Fakturoid-API) (the `Altairis.Fakturoid.Client` package) by [Michal A. Valášek](https://github.com/ridercz) of Altairis, maintained by GRASPEA s.r.o. under a new package id. Since 3.4.0 the namespaces and the assembly are named `Graspea.Fakturoid.Client`, like the package; see the migration sections below.
 
 ## Install
 
@@ -13,15 +13,15 @@ It is a fork of [Fakturoid-API](https://github.com/ridercz/Fakturoid-API) (the `
 dotnet add package Graspea.Fakturoid.Client
 ```
 
-The types live in `Altairis.Fakturoid.Client` (the context and the exceptions), `Altairis.Fakturoid.Client.Models` (the models) and `Altairis.Fakturoid.Client.Proxies` (the resource proxies and the filter enums). If your project references the package `Altairis.Fakturoid.Client`, remove it: both packages define the same types.
+The types live in `Graspea.Fakturoid.Client` (the context and the exceptions), `Graspea.Fakturoid.Client.Models` (the models) and `Graspea.Fakturoid.Client.Proxies` (the resource proxies and the filter enums). The package can sit next to the original `Altairis.Fakturoid.Client` package in one project, because the namespaces and the assemblies differ.
 
 ## Quick start
 
 You need the account name (the slug in `https://app.fakturoid.cz/<slug>/...`) and the Client ID and Client Secret from Settings → User account in Fakturoid. Fakturoid also requires every request to carry a `User-Agent` with your application name and a technical contact, `YourAppName (admin@example.com)`, and rejects requests without it. The library has no default: `UserAgent` is required, in printable ASCII and of the form `name (contact e-mail)`, and the constructor throws `ArgumentException` without it.
 
 ```csharp
-using Altairis.Fakturoid.Client;
-using Altairis.Fakturoid.Client.Models;
+using Graspea.Fakturoid.Client;
+using Graspea.Fakturoid.Client.Models;
 
 var context = new FakturoidContext(new FakturoidContextOptions {
 	AccountName = "your-account",
@@ -411,7 +411,7 @@ await using (var file = File.Create("invoice.pdf")) {
 Every listing of a paged endpoint has two overloads. Without `page` it requests page after page (40 records each) until an empty one and returns them all; with `page` (1-based) it returns one page. Each page is one request and counts towards the rate limit, and a record changed while the pages are read can appear twice.
 
 ```csharp
-using Altairis.Fakturoid.Client.Proxies; // InvoiceStatusCondition, InvoiceTypeCondition
+using Graspea.Fakturoid.Client.Proxies; // InvoiceStatusCondition, InvoiceTypeCondition
 
 var overdue = await context.Invoices.SelectAsync(status: InvoiceStatusCondition.Overdue);
 var firstProformas = await context.Invoices.SelectAsync(page: 1, documentType: InvoiceTypeCondition.Proforma);
@@ -774,11 +774,32 @@ Authentication: client credentials and the authorization code flow, including re
 
 Also: parsing of webhook deliveries (`FakturoidWebhookPayload`, event names in `FakturoidWebhookEvents`), the constant-time check of their Authorization header (`FakturoidWebhookPayload.VerifyAuthorizationHeader`) and the rate-limit state (`FakturoidContext.RateLimit`, `FakturoidRateLimitException`). The invoice model has the EET 2.0 fields (`Eet`, `EetStore`, `EetCashRegister`, read-only `EetRecords`); they carry the data the API returns, and the library implements no EET logic of its own.
 
+## Migrating from 3.3
+
+Version 3.4.0 renames the root namespace and the core assembly from `Altairis.Fakturoid.Client` to `Graspea.Fakturoid.Client`, so that the package id, the assembly and the namespace match. The package ids, the type and member names, the behaviour, the event source name and the names of the activity source, the meter and the telemetry attributes are the same. One value changes with the namespace: where the error type is the full name of an exception type, the `FakturoidException` of an answer below 400 (a redirect, which the library does not follow) is now `Graspea.Fakturoid.Client.FakturoidException`, both in the observer's `ErrorType` and in the add-on's `error.type`.
+
+```diff
+-using Altairis.Fakturoid.Client;
+-using Altairis.Fakturoid.Client.Models;
+-using Altairis.Fakturoid.Client.Proxies;
++using Graspea.Fakturoid.Client;
++using Graspea.Fakturoid.Client.Models;
++using Graspea.Fakturoid.Client.Proxies;
+```
+
+* Change the `using` directives and every fully qualified type name.
+* Change strings that name the assembly or a type by namespace, such as binding redirects, `Type.GetType` names, serialized type names and reflection or DI configuration.
+* Rebuild everything that references the library; the assembly name is part of every compiled reference. A library or package compiled against 3.3 or earlier fails at run time with `FileNotFoundException` for `Altairis.Fakturoid.Client` until it is rebuilt against 3.4.0.
+* Upgrade `Graspea.Fakturoid.Client.OpenTelemetry` to 3.4.0 together with the core. NuGet accepts the 3.3.0 add-on next to core 3.4.0 without a warning, because the add-on depends on the core in its version or later, but the 3.3.0 add-on is compiled against the `Altairis.Fakturoid.Client` assembly and does not work with 3.4.0.
+* Update queries and alerts that match the `error.type` (or observer `ErrorType`) value `Altairis.Fakturoid.Client.FakturoidException`.
+* Users of 3.2.x follow the same steps, because 3.2.0 also used `Altairis.*` namespaces.
+* The package can sit next to the original `Altairis.Fakturoid.Client` package, because neither the namespaces nor the assemblies clash.
+
 ## Migrating from Altairis.Fakturoid.Client 3.x
 
 Compared with `Altairis.Fakturoid.Client` 3.1.0, the latest release of the original package:
 
-* **Package.** Replace the package `Altairis.Fakturoid.Client` with `Graspea.Fakturoid.Client` and do not reference both. The namespaces and the assembly name are unchanged, so `using` directives need no edit.
+* **Package.** Replace the package `Altairis.Fakturoid.Client` with `Graspea.Fakturoid.Client`. The namespaces and the assembly are named `Graspea.Fakturoid.Client` (`Altairis.*` in the original package), so change the `using` directives and fully qualified names, see Migrating from 3.3. The two packages can be referenced side by side.
 * **Options.** A context is built from `FakturoidContextOptions` (account name, Client ID, Client Secret or `ClientSecretProvider`, refresh token, `UserAgent`, token cache, base address, timeouts, retries) and one of four constructors: options only, or with an `HttpClient`, an `HttpMessageHandler` or a `Func<HttpClient>`. The string constructor is gone, and so is the context's `ClientSecret` getter. `ExchangeAuthorizationCodeAsync` and `GetCurrentUserAsync` take the options too. The context implements `IDisposable`; only a context over a handler holds something to dispose.
 * **Rebuild.** Every asynchronous method gained a last, optional `CancellationToken cancellationToken`, and `Invoices.SearchAsync` and `Events.SelectAsync(page, ...)` gained optional parameters. That is source compatible for callers but binary breaking, so rebuild everything that calls the library; a class that derives from a proxy, and a delegate bound to an old signature, need the new parameter.
 * **Target frameworks.** .NET 10 and .NET Standard 2.0 (.NET Framework 4.6.2 and later, .NET 8 and 9).
@@ -800,7 +821,7 @@ New in this package: expenses and expense payments, generators and recurring gen
 
 ### From 2.x of the original library
 
-Version 3 follows the new authentication and the changed logic of Fakturoid API v3. Beyond that, the interface is fully asynchronous (the synchronous methods are gone), the models are no longer called `JsonSomething` but `FakturoidSomething` (for example `FakturoidSubject`) and live in the `Altairis.Fakturoid.Client.Models` namespace, and their properties are in `PascalCase` instead of the API's `snake_case`.
+Version 3 follows the new authentication and the changed logic of Fakturoid API v3. Beyond that, the interface is fully asynchronous (the synchronous methods are gone), the models are no longer called `JsonSomething` but `FakturoidSomething` (for example `FakturoidSubject`) and live in the `Graspea.Fakturoid.Client.Models` namespace, and their properties are in `PascalCase` instead of the API's `snake_case`.
 
 ## Versioning
 
@@ -809,7 +830,7 @@ The major version is the Fakturoid API version the library targets: 1.x for API 
 ## Documentation and contributing
 
 * All public members have XML documentation, which shows up in IntelliSense. The [API reference](https://github.com/graspea/invoicing-fakturoid-api/blob/master/API-Reference.md) lists the public types and members, and the [API reference of the OpenTelemetry add-on](https://github.com/graspea/invoicing-fakturoid-api/blob/master/API-Reference-OpenTelemetry.md) those of the add-on.
-* The [demo app](https://github.com/graspea/invoicing-fakturoid-api/tree/master/Altairis.Fakturoid.Client.DemoApp) is a runnable example. It works against the live API of the account you give it.
+* The [demo app](https://github.com/graspea/invoicing-fakturoid-api/tree/master/Graspea.Fakturoid.Client.DemoApp) is a runnable example. It works against the live API of the account you give it.
 * Bugs and feature requests go to the [issues](https://github.com/graspea/invoicing-fakturoid-api/issues). [DEVELOPMENT.md](https://github.com/graspea/invoicing-fakturoid-api/blob/master/DEVELOPMENT.md) describes the build, the offline checks, the tests and the release; see also the [code of conduct](https://github.com/graspea/invoicing-fakturoid-api/blob/master/CODE_OF_CONDUCT.md).
 * Report security problems privately as described in [SECURITY.md](https://github.com/graspea/invoicing-fakturoid-api/blob/master/SECURITY.md), not in public issues.
 
