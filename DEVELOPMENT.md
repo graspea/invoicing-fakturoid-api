@@ -1,6 +1,6 @@
 # Development
 
-Notes for contributors. The library is `Altairis.Fakturoid.Client` (package `Graspea.Fakturoid.Client`), its tests are `Altairis.Fakturoid.Client.Tests`, and the demo and purge tools are in the other two projects of the solution.
+Notes for contributors. The library is `Altairis.Fakturoid.Client` (package `Graspea.Fakturoid.Client`). `Altairis.Fakturoid.Client.OpenTelemetry` (package `Graspea.Fakturoid.Client.OpenTelemetry`) is the optional add-on for traces and metrics; the two are released together with one version. Their tests are `Altairis.Fakturoid.Client.Tests`, and the demo and purge tools are in the other two projects of the solution. The metadata the two packages share is in `build/Package.props`, which both projects import.
 
 ## Requirements
 
@@ -12,9 +12,20 @@ Notes for contributors. The library is `Altairis.Fakturoid.Client` (package `Gra
 dotnet build Altairis.Fakturoid.sln -c Release
 ```
 
-The version is never set in the project: it is `0.0.0-local` for local builds, and the release passes `-p:Version=<tag version>`.
+The version is never set in the project: it is `0.0.0-local` for local builds, and the release passes `-p:Version=<tag version>` to both packable projects. Package validation compares the core with the baseline `PackageValidationBaselineVersion`; the add-on gets a baseline of its own once its first version is on nuget.org.
 
-The analyzers check the asynchronous code of the library for both target frameworks at build time: CA2007 (every `await` has `ConfigureAwait(false)`) and the banned blocking calls of `BannedSymbols.txt` (RS0030) are errors in the library, CA2016 (a cancellation token is passed on) and CA1068 (it is the last parameter) everywhere.
+To check the packages, pack both projects and run the check of each:
+
+```
+dotnet pack Altairis.Fakturoid.Client -c Release -o artifacts/pack
+dotnet pack Altairis.Fakturoid.Client.OpenTelemetry -c Release -o artifacts/pack
+scripts/check-nupkg.sh artifacts/pack/Graspea.Fakturoid.Client.0.0.0-local.nupkg 0.0.0-local
+scripts/check-nupkg-opentelemetry.sh artifacts/pack/Graspea.Fakturoid.Client.OpenTelemetry.0.0.0-local.nupkg 0.0.0-local
+```
+
+`check-nupkg.sh` requires System.Text.Json as the only dependency of the core, none on .NET 10. `check-nupkg-opentelemetry.sh` requires the core in the package's own version and `System.Diagnostics.DiagnosticSource` 9.0.x on .NET Standard 2.0, only the core on .NET 10, and no `Microsoft.Extensions.*`, `System.Net.Http` or `OpenTelemetry*` package. CI runs both after packing.
+
+The analyzers check the asynchronous code of the library for both target frameworks at build time: CA2007 (every `await` has `ConfigureAwait(false)`) and the banned blocking calls of `BannedSymbols.txt` (RS0030) are errors in both packages, CA2016 (a cancellation token is passed on) and CA1068 (it is the last parameter) everywhere.
 
 ## Checks
 
@@ -49,12 +60,14 @@ CI runs 1 and 2 in the job `build` (Ubuntu) and runs 3 and 4 in the job `netfx` 
 
 ## API reference
 
-`API-Reference.md` is generated from the assembly by [mddox](https://github.com/loxsmoke/mddox), which is pinned in the local tool manifest. After a change of the public API:
+`API-Reference.md` (the core) and `API-Reference-OpenTelemetry.md` (the add-on) are generated from the assemblies by [mddox](https://github.com/loxsmoke/mddox), which is pinned in the local tool manifest. After a change of the public API of either:
 
 ```
 dotnet tool restore
 dotnet build Altairis.Fakturoid.Client -c Release
 dotnet mddox Altairis.Fakturoid.Client/bin/Release/netstandard2.0/Altairis.Fakturoid.Client.dll -o API-Reference.md -f github -n -d -i "{assembly} API documentation"
+dotnet build Altairis.Fakturoid.Client.OpenTelemetry -c Release
+dotnet mddox Altairis.Fakturoid.Client.OpenTelemetry/bin/Release/netstandard2.0/Graspea.Fakturoid.Client.OpenTelemetry.dll -o API-Reference-OpenTelemetry.md -f github -n -d -i "{assembly} API documentation"
 ```
 
 ## Repository settings (one time)
@@ -77,12 +90,14 @@ The shared release checks and the general checklist for a library repository are
 4. The environment `nuget` with the team as required reviewers and the deployment tag rule `v*`. A release run creates a missing environment without reviewers, so it has to exist before the first tag.
 5. The repository variable `NUGET_USER` with the nuget.org profile that `NuGet/login` signs in as, and on nuget.org a Trusted Publishing policy for the owner, `graspea/invoicing-fakturoid-api`, `release.yml` and the environment `nuget`.
 
+   The policy must also cover the add-on. nuget.org applies a policy to all packages of its owner, its scopes decide whether it may publish new packages or only new versions of existing ones, and a glob can limit the package ids it covers. Before the first tag that releases `Graspea.Fakturoid.Client.OpenTelemetry` (`v3.3.0`), the owner confirms on nuget.org that the policy allows new packages and that its glob covers that id; the tag is not pushed before. The scope and glob of the live policy cannot be read from this repository, so record them here once checked. If the add-on's first push is refused after the core went out, fix the policy and re-run the publish job: both pushes use `--skip-duplicate`, so the re-run completes the release.
+
 ## Release
 
-1. Add a `## [x.y.z] - YYYY-MM-DD` entry to `CHANGELOG.md` (Keep a Changelog); the release fails when the entry for the tag is missing or empty. The major version is the Fakturoid API version; breaking library changes can land in a minor and are listed in the entry.
+1. Add a `## [x.y.z] - YYYY-MM-DD` entry to `CHANGELOG.md` (Keep a Changelog); the release fails when the entry for the tag is missing or empty. In the same commit, update the Supported versions table of `SECURITY.md` when the release starts a new minor line. The major version is the Fakturoid API version; breaking library changes can land in a minor and are listed in the entry.
 2. Merge it into `master`.
 3. Create an SSH-signed annotated tag `vX.Y.Z` on that commit and push it: `git -c gpg.format=ssh tag -s vX.Y.Z -m "vX.Y.Z"`. The signing key and the tagger e-mail must match a line of `.github/allowed_signers`; an OpenPGP signature fails the release check.
-4. A maintainer checks the tag from an up-to-date clone of this repository with the shared check, `node <path to graspea/.github>/actions/verify-release-tag/main.mjs --tag=vX.Y.Z --default-branch=master`, and only then approves the `nuget` environment deployment; the workflow then packs, records build provenance, publishes to nuget.org and creates the GitHub release from the changelog entry.
+4. A maintainer checks the tag from an up-to-date clone of this repository with the shared check, `node <path to graspea/.github>/actions/verify-release-tag/main.mjs --tag=vX.Y.Z --default-branch=master`, and only then approves the `nuget` environment deployment; the workflow then packs both packages, records build provenance, publishes the core and then the add-on to nuget.org and creates the GitHub release from the changelog entry, with both packages attached. The `netfx` job (the .NET Framework test hosts) must be green on the release commit itself.
 
 ## History
 

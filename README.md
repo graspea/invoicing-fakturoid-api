@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/Graspea.Fakturoid.Client?label=nuget)](https://www.nuget.org/packages/Graspea.Fakturoid.Client)
 [![CI](https://img.shields.io/github/actions/workflow/status/graspea/invoicing-fakturoid-api/ci.yml?branch=master&label=ci)](https://github.com/graspea/invoicing-fakturoid-api/actions/workflows/ci.yml)
 
-Unofficial .NET client for the API v3 of [Fakturoid](https://www.fakturoid.cz), the Czech online invoicing and accounting service. It targets .NET 10 and .NET Standard 2.0, so it runs on current .NET and on .NET Framework 4.6.2 and later; its only dependency is System.Text.Json (on .NET 10 none, as it is part of the runtime), and every call is asynchronous and cancellable. This project has no official relation to Fakturoid or its owner, and the original author of the library is not involved in this fork.
+Unofficial .NET client for the API v3 of [Fakturoid](https://www.fakturoid.cz), the Czech online invoicing and accounting service. It targets .NET 10 and .NET Standard 2.0, so it runs on current .NET and on .NET Framework 4.6.2 and later; its only dependency is System.Text.Json (on .NET 10 none, as it is part of the runtime), an optional add-on package adds [OpenTelemetry traces and metrics](#opentelemetry), and every call is asynchronous and cancellable. This project has no official relation to Fakturoid or its owner, and the original author of the library is not involved in this fork.
 
 It is a fork of [Fakturoid-API](https://github.com/ridercz/Fakturoid-API) (the `Altairis.Fakturoid.Client` package) by [Michal A. Valášek](https://github.com/ridercz) of Altairis, maintained by GRASPEA s.r.o. under a new package id. The namespaces and the assembly name are unchanged; see the migration section below.
 
@@ -633,6 +633,7 @@ The library writes events to the `EventSource` named `Graspea-Fakturoid-Client`,
 | `RequestRetry` | Informational | method, path, attempt, reason (status code or exception type), wait in milliseconds |
 | `RequestFailed` | Warning | method, path, attempts, reason; once per call that finally failed, never for a call you cancelled |
 | `TokenAcquired`, `TokenRefused`, `TokenCacheFailed` | Informational | the flow and source of a token and its seconds to expiry; the path of a refused one; the cache method and exception type |
+| `ObserverFailed` | Informational | the hook and the exception type: an observer (`FakturoidContextOptions.Observer`) threw; the call went on unchanged |
 
 Paths have no query string. No event carries a header, a body, a token, a secret or a cache key.
 
@@ -650,6 +651,101 @@ sealed class FakturoidEvents : EventListener {
 ```
 
 Create one instance at startup and keep it, `var fakturoidEvents = new FakturoidEvents();`: a listener receives events until it is disposed.
+
+## OpenTelemetry
+
+Traces and metrics come in a second, optional package, `Graspea.Fakturoid.Client.OpenTelemetry`. The core library does not depend on it, and installing it adds no OpenTelemetry package: it speaks `System.Diagnostics` (`ActivitySource` and `Meter`), which the OpenTelemetry SDK and other collectors subscribe to. It is released together with the core and has the same version.
+
+```shell
+dotnet add package Graspea.Fakturoid.Client.OpenTelemetry
+```
+
+Nothing is recorded unless you switch it on, in four steps:
+
+| Layer | What it decides | How |
+|---|---|---|
+| Install | Whether `System.Diagnostics.DiagnosticSource` joins your dependencies at all | Add the package. Without it, the core's dependencies are unchanged. |
+| Register | Whether the library calls the observer, and whether the source and the meter exist | `options.UseOpenTelemetry()`. It works per options object, so it applies to a context and to the static calls that take the options. Call it before the context is created, because the context copies the options. |
+| Subscribe | Whether anything is recorded or exported | `AddSource` and `AddMeter` of the OpenTelemetry SDK, or your own `ActivityListener` or `MeterListener`. With no subscriber, nothing is recorded; the library still creates a few small objects per operation, about 400 bytes on .NET 10. |
+| Data | Whether the account name goes on spans | `new FakturoidTelemetryOptions { RecordAccountName = true }`. Off by default. |
+
+```csharp
+var options = new FakturoidContextOptions {
+	AccountName = "example-account",
+	ClientId = "example-client-id",
+	ClientSecretProvider = () => Environment.GetEnvironmentVariable("EXAMPLE_FAKTUROID_SECRET"),
+	UserAgent = "ExampleApp (dev@example.com)",
+}.UseOpenTelemetry();                                   // spans and metrics, no account name
+
+services.AddOpenTelemetry()
+	.WithTracing(tracing => tracing.AddSource(FakturoidTelemetry.SourceName).AddSource("System.Net.Http"))
+	.WithMetrics(metrics => metrics.AddMeter(FakturoidTelemetry.MeterName));
+```
+
+`AddOpenTelemetry()` comes from the package `OpenTelemetry.Extensions.Hosting`, which your application adds with its exporter. `FakturoidTelemetry.SourceName` and `MeterName` are both `Graspea.Fakturoid.Client`. The hooks the add-on uses are open to you as `FakturoidContextOptions.Observer`: an abstract `FakturoidObserver` with no-op virtual methods for operations, retries, token requests and token-cache failures. The string properties of the payloads carry templates and fixed values only, no secrets and no IDs (`AccountName` is the account slug), `FakturoidOperation.Error` is the caller's exception with the server's message, headers and body, so record `ErrorType` instead, and within 3.x they change only by additions.
+
+### Spans
+
+| Span | Name | Kind | Parent |
+|---|---|---|---|
+| Operation, one per operation: one API request with its token request, retries and waits (a listing without `page` makes one per page it requests, the final empty page included, as sibling spans under your activity), or one per `GetAccessToken` | The operation template, for example `GET invoices/{id}.json`, `POST invoices/{id}/fire.json`, `GET user.json`, `POST oauth/token` (the exchange of an authorization code) or `GetAccessToken` | INTERNAL | The caller's current activity, or none |
+| Token request, one per request the operation sends for a new access token | `POST oauth/token` | INTERNAL | The operation that sent it. Callers that waited for another caller's token get no token span. |
+
+The library creates no HTTP span. `HttpClient` creates its own CLIENT span for every attempt, below ours, so a retried call shows one operation span with one CLIENT span per attempt and the wait as a gap. A token span has `fakturoid.token.grant_type` and no `fakturoid.operation`, which tells it apart from the exchange operation of the same name.
+
+| Attribute | On | Value |
+|---|---|---|
+| `fakturoid.operation` | operation | the span name |
+| `http.request.method` | operation | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`; not on `GetAccessToken` |
+| `fakturoid.event` | operation, `fire.json` only | the action: `lock`, `unlock`, `cancel`, `undo_cancel`, `mark_as_sent`, `mark_as_uncollectible`, `undo_uncollectible`, otherwise `{value}` |
+| `fakturoid.account` | operation, only with `RecordAccountName` | the account name; not on the static calls, which have none, and never on metrics |
+| `http.response.status_code` | both | the status of the final response, when there was one |
+| `fakturoid.retry_count` | operation | the number of retries, when above 0 |
+| `fakturoid.token_refused` | operation | `true` when the API refused the token and the call was resent once with a new one |
+| `error.type` | both, on failure | the status code as a string when it is 400 or above (`"404"`), `invalid_grant`, `unusable_token`, or the full name of the exception type |
+| `fakturoid.failure.cause` | operation, on failure | `not_retryable`, `retries_exhausted`, `delay_too_long`, `no_time_left` or `operation_timeout` |
+| `fakturoid.canceled` | operation | `true` when your cancellation token ended the call |
+| `fakturoid.token.grant_type` | token | `client_credentials` or `refresh_token` |
+| `fakturoid.token.abandoned` | token | `true` when the caller that led the request was cancelled or ran out of time |
+
+The status of a span is Error only when the call finally failed, and it has no description. A call that succeeded after retries stays Unset, and so does a call you cancelled, which has `fakturoid.canceled`. Spans have no events and no links, and the library records no exception on them.
+
+### Metrics
+
+The meter is `Graspea.Fakturoid.Client`.
+
+| Instrument | Type, unit | Tags |
+|---|---|---|
+| `fakturoid.client.operation.duration` | histogram, `s` | `fakturoid.operation`, `http.request.method`, `fakturoid.event`, `http.response.status_code`, and on failure `error.type` and `fakturoid.failure.cause` |
+| `fakturoid.client.operation.retries` | counter, `{retry}` | `fakturoid.operation`, `http.request.method`, `fakturoid.event`, `error.type` of the failure that was retried, `fakturoid.retry.delay_source` (`retry_after`, `rate_limit_reset` or `back_off`) |
+| `fakturoid.client.token.request.duration` | histogram, `s` | `fakturoid.token.grant_type`, `http.response.status_code`, `error.type` on failure |
+| `fakturoid.client.token_cache.errors` | counter, `{error}` | `fakturoid.token_cache.operation` (`get`, `set` or `remove`), `error.type` |
+
+The two histograms carry explicit bucket boundaries, which the OpenTelemetry SDK applies from version 1.10.0. A call you cancelled and a token request that was abandoned record no duration. The operation duration covers one operation (one page of a listing without `page`): waits before retries, the token request, a download's copy into your stream and the deserialization. It is not the sum of the attempts: `HttpClient` records those as `http.client.request.duration` (.NET 8 and later, or the HTTP instrumentation package), so do not add the two. The token cache may fail without failing the call, so `token_cache.errors` above 0 is, apart from the event source, the only sign of a broken cache. Useful alerts: operation duration with `error.type` set (final failures), `fakturoid.failure.cause = delay_too_long` (the server asks for waits the library will not honour), `operation.retries` with `error.type = 429` (throttling), and `error.type = invalid_grant` (a disconnected account).
+
+### What is never recorded
+
+Only the span names, attributes and tags in the tables above exist. The library never records the concrete path, ids, the webhook UUID, query values (apart from the `event` action), the Client ID, the `User-Agent`, the base address, headers, bodies, tokens, the client secret, the authorization code, the cache key, exception messages or stack traces. The only identifying value with an option is the account name, and only on operation spans.
+
+### What the add-on cannot control
+
+`HttpClient`'s own span carries `url.full`. On .NET 9 and later the query string is replaced by `?*` (a .NET behaviour, switch `System.Net.Http.DisableUriRedaction`), but the path keeps the account name and the ids, for example `/api/v3/accounts/example-account/invoices/42.json`. If the account name must stay out of your traces, rewrite `url.full` in the enrich callback or a processor of your HTTP instrumentation. On .NET 8 the runtime creates the CLIENT span natively and without semantic-convention tags; the OpenTelemetry.Instrumentation.Http package adds them. On .NET Framework a CLIENT span exists only with that package, and whether it nests under the operation span there has not been verified.
+
+Whenever `Activity.Current` is not null, the runtime may add trace-context headers to the request to the Fakturoid API. Once an operation span exists, `Activity.Current` is not null, so an app that never sent `traceparent` before, because nothing listened to `System.Net.Http` and no request activity was current, starts sending it. An app that already listens to `System.Net.Http` sends it today, and only the trace and parent ids change. The header goes out also when the sampler drops our span, with the sampled flag 0. What goes out depends on the runtime:
+
+| Runtime | Headers | How to stop them |
+|---|---|---|
+| .NET 10 (both builds) | `traceparent` and `baggage`, when the handler chain has `HttpClient`'s diagnostics handler (`SocketsHttpHandler` or `HttpClientHandler`) and `System.Net.Http.EnableActivityPropagation` is not false | The process-wide or the per-handler opt-out below |
+| .NET 8 and 9 | `traceparent`, and baggage as `Correlation-Context` with the default propagator, under the same two conditions | The same |
+| .NET Framework | Nothing, unless something hooks `HttpWebRequest`: the `HttpHandlerDiagnosticListener` of System.Diagnostics.DiagnosticSource (DiagnosticListener `System.Net.Http.Desktop`, active once subscribed to) writes `traceparent`, `Request-Id` and `Correlation-Context` itself; OpenTelemetry.Instrumentation.Http writes what OpenTelemetry's propagator injects | OpenTelemetry's propagator (`Sdk.SetDefaultTextMapPropagator`). `DistributedContextPropagator.Current` does nothing here. |
+
+The process-wide opt-out on .NET 8 and later is `DistributedContextPropagator.Current = DistributedContextPropagator.CreateNoOutputPropagator();`. `SocketsHttpHandler` copies it when the handler is created, so set it at startup, before the first call of the library and before any handler exists: the net10.0 build of the default transport builds its handler on first use and keeps it, so a later assignment never reaches it; the netstandard2.0 build (used on .NET 8, .NET 9 and .NET Framework) renews its handler every `ConnectionLifetime`, so a later assignment takes effect only after that. The per-handler opt-out is `SocketsHttpHandler.ActivityHeadersPropagator = null` on a transport you supply (an `HttpClient` over your own handler); the default transport cannot take it. A handler without a propagator also has no diagnostics handler in its chain, so it creates no `System.Net.Http` CLIENT span at all: you lose the spans below ours.
+
+### Dependencies and binding redirects
+
+The add-on depends on the core in its own version and, on .NET Standard 2.0, on `System.Diagnostics.DiagnosticSource` 9.0.4 (on .NET 10 it is part of the runtime and nothing is added). The packages that one needs are already part of System.Text.Json's, so no other package id appears. An app on OpenTelemetry.Api 1.14.0 or later already has a higher DiagnosticSource, and nothing changes for it. An app on OpenTelemetry.Api 1.10.0 to 1.13.1 resolves DiagnosticSource 9.0.0 to 9.0.3 and moves to 9.0.4; an app on 1.9.x, which resolves 8.0.0, takes a major step from 8 to 9. On .NET Framework the new assembly version needs a binding redirect: executables get it from the build, a web application takes it into `web.config` after the build warning, and a test project needs `AutoGenerateBindingRedirects`.
+
+The event source of the Diagnostics section stays the zero-dependency log channel. It gained one event, `ObserverFailed`, written when an observer throws (the library catches the exception and goes on). Where `EventSourceSupport` is false (NativeAOT, and file-based apps by default) the event source is silent, and the observer still works.
 
 ## What is supported
 
@@ -708,11 +804,11 @@ Version 3 follows the new authentication and the changed logic of Fakturoid API 
 
 ## Versioning
 
-The major version is the Fakturoid API version the library targets: 1.x for API v1, 2.x for v2, 3.x for v3. A change that breaks the library API can therefore arrive in a minor release; the [CHANGELOG](https://github.com/graspea/invoicing-fakturoid-api/blob/master/CHANGELOG.md) lists it under "Changed" or "Removed". Releases are published to nuget.org only from a signed `v*` tag; [SECURITY.md](https://github.com/graspea/invoicing-fakturoid-api/blob/master/SECURITY.md) shows how to verify one.
+The major version is the Fakturoid API version the library targets: 1.x for API v1, 2.x for v2, 3.x for v3. A change that breaks the library API can therefore arrive in a minor release; the [CHANGELOG](https://github.com/graspea/invoicing-fakturoid-api/blob/master/CHANGELOG.md) lists it under "Changed" or "Removed". The observer seam (`FakturoidContextOptions.Observer` with `FakturoidObserver` and its payload types) is the exception: within 3.x it changes only by additions. `Graspea.Fakturoid.Client.OpenTelemetry` is released together with the core, every tag with both packages at the same version. Releases are published to nuget.org only from a signed `v*` tag; [SECURITY.md](https://github.com/graspea/invoicing-fakturoid-api/blob/master/SECURITY.md) shows how to verify one.
 
 ## Documentation and contributing
 
-* All public members have XML documentation, which shows up in IntelliSense. The [API reference](https://github.com/graspea/invoicing-fakturoid-api/blob/master/API-Reference.md) lists the public types and members.
+* All public members have XML documentation, which shows up in IntelliSense. The [API reference](https://github.com/graspea/invoicing-fakturoid-api/blob/master/API-Reference.md) lists the public types and members, and the [API reference of the OpenTelemetry add-on](https://github.com/graspea/invoicing-fakturoid-api/blob/master/API-Reference-OpenTelemetry.md) those of the add-on.
 * The [demo app](https://github.com/graspea/invoicing-fakturoid-api/tree/master/Altairis.Fakturoid.Client.DemoApp) is a runnable example. It works against the live API of the account you give it.
 * Bugs and feature requests go to the [issues](https://github.com/graspea/invoicing-fakturoid-api/issues). [DEVELOPMENT.md](https://github.com/graspea/invoicing-fakturoid-api/blob/master/DEVELOPMENT.md) describes the build, the offline checks, the tests and the release; see also the [code of conduct](https://github.com/graspea/invoicing-fakturoid-api/blob/master/CODE_OF_CONDUCT.md).
 * Report security problems privately as described in [SECURITY.md](https://github.com/graspea/invoicing-fakturoid-api/blob/master/SECURITY.md), not in public issues.

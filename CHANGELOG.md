@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+Planned as 3.3.0. Both packages carry the version of the tag.
+
+### Added
+
+- `Graspea.Fakturoid.Client`:
+  - `FakturoidContextOptions.Observer` and the abstract `FakturoidObserver`, with the payload types `FakturoidOperation`, `FakturoidRetry`, `FakturoidTokenRequest` and `FakturoidTokenCacheFailure`: callbacks for operations, retries, token requests and failures of the token cache. The string properties of the payloads carry operation templates and fixed values, no secrets and no IDs (`AccountName` is the account slug); `Error` is the caller's exception. Within 3.x they change only by additions. Without an observer, behaviour is unchanged and the dependencies are unchanged.
+  - The event `ObserverFailed` of the event source, written when an observer throws; the library catches the exception and goes on.
+- `Graspea.Fakturoid.Client.OpenTelemetry` (new package, same version as the core):
+  - `UseOpenTelemetry()` for `FakturoidContextOptions`, `FakturoidTelemetryOptions` (`RecordAccountName`, off by default, operation spans only) and the constants `FakturoidTelemetry.SourceName` and `MeterName`.
+  - One span per operation and per token request an operation leads, and the instruments `fakturoid.client.operation.duration`, `fakturoid.client.operation.retries`, `fakturoid.client.token.request.duration` and `fakturoid.client.token_cache.errors`. Opt-in, with no dependency on an OpenTelemetry package.
+  - `System.Diagnostics.DiagnosticSource` 9.0.4 as a dependency on .NET Standard 2.0; on .NET 10 it is part of the runtime. The dependencies of the core are unchanged. See the OpenTelemetry section of the README for what is recorded and what is not, and for the trace-context headers `HttpClient` sends while a span is current.
+
 ## [3.2.0] - 2026-12-06
 
 First release of the package under the id `Graspea.Fakturoid.Client`. It is a fork of `Altairis.Fakturoid.Client`, maintained by GRASPEA s.r.o., and is compared here with that package's latest release, 3.1.0. The assembly name and the namespaces are unchanged; remove the old package when you switch, because both define the same types. See the migration section of the README.
