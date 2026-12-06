@@ -10,7 +10,8 @@ namespace Altairis.Fakturoid.Client;
 /// The HTTP transport of the contexts and static calls that get none of their own: one per process, created on first use and never disposed.
 /// Its connections are retired after <see cref="FakturoidContextOptions.ConnectionLifetime"/>, so a new connection resolves DNS again; the first user
 /// sets that and <see cref="FakturoidContextOptions.MaxConnectionsPerServer"/> for the whole process.
-/// Cookies and automatic redirects are off; proxy, TLS and decompression stay as the host has them, and no process-wide networking setting is written.
+/// Cookies and automatic redirects are off; proxy, TLS and decompression stay as the host has them, and no process-wide networking setting is written
+/// except the connection limit of the API host on .NET Framework (see <see cref="FakturoidContextOptions.MaxConnectionsPerServer"/>).
 /// </summary>
 internal static class FakturoidDefaultTransport {
     private static readonly object Gate = new();
@@ -99,7 +100,7 @@ internal static class FakturoidDefaultTransport {
         Ticks = Stopwatch.GetTimestamp;
     }
 #else
-    // On .NET Framework the host's connection limit is left alone unless the option is set.
+    // On .NET Framework no connection limit is set unless the option is; the System.Net.Http 4.2.0.0 of apps for 4.6.1 to 4.7.1 still writes its own on every request.
     private static readonly bool OnNetFramework = typeof(object).Assembly.GetName().Name == "mscorlib";
     private static Lease current;
 

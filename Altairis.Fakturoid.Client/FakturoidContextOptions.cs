@@ -106,8 +106,10 @@ public sealed class FakturoidContextOptions {
     public TimeSpan ConnectionLifetime { get; set; } = TimeSpan.FromMinutes(5);
 
     /// <summary>
-    /// Gets or sets the maximum number of concurrent connections of the default transport to the API host. Null means 20 on modern .NET and leaves the limit of the host alone on .NET Framework,
-    /// where a value set here applies to all code of the process that calls the API host. Process-wide like <see cref="ConnectionLifetime"/>.
+    /// Gets or sets the maximum number of concurrent connections of the default transport to the API host. Null means 20 on modern .NET and sets no limit on .NET Framework,
+    /// where a value set here is written to the API host's ServicePoint and so applies to all code of the process that calls the API host. In an app that targets .NET Framework 4.6.1 to 4.7.1,
+    /// the System.Net.Http 4.2.0.0 that the build adds for .NET Standard libraries writes the limit of every handler (<c>ServicePointManager.DefaultConnectionLimit</c> unless set)
+    /// on each request, so there the latest request to the API host sets the limit. Process-wide like <see cref="ConnectionLifetime"/>.
     /// On .NET Framework the limit is the one of the API host and covers all connections. On .NET 8 and 9 (the .NET Standard 2.0 build) it applies to each handler: when the library
     /// replaces its handler after <see cref="ConnectionLifetime"/>, the old handler keeps its connections until its running requests finish, so for that time the connections to the API host
     /// can exceed the value by up to this value for each handler still finishing.
