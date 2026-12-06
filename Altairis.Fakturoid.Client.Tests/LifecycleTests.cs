@@ -17,6 +17,11 @@ public sealed class LifecycleTests : TestBase {
         var now = 0L;
         FakturoidDefaultTransport.Ticks = () => Volatile.Read(ref now);
         using var server = new TestServer();
+#if NETFRAMEWORK
+        // On .NET Framework the host's limit applies, and a loopback host has none; set the 20 of modern .NET, as a host would.
+        var servicePoint = ServicePointManager.FindServicePoint(server.Root);
+        servicePoint.ConnectionLimit = 20;
+#endif
         var contexts = Enumerable.Range(0, 50).Select(_ => new FakturoidContext(TestOptions.For(server))).ToArray();
 
         await Task.WhenAll(Enumerable.Range(0, 1000).Select(i => contexts[i % 50].GetAccountInfoAsync())).Within();
@@ -33,6 +38,9 @@ public sealed class LifecycleTests : TestBase {
         // A handler made anywhere else (for example one per token request) would open connections of its own.
         Assert.IsLessThanOrEqualTo(20 * FakturoidDefaultTransport.HandlersCreated, server.Accepted);
         Assert.AreEqual(51, server.Requests.Count(r => r.IsToken));
+#if NETFRAMEWORK
+        GC.KeepAlive(servicePoint); // ServicePointManager holds it weakly
+#endif
     }
 
     [TestMethod]
