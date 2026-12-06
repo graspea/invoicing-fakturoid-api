@@ -90,6 +90,11 @@ internal sealed class FakeHandler : HttpMessageHandler {
     internal int ExpiresIn { get; set; } = 7200;
 
     /// <summary>
+    /// The JSON value (for example <c>"\"r2\""</c> or <c>null</c>) of a refresh_token field that the answers to all token requests carry; null leaves the field out, as Fakturoid's documented answer does.
+    /// </summary>
+    internal string RefreshTokenField { get; set; }
+
+    /// <summary>
     /// False keeps no record of requests and responses, for the tests that measure memory.
     /// </summary>
     internal bool Keep { get; set; } = true;
@@ -142,7 +147,7 @@ internal sealed class FakeHandler : HttpMessageHandler {
         if (request.IsToken) {
             var token = "tok-" + request.ClientId + "-" + Interlocked.Increment(ref this.tokens).ToString(CultureInfo.InvariantCulture);
             this.LastToken = token;
-            return Json(HttpStatusCode.OK, "{\"access_token\":\"" + token + "\",\"token_type\":\"Bearer\",\"expires_in\":" + this.ExpiresIn.ToString(CultureInfo.InvariantCulture) + "}");
+            return Json(HttpStatusCode.OK, "{\"access_token\":\"" + token + "\",\"token_type\":\"Bearer\",\"expires_in\":" + this.ExpiresIn.ToString(CultureInfo.InvariantCulture) + (this.RefreshTokenField == null ? "" : ",\"refresh_token\":" + this.RefreshTokenField) + "}");
         }
         if (path.EndsWith("/oauth/revoke", StringComparison.Ordinal)) return Json(HttpStatusCode.OK, "");
         if (path.EndsWith("/user.json", StringComparison.Ordinal)) return Json(HttpStatusCode.OK, "{\"id\":7,\"full_name\":\"Test User\",\"default_account\":\"acc\",\"accounts\":[{\"slug\":\"acc\",\"name\":\"Test\"}]}");

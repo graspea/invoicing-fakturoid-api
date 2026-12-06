@@ -52,7 +52,7 @@ public sealed class FakturoidOperation {
     public Exception Error { get; internal set; }
 
     /// <summary>
-    /// Gets the classification of <see cref="Error"/>: <c>invalid_grant</c>, <c>unusable_token</c>, the status code as a string when it is 400 or above (for example <c>503</c>), or the full name of the exception type;
+    /// Gets the classification of <see cref="Error"/>: <c>invalid_grant</c>, <c>unusable_token</c>, <c>refresh_token_handover</c> (when <c>OnRefreshTokenRotated</c> threw), the status code as a string when it is 400 or above (for example <c>503</c>), or the full name of the exception type;
     /// null on success and when the caller cancelled.
     /// </summary>
     public string ErrorType { get; internal set; }
@@ -134,6 +134,11 @@ public sealed class FakturoidTokenRequest {
     /// Gets whether the call that led the request was cancelled or ran out of time, so another call has to lead a new one. A failure of any other kind is not an abandonment.
     /// </summary>
     public bool Abandoned { get; internal set; }
+
+    /// <summary>
+    /// Gets whether the answer to a refresh_token grant carried a refresh token that differs from the one sent. The token itself is never part of a payload.
+    /// </summary>
+    public bool RefreshTokenRotated { get; internal set; }
 }
 
 /// <summary>

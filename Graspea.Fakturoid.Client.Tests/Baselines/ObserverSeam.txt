@@ -28,6 +28,7 @@ FakturoidTokenRequest property string GrantType { get; }
 FakturoidTokenRequest property int? StatusCode { get; }
 FakturoidTokenRequest property string ErrorType { get; }
 FakturoidTokenRequest property bool Abandoned { get; }
+FakturoidTokenRequest property bool RefreshTokenRotated { get; }
 type FakturoidTokenCacheFailure : sealed class
 FakturoidTokenCacheFailure property string Operation { get; }
 FakturoidTokenCacheFailure property string ErrorType { get; }

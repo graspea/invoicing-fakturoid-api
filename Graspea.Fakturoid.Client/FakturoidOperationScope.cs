@@ -15,6 +15,7 @@ internal sealed class FakturoidOperationScope {
     internal const string OperationTimeout = "operation_timeout";
     internal const string InvalidGrant = "invalid_grant";
     internal const string UnusableToken = "unusable_token";
+    internal const string RefreshTokenHandover = "refresh_token_handover";
 
     private readonly CancellationToken caller;
     private bool recorded;
@@ -50,11 +51,12 @@ internal sealed class FakturoidOperationScope {
     }
 
     /// <summary>
-    /// The classification of a failure: <c>invalid_grant</c>, <c>unusable_token</c>, the status code of an error response, else the full name of the exception type.
+    /// The classification of a failure: <c>invalid_grant</c>, <c>unusable_token</c>, <c>refresh_token_handover</c>, the status code of an error response, else the full name of the exception type.
     /// </summary>
     internal static string ErrorTypeOf(Exception failure) {
         if (failure is FakturoidInvalidGrantException) return InvalidGrant;
         if (failure is FakturoidException { UnusableToken: true }) return UnusableToken;
+        if (failure is FakturoidRefreshTokenHandoverException) return RefreshTokenHandover;
         if (failure is FakturoidException { StatusCode: { } status } && (int)status >= 400) return ((int)status).ToString(CultureInfo.InvariantCulture);
         return failure.GetType().FullName;
     }

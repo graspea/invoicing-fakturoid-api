@@ -21,7 +21,7 @@ public class FakturoidAccessToken {
     public int ExpiresIn { get; set; }
 
     /// <summary>
-    /// Gets or sets the refresh token. Returned only by the authorization-code exchange; refresh does not rotate it.
+    /// Gets or sets the refresh token. Returned by the authorization-code exchange. Fakturoid's documented refresh response contains no refresh token; see <see cref="FakturoidContextOptions.OnRefreshTokenRotated"/>.
     /// </summary>
     public string RefreshToken { get; set; }
 

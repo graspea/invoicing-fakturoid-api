@@ -274,7 +274,11 @@ internal sealed class FakturoidPipeline {
             }
             log.TokenAcquired(flow, "endpoint", token.ExpiresIn);
             finished = true;
-            return new FakturoidTokenResult(new FakturoidCachedAccessToken { AccessToken = token.AccessToken, TokenType = token.TokenType, ExpiresAt = options.UtcNow().AddSeconds(token.ExpiresIn) });
+
+            // Only a refresh_token grant can rotate; the value never leaves this method except in the result for the leader
+            var rotated = !string.IsNullOrEmpty(refreshToken) && !string.IsNullOrWhiteSpace(token.RefreshToken) && !string.Equals(token.RefreshToken, refreshToken, StringComparison.Ordinal) ? token.RefreshToken : null;
+            if (observed != null) observed.RefreshTokenRotated = rotated != null;
+            return new FakturoidTokenResult(new FakturoidCachedAccessToken { AccessToken = token.AccessToken, TokenType = token.TokenType, ExpiresAt = options.UtcNow().AddSeconds(token.ExpiresIn) }, keepCopy: true, rotatedRefreshToken: rotated);
         } catch (Exception ex) when (!operation.IsCancellationRequested) {
             // An exception the library does not classify is rethrown: it is a failure of the request, not an abandonment, although the store tells its waiters to lead again.
             finished = true;

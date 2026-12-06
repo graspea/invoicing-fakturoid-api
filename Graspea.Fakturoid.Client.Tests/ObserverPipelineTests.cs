@@ -910,6 +910,8 @@ internal sealed class TokenSnapshot {
     internal string ErrorType { get; set; }
 
     internal bool Abandoned { get; set; }
+
+    internal bool RefreshTokenRotated { get; set; }
 }
 
 /// <summary>
@@ -1022,7 +1024,7 @@ internal sealed class SnapshotObserver : FakturoidObserver {
         lock (this.gate) {
             this.log.Add("token-end");
             if (!this.Matches(request, state)) this.mismatched++;
-            this.tokens.Add(new TokenSnapshot { GrantType = request.GrantType, StatusCode = request.StatusCode, ErrorType = request.ErrorType, Abandoned = request.Abandoned });
+            this.tokens.Add(new TokenSnapshot { GrantType = request.GrantType, StatusCode = request.StatusCode, ErrorType = request.ErrorType, Abandoned = request.Abandoned, RefreshTokenRotated = request.RefreshTokenRotated });
         }
     }
 

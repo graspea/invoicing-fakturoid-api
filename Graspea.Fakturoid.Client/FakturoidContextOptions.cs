@@ -132,6 +132,25 @@ public sealed class FakturoidContextOptions {
     public FakturoidObserver Observer { get; set; }
 
     /// <summary>
+    /// Gets or sets the function that receives a refresh token returned in the answer to a refresh_token grant when it is not blank and differs from <see cref="RefreshToken"/>.
+    /// Fakturoid's documented refresh response contains no refresh token and its documentation does not describe rotation; this is a safeguard for an answer that does.
+    /// Store <see cref="FakturoidRefreshTokenRotation.RefreshToken"/> durably before the returned task completes, and only while the stored value still is
+    /// <see cref="FakturoidRefreshTokenRotation.PreviousRefreshToken"/>; then create contexts with it. A context never changes its own refresh token.
+    /// Null (the default) keeps the behaviour of earlier versions: the returned value is not used.
+    /// </summary>
+    /// <remarks>
+    /// Only the call that led the token request runs the function, once per such answer, after the access token of the answer is stored and released to the calls that waited for it.
+    /// The calls that waited never wait for the function, and a function that calls the library cannot deadlock on its token request.
+    /// The function gets the cancellation token of the call that runs it, so a cancel or <see cref="OperationTimeout"/> during the function ends that call as usual, and the function is not awaited further.
+    /// Then the returned refresh token can be lost: store it first, and do the rest of the work afterwards.
+    /// When the function throws, that call throws <see cref="FakturoidRefreshTokenHandoverException"/> without sending an API request and without a retry, and the other calls keep using the access token.
+    /// It is not called for the Client Credentials Flow, for a returned value that is blank or equal to the one sent, or by <see cref="FakturoidContext.ExchangeAuthorizationCodeAsync"/>.
+    /// Give every options object with the same refresh token the same function, and make it thread-safe and idempotent: different connections call it concurrently, and one connection can call it again.
+    /// The library puts no token into an event, observer payload, telemetry or message; the exception of the function, which is the inner exception of <see cref="FakturoidRefreshTokenHandoverException"/>, is yours and is not changed.
+    /// </remarks>
+    public Func<FakturoidRefreshTokenRotation, CancellationToken, Task> OnRefreshTokenRotated { get; set; }
+
+    /// <summary>
     /// Lets the tests use http on a loopback IP address. Any other http address is still refused.
     /// </summary>
     internal bool AllowInsecureBaseAddress { get; set; }

@@ -9,18 +9,25 @@ namespace Graspea.Fakturoid.Client;
 internal sealed class FakturoidTokenResult {
     internal static readonly FakturoidTokenResult Abandoned = new(null, null, false);
 
-    private FakturoidTokenResult(FakturoidCachedAccessToken token, Exception failure, bool keepCopy) {
+    private FakturoidTokenResult(FakturoidCachedAccessToken token, Exception failure, bool keepCopy, string rotatedRefreshToken = null) {
         this.Token = token;
+        this.RotatedRefreshToken = rotatedRefreshToken;
         this.Failure = failure;
         this.FailureInfo = failure == null ? null : ExceptionDispatchInfo.Capture(failure);
         this.KeepCopy = keepCopy;
     }
 
-    internal FakturoidTokenResult(FakturoidCachedAccessToken token, bool keepCopy = true) : this(token, null, keepCopy) { }
+    internal FakturoidTokenResult(FakturoidCachedAccessToken token, bool keepCopy = true, string rotatedRefreshToken = null) : this(token, null, keepCopy, rotatedRefreshToken) { }
 
     internal FakturoidTokenResult(Exception failure) : this(null, failure, false) { }
 
     internal FakturoidCachedAccessToken Token { get; }
+
+    /// <summary>
+    /// Gets the refresh token a refresh_token grant answered with when it is not blank and differs from the one sent; only between the token request and its leader.
+    /// The store takes it out before the result is shared, so the callers that wait never see it.
+    /// </summary>
+    internal string RotatedRefreshToken { get; }
 
     internal Exception Failure { get; }
 
@@ -113,6 +120,38 @@ internal static class FakturoidTokenStore {
     }
 
     private static async Task<FakturoidTokenResult> LeadAsync(FakturoidPipeline pipeline, string key, string secret, string refused, HttpClient client, Entry entry, TaskCompletionSource<FakturoidTokenResult> lead, CancellationToken operation) {
+        var rotated = new string[1];
+        var result = await LeadRequestAsync(pipeline, key, secret, refused, client, entry, lead, rotated, operation).ConfigureAwait(false);
+
+        // The access token is published and the flight is released: the waiters never wait for the function, and a function that calls the library cannot deadlock.
+        // When the leader was cancelled before this point, the function is not called and the refresh token is lost.
+        var handler = pipeline.Options.OnRefreshTokenRotated;
+        if (rotated[0] != null && handler != null && result.Token != null) {
+            await HandOverAsync(handler, new FakturoidRefreshTokenRotation(pipeline.Options.RefreshToken, rotated[0]), operation).ConfigureAwait(false);
+            operation.ThrowIfCancellationRequested(); // A cancel during a function that completed at once still ends the call; without a hand-over the behaviour is the one of 3.4
+        }
+        return result;
+    }
+
+    // The function runs on the token of the operation; a cancel or the operation time during it ends the call as usual, and its result is then not awaited.
+    // Its failure ends only this call (the wrapper is not retried), and the access token stays in use.
+#pragma warning disable CA1031 // Do not catch general exception types
+    private static async Task HandOverAsync(Func<FakturoidRefreshTokenRotation, CancellationToken, Task> handler, FakturoidRefreshTokenRotation rotation, CancellationToken operation) {
+        try {
+            var task = handler(rotation, operation);
+            if (task != null) await FakturoidPipeline.WithCancellation(Completed(task), operation).ConfigureAwait(false);
+        } catch (Exception ex) when (!operation.IsCancellationRequested) {
+            throw new FakturoidRefreshTokenHandoverException(ex);
+        }
+    }
+#pragma warning restore CA1031 // Do not catch general exception types
+
+    private static async Task<bool> Completed(Task task) {
+        await task.ConfigureAwait(false);
+        return true;
+    }
+
+    private static async Task<FakturoidTokenResult> LeadRequestAsync(FakturoidPipeline pipeline, string key, string secret, string refused, HttpClient client, Entry entry, TaskCompletionSource<FakturoidTokenResult> lead, string[] rotated, CancellationToken operation) {
         var options = pipeline.Options;
         var cache = options.AccessTokenCache;
         var result = FakturoidTokenResult.Abandoned;
@@ -131,6 +170,10 @@ internal static class FakturoidTokenStore {
 
             result = await pipeline.RequestAccessTokenAsync(client, secret, operation).ConfigureAwait(false);
             requested = true;
+            if (result.RotatedRefreshToken != null) {
+                rotated[0] = result.RotatedRefreshToken;
+                result = new FakturoidTokenResult(result.Token, result.KeepCopy);
+            }
             if (result.Token == null || cache == null) return result;
 
             // Set before the cache is written, so that a token obtained is published even when the leader is cancelled now.

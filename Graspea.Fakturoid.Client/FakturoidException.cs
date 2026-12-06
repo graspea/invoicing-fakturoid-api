@@ -129,7 +129,7 @@ public class FakturoidException : Exception {
     /// <value>
     /// The list of errors returned by Fakturoid API, one entry per attribute and message. Never null.
     /// </value>
-    public IEnumerable<KeyValuePair<string, string>> Errors { get; private set; }
+    public IEnumerable<KeyValuePair<string, string>> Errors { get; private set; } = new List<KeyValuePair<string, string>>();
 
     /// <summary>
     /// Gets the error code from an <c>{ "error": ..., "error_description": ... }</c> response body, e.g. <c>document_locked</c>.
