@@ -207,11 +207,14 @@ public sealed class SafetyTests : TestBase {
     [TestCategory("SAFE-06")]
     public async Task SAFE_06_DefaultTransport_BoundsItsConnections() {
 #if NETFRAMEWORK
+        // The host sets its own limit, which the library leaves alone. An untouched loopback ServicePoint is no baseline:
+        // its limit is a guess (unlimited) until the first connection.
         using (var server = new TestServer()) {
             var servicePoint = ServicePointManager.FindServicePoint(server.Root);
-            var limit = servicePoint.ConnectionLimit;
+            servicePoint.ConnectionLimit = 37;
             await ManyCallsAsync(server, null);
-            Assert.AreEqual(limit, servicePoint.ConnectionLimit);
+            Assert.AreEqual(37, servicePoint.ConnectionLimit);
+            Assert.IsLessThanOrEqualTo(37, server.MaxOpen);
         }
 #else
         using (var server = new TestServer()) {
