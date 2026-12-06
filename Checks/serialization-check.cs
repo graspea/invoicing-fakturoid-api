@@ -514,6 +514,19 @@ using (new FakturoidContext(server, Options(refreshToken: RefreshToken, cache: n
 _ = new FakturoidContext(() => NewClient(), Options());
 Check(server.Take().Length == 0, "a constructor sent a request");
 
+// 12. The documented permission and scope values are constants, and the properties keep every other value as it came.
+Check(FakturoidUserPermissions.Owner == "owner" && FakturoidUserPermissions.Read == "read", "permission constants");
+Check(FakturoidAllowedScopes.Invoices == "invoices" && FakturoidAllowedScopes.Expenses == "expenses" && FakturoidAllowedScopes.Reports == "reports", "scope constants");
+const string userJson = """
+{"id":7,"full_name":"Example User","permission":"owner","allowed_scope":["invoices","reports"],"default_account":"example-account",
+ "accounts":[{"slug":"example-account","name":"Example","permission":"read","allowed_scope":["expenses"]},
+             {"slug":"other-account","name":"Other","permission":"future_value","allowed_scope":["future_scope","invoices"]}]}
+""";
+var parsedUser = JsonSerializer.Deserialize<FakturoidUser>(userJson, create)!;
+Check(parsedUser.Permission == FakturoidUserPermissions.Owner && parsedUser.AllowedScope.SequenceEqual([FakturoidAllowedScopes.Invoices, FakturoidAllowedScopes.Reports]), "user permission and scopes");
+Check(parsedUser.Accounts[0].Permission == FakturoidUserPermissions.Read && parsedUser.Accounts[0].AllowedScope.SequenceEqual([FakturoidAllowedScopes.Expenses]), "account permission and scopes");
+Check(parsedUser.Accounts[1].Permission == "future_value" && parsedUser.Accounts[1].AllowedScope.SequenceEqual(["future_scope", "invoices"]), "an unknown value is kept verbatim");
+
 Console.WriteLine(failures == 0 ? "serialization check OK" : $"{failures} check(s) failed");
 return failures == 0 ? 0 : 1;
 

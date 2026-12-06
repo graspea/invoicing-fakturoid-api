@@ -27,13 +27,12 @@ public class FakturoidUserAccount {
     public string RegistrationNo { get; set; }
 
     /// <summary>
-    /// Current user account permission.
+    /// Current user account permission. Values: see <see cref="FakturoidUserPermissions"/>.
     /// </summary>
     public string Permission { get; set; }
 
     /// <summary>
-    /// List of allowed scopes for current user.
-    /// Values: reports, expenses, invoices
+    /// List of allowed scopes for current user. Values: see <see cref="FakturoidAllowedScopes"/>.
     /// </summary>
     public string[] AllowedScope { get; set; }
 
