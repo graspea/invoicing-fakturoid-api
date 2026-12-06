@@ -654,7 +654,7 @@ Create one instance at startup and keep it, `var fakturoidEvents = new Fakturoid
 
 ## OpenTelemetry
 
-Traces and metrics come in a second, optional package, `Graspea.Fakturoid.Client.OpenTelemetry`. The core library does not depend on it, and installing it adds no OpenTelemetry package: it speaks `System.Diagnostics` (`ActivitySource` and `Meter`), which the OpenTelemetry SDK and other collectors subscribe to. It is released together with the core and has the same version.
+Traces and metrics come in a second, optional package, `Graspea.Fakturoid.Client.OpenTelemetry`. The core library does not depend on it, and installing it adds no OpenTelemetry package: it speaks `System.Diagnostics` (`ActivitySource` and `Meter`), which the OpenTelemetry SDK and other collectors subscribe to. It is released together with the core and has the same version, and it depends on exactly that version of the core. Upgrade both packages together. If you upgrade only the core, NuGet restores it anyway and warns with NU1608; if you pin an older core than the add-on needs, the restore fails with NU1605.
 
 ```shell
 dotnet add package Graspea.Fakturoid.Client.OpenTelemetry

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The major version is the Fakturoid API version the library targets (3.x = API v3), so a release that breaks the library API can be a minor one; such changes are listed under Changed and Removed.
 
+## [Unreleased]
+
+### Changed
+
+- `Graspea.Fakturoid.Client.OpenTelemetry` now depends on exactly the same version of `Graspea.Fakturoid.Client`, `[x.y.z]`, instead of that version or later. The two packages are always released together with one version. Upgrade both together: with only the core upgraded, NuGet warns with NU1608, and with an older core it fails with NU1605. CI and the release fail when the versions or the exact dependency differ.
+
 ## [3.4.0] - 2026-12-06
 
 Both packages carry this version.

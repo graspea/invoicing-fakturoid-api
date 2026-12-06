@@ -92,6 +92,12 @@ The shared release checks and the general checklist for a library repository are
 
    The policy must also cover the add-on. nuget.org applies a policy to all packages of its owner, its scopes decide whether it may publish new packages or only new versions of existing ones, and a glob can limit the package ids it covers. Before the first tag that releases `Graspea.Fakturoid.Client.OpenTelemetry` (`v3.3.0`), the owner confirms on nuget.org that the policy allows new packages and that its glob covers that id; the tag is not pushed before. The scope and glob of the live policy cannot be read from this repository, so record them here once checked. If the add-on's first push is refused after the core went out, fix the policy and re-run the publish job: both pushes use `--skip-duplicate`, so the re-run completes the release.
 
+## Versions in lockstep
+
+The two packages always carry the same version and are released together from one tag, even when only one of them changed. The version has one source: `-p:Version`, which the release takes from the tag, and `0.0.0-local` in `build/Package.props` for local builds. The add-on depends on the core by the exact range `[x.y.z]`, not on `x.y.z` or later; a target in its project file rewrites the version that the pack task reads from the project reference. Without it, NuGet restores a newer core next to an older add-on, and a core with another assembly or API breaks the add-on at run time.
+
+CI and the release check this on the packed files. `scripts/check-lockstep.sh` fails unless both packages have the expected version, and `scripts/check-nupkg-opentelemetry.sh` fails unless every dependency group of the add-on names the core as `[version]`. The release runs both checks before it attests or publishes anything.
+
 ## Release
 
 1. Add a `## [x.y.z] - YYYY-MM-DD` entry to `CHANGELOG.md` (Keep a Changelog); the release fails when the entry for the tag is missing or empty. In the same commit, update the Supported versions table of `SECURITY.md` when the release starts a new minor line. The major version is the Fakturoid API version; breaking library changes can land in a minor and are listed in the entry.
