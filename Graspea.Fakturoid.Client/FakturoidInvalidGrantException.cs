@@ -1,8 +1,8 @@
 ﻿namespace Graspea.Fakturoid.Client;
 
 /// <summary>
-/// Thrown when the OAuth token endpoint rejects the grant with the error code <c>invalid_grant</c>: the refresh token was revoked or is not valid, or the authorization code expired or was already used.
-/// The connection cannot recover by retrying; the user has to authorize the application again.
+/// Thrown when the OAuth token endpoint answers <c>invalid_grant</c>. The library does not retry it.
+/// Fakturoid does not document which situations produce it.
 /// </summary>
 public class FakturoidInvalidGrantException : FakturoidException {
 

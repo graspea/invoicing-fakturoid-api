@@ -26,7 +26,7 @@ public class FakturoidUser {
     public string AvatarUrl { get; set; }
 
     /// <summary>
-    /// Default account slug (Only on the /user.json endpoint); can be null
+    /// Default account slug (Only on the /user.json endpoint); may be null, then choose from the accounts
     /// </summary>
     public string DefaultAccount { get; set; }
 

@@ -107,7 +107,7 @@ var createException = typeof(FakturoidException).GetMethod("Create", Hidden)!;
 var errorTime = new DateTimeOffset(2027, 1, 7, 12, 0, 0, TimeSpan.Zero);
 FakturoidException Fail(HttpStatusCode code, string body, params (string Name, string Value)[] headers) {
     var copy = headers.ToDictionary(h => h.Name, h => (IReadOnlyList<string>)[h.Value], StringComparer.OrdinalIgnoreCase);
-    return (FakturoidException)createException.Invoke(null, [code, copy, body, false, errorTime])!;
+    return (FakturoidException)createException.Invoke(null, [code, copy, body, false, errorTime, null])!;
 }
 var e422 = Fail((HttpStatusCode)422, "{\"errors\":{\"number\":[\"has already been taken\"]}}");
 Check(e422.Errors.Single().Key == "number" && e422.Errors.Single().Value == "has already been taken", "422 errors");

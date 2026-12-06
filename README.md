@@ -42,13 +42,64 @@ The context copies the options, so changing the object later has no effect on it
 
 ## Authentication
 
+Fakturoid has two OAuth 2 flows, and the library supports both. The flow is chosen by the options (see Choosing the flow); the library gets the access tokens, renews them and shares them between contexts (see Sharing access tokens). Fakturoid's own description is in its [authorization documentation](https://www.fakturoid.cz/api/v3/authorization).
+
+### Choosing the flow
+
+| | Client credentials | Authorization code |
+|---|---|---|
+| For | Scripts and your own service that works with just your Fakturoid account | An app that users connect their own Fakturoid accounts to |
+| Client ID and Client Secret from | Settings → User account | The integration, under Settings → Connect other apps → OAuth 2 for app developers |
+| Refresh token | None. Fakturoid has no refresh endpoint for this flow; the library requests a new access token. | Required: the exchange of the authorization code returns it |
+
+By default the options decide: a `RefreshToken` selects the authorization code flow, none (null or empty) the client credentials flow. That is the behaviour of earlier versions, and a forgotten refresh token then silently changes the flow. Set `OAuthFlow` to have the settings checked before any request:
+
+```csharp
+// Your own account: a refresh token in these options is an error (ArgumentException).
+var own = new FakturoidContextOptions {
+	OAuthFlow = FakturoidOAuthFlow.ClientCredentials,
+	AccountName = "example-account",
+	ClientId = "example-client-id",
+	ClientSecret = "example-client-secret",
+	UserAgent = "ExampleApp (dev@example.com)",
+};
+
+// A connected user: no refresh token is an error, so a lost token never turns into a client credentials call.
+var connected = new FakturoidContextOptions {
+	OAuthFlow = FakturoidOAuthFlow.AuthorizationCode,
+	AccountName = "example-account",
+	ClientId = "example-client-id",
+	ClientSecret = "example-client-secret",
+	RefreshToken = "example-refresh-token",
+	UserAgent = "ExampleApp (dev@example.com)",
+};
+```
+
+| `OAuthFlow` | Contexts, `GetCurrentUserAsync` | `ExchangeAuthorizationCodeAsync` | Static `RevokeRefreshTokenAsync` |
+|---|---|---|---|
+| `Automatic` (default) | As in earlier versions | As in earlier versions | A refresh token is required |
+| `ClientCredentials` | A refresh token throws `ArgumentException` | `ArgumentException` | `ArgumentException` |
+| `AuthorizationCode` | No refresh token throws `ArgumentException` | A refresh token is not needed: the exchange obtains it | A refresh token is required |
+
+The message of the exception names the setting and never holds its value. The library names the flow in three places in three ways: the option (`ClientCredentials`, `AuthorizationCode`), the grant type of the token request that the observer sees (`client_credentials`, `refresh_token`) and the `flow` of the event source (`cc`, `rt`). A context in the authorization code flow reports the grant `refresh_token`, because that is the request it sends.
+
 ### Client credentials
 
-Use it for your own account: scripts and your own services. Set the Client ID and Client Secret from Settings → User account in the options, as in the quick start. Fakturoid does not recommend this flow for apps that work with other people's accounts and may revoke access of such an integration.
+Use it for your own account: scripts and your own services. Set the Client ID and Client Secret from Settings → User account in the options, as in the quick start. Fakturoid says the flow suits "scripts without server component" and "your own service to access just your Fakturoid account"; for multi-tenant applications it "is not recommended and can lead to removal of access to your integration". Several credentials can be generated in one account. Whether Fakturoid accepts the Client ID and Client Secret of an integration with this flow is not documented, so use the credentials from the user settings.
+
+### Registering an integration
+
+Create the integration under Settings → Connect other apps → OAuth 2 for app developers. It has its own Client ID and Client Secret, and you register your redirect URI there.
+
+* Fakturoid recommends at least two integrations, one for testing and one for production.
+* `redirect_uri` must match the integration's "URL for redirect". It is required on the authorization URL and on the code exchange.
+* Fakturoid does not permit `localhost` as the redirect URL; point a custom domain to localhost in your hosts file.
+* `state` is optional and Fakturoid returns it on the callback, "for user identification and CSRF prevention". The authorization request has no scope parameter. `state` travels in the URL, so use an unguessable value that is bound to the session and holds no personal data.
+* The code expires after 5 minutes. Exchange it within 5 minutes, otherwise the user has to allow access again.
 
 ### Authorization code flow
 
-Use it when users connect their own Fakturoid accounts to your app. Create the integration in Fakturoid under Settings → Connect other apps → OAuth 2 for app developers; it gives you a Client ID and a Client Secret, and you register your redirect URI there.
+Use it when users connect their own Fakturoid accounts to your app.
 
 ```csharp
 const string clientId = "your-client-id";
@@ -58,6 +109,7 @@ const string redirectUri = "https://example.com/fakturoid/callback";
 
 // The settings of one connection. The static methods ignore the account name.
 FakturoidContextOptions Options(string? accountName = null, string? refreshToken = null) => new() {
+	OAuthFlow = FakturoidOAuthFlow.AuthorizationCode, // the exchange needs no refresh token; the other calls require it
 	AccountName = accountName,
 	ClientId = clientId,
 	ClientSecret = clientSecret,
@@ -71,16 +123,28 @@ string GetLoginUrl(string state) => FakturoidContext.GetAuthorizationUrl(clientI
 // 2. On the redirect URI, after checking `state`, exchange the code within 5 minutes.
 async Task<string> ExchangeCodeAsync(string code) {
 	FakturoidAccessToken token = await FakturoidContext.ExchangeAuthorizationCodeAsync(Options(), code, redirectUri);
-	return token.RefreshToken; // store it securely; it is valid until revoked
+	return token.RefreshToken; // store it securely
 }
 
 // 3. Work with the account: the context gets access tokens from the refresh token.
 FakturoidContext Connect(string accountName, string refreshToken) => new FakturoidContext(Options(accountName, refreshToken));
 ```
 
-`GetAuthorizationUrl` builds the address from `FakturoidContext.AUTHORIZATION_URL`; the token and revoke endpoints are `FakturoidContext.ACCESS_TOKEN_URL` and `FakturoidContext.REVOKE_TOKEN_URL`. `ExchangeAuthorizationCodeAsync` and `GetCurrentUserAsync` are static, so they take the options (and optionally an `HttpClient`) themselves. A context whose options have a `RefreshToken` uses the authorization code flow; without it, client credentials. A changed refresh token needs a new context; a rotated Client Secret does not, when you set `ClientSecretProvider` instead of `ClientSecret`: the library calls it before every request.
+`GetAuthorizationUrl` builds the address from `FakturoidContext.AUTHORIZATION_URL`; the token and revoke endpoints are `FakturoidContext.ACCESS_TOKEN_URL` and `FakturoidContext.REVOKE_TOKEN_URL`. `ExchangeAuthorizationCodeAsync` and `GetCurrentUserAsync` are static, so they take the options (and optionally an `HttpClient`) themselves. A changed refresh token needs a new context; a rotated Client Secret does not, when you set `ClientSecretProvider` instead of `ClientSecret`: the library calls it before every request.
 
-After the code exchange the account slug is not known yet. `FakturoidContext.GetCurrentUserAsync` returns the user and the accounts they can access, and needs no account name; `user.DefaultAccount` is the slug of the user's default account and can be null, so choose from `user.Accounts` when it is. Without a refresh token it returns the API user who owns the client credentials. `Connect` and `Options` are the functions above and `refreshToken` the value that `ExchangeCodeAsync` returned.
+### Tokens and lifetimes
+
+The access token is valid for 2 hours, and refreshing it needs no new consent. The refresh token has no expiry date and can be deleted through revoke. The library renews the access token five minutes before it expires. `GetAccessTokenAsync()` returns the current access token, its expiry and its type, renewing it first when it expires within five minutes, if you need to call an endpoint yourself.
+
+### Secrets on the wire
+
+A token request carries the `code` or the `refresh_token` in its body and `Authorization: Basic base64(client_id:client_secret)`. The revoke request carries the refresh token as `token`. The library sends them only in the JSON body and the Authorization header, over https to `BaseAddress`, never in a URL, and they never appear in its events, observer payloads or telemetry. Do not log the bodies of `POST oauth/token` and `POST oauth/revoke`, and redact the `Authorization` header in your own logs.
+
+The raw answer of an OAuth endpoint can repeat what the library sent. So for an error answer of the token request (client credentials and refresh token), the authorization-code exchange and the revoke call, `ResponseBody` is null and `Errors` is empty. `ErrorCode` is kept when it has 1 to 64 letters, digits, underscores, dots or hyphens and holds none of the secrets the library sent, otherwise it is null. `ErrorDescription` has every occurrence of those secrets replaced with `***`, and the whole value is `***` if a secret is still found after percent-decoding. A header value that holds a secret is replaced whole with `***`, and a header whose name holds one is left out. `Message` is the status followed by the masked `ErrorDescription`. The secrets are the Client Secret, the refresh token, the authorization code and the base64 value of the Basic header; they are looked for as they are and percent-decoded, nothing else (no JSON, no double encoding). Errors of the other endpoints are not changed.
+
+### Users and accounts
+
+After the code exchange the account slug is not known yet. `FakturoidContext.GetCurrentUserAsync` returns the user and the accounts they can access, and needs no account name; `user.DefaultAccount` is the slug of the user's default account and may be null; choose from `user.Accounts` then. It returns the user that Fakturoid answers for the access token of the options; each API request then names the account by its slug. With merged logins, use the slug of the account the request concerns (see Fakturoid's [advice on merged logins](https://www.fakturoid.cz/podpora/automatizace/api#pozor-na-slouceni-prihlaseni) and its [current user endpoint](https://www.fakturoid.cz/api/v3/users#current-user)). Fakturoid does not document an account choice on its consent page. `Connect` and `Options` are the functions above and `refreshToken` the value that `ExchangeCodeAsync` returned.
 
 ```csharp
 // The accounts the user can access; no account name is needed.
@@ -91,28 +155,76 @@ foreach (var userAccount in user.Accounts) {
 
 // Work with the chosen account.
 var userContext = Connect(user.Accounts[0].Slug, refreshToken);
-
-// Disconnect: Fakturoid deletes the refresh token and its access tokens.
-await userContext.RevokeRefreshTokenAsync();
 ```
 
-`RevokeRefreshTokenAsync` throws `InvalidOperationException` on a context without a refresh token. If you need to call an endpoint yourself, `GetAccessTokenAsync()` returns the current access token, its expiry and its type, renewing it first when it expires within five minutes.
+`FakturoidUser` and `FakturoidUserAccount` have `Permission` (a string) and `AllowedScope` (a list of strings). `FakturoidAllowedScopes` has the values Fakturoid's [documentation of the user attributes](https://www.fakturoid.cz/api/v3/users#attributes) lists (`reports`, `expenses`, `invoices`), and `FakturoidUserPermissions` the two that appear in its [examples](https://www.fakturoid.cz/api/v3/users#users-index) (`owner`, `read`). The constants are not exhaustive: Fakturoid's [user settings](https://www.fakturoid.cz/podpora/nastaveni/uzivatele-a-opravneni) have four permission levels, and its documentation does not give the API values of the others or say how permission and scope restrict API calls. Compare ordinally and handle a value that is not listed.
 
-### When the connection is revoked
+```csharp
+var current = await FakturoidContext.GetCurrentUserAsync(Options(refreshToken: refreshToken));
+foreach (var userAccount in current.Accounts) {
+	string description = userAccount.Permission == FakturoidUserPermissions.Owner ? "owner"
+		: userAccount.Permission == FakturoidUserPermissions.Read ? "read"
+		: "another value: " + userAccount.Permission;
+	bool listsInvoices = userAccount.AllowedScope?.Contains(FakturoidAllowedScopes.Invoices) == true;
+	Console.WriteLine($"{userAccount.Slug}: {description}; scope lists invoices: {listsInvoices}");
+}
+```
 
-Once the refresh token is gone, because the user removed your app in Fakturoid or you called `RevokeRefreshTokenAsync`, the context can no longer get an access token, and its calls throw `FakturoidInvalidGrantException`, a subclass of `FakturoidException`. `ExchangeAuthorizationCodeAsync` throws it too, for a code that expired or was already used. Retrying does not help: the user has to connect again.
+### Disconnecting and webhooks
+
+```csharp
+// Disconnect with a context: the refresh token of its options.
+await userContext.RevokeRefreshTokenAsync();
+
+// Or without a context and without an account name, when the application holds only the stored refresh token.
+await FakturoidContext.RevokeRefreshTokenAsync(Options(refreshToken: refreshToken));
+```
+
+Fakturoid documents: "Revoking deletes both access and refresh tokens (the user will need to allow integration access again if needed)." The library forgets the access token of these credentials as well, in the process and in your `AccessTokenCache`, for every context with these credentials, whatever its account name. The instance method throws `InvalidOperationException` on a context without a refresh token; the static one throws `ArgumentException` for options without one, and for `OAuthFlow.ClientCredentials`. Fakturoid does not document the errors of the revoke endpoint, so a rejected revoke is a plain `FakturoidException`, also when the answer says `invalid_grant`. A refresh in flight during a revoke may store a token after it; the next HTTP 401 drops it.
+
+Fakturoid's webhook events include no event for a revoked or removed connection. Fakturoid's webhook documentation says: "When an OAuth integration or client credentials are revoked, all associated webhooks are automatically deleted." Webhook management in the authorization code flow needs Fakturoid's prior authorization, otherwise it answers 403, and webhooks are only available in paid plans. See the Fakturoid [webhook documentation](https://www.fakturoid.cz/api/v3/webhooks).
+
+### When the token endpoint answers invalid_grant
+
+When the token endpoint answers `invalid_grant`, the calls of the context throw `FakturoidInvalidGrantException`, a subclass of `FakturoidException`, and `ExchangeAuthorizationCodeAsync` and `GetCurrentUserAsync` throw it too. The library does not retry it. After a revoke Fakturoid documents that the user will need to allow integration access again; it does not document which situations produce `invalid_grant` or `invalid_client`.
 
 ```csharp
 try {
 	await userContext.Invoices.SelectAsync(page: 1);
 } catch (FakturoidInvalidGrantException) {
-	// Mark the connection as disconnected and ask the user to connect again.
+	// The token endpoint answered invalid_grant; the library does not retry it.
 } catch (FakturoidException ex) when (ex.ErrorCode == "invalid_client") {
-	// The Client ID or Client Secret is wrong, deleted or regenerated.
+	// The token endpoint answered invalid_client; Fakturoid does not document its token errors.
 }
 ```
 
-A call made with an access token that Fakturoid has already deleted gets HTTP 401; the context then drops that token and requests a new one at once, so that call ends with `FakturoidInvalidGrantException` too. Wrong application credentials are not this exception but a `FakturoidException` with `ErrorCode` `invalid_client`, because they affect every connection at once. With client credentials there is no grant besides the credentials themselves, so deleted or regenerated credentials show as `invalid_client` as well.
+When the API answers HTTP 401, the context drops that token and requests a new one once; if the token endpoint then answers `invalid_grant`, the call ends with `FakturoidInvalidGrantException`.
+
+### If Fakturoid returns a new refresh token
+
+Fakturoid's documented refresh response contains `access_token`, `token_type` and `expires_in`, but no refresh token, and its documentation does not describe rotation. The library keeps what is documented. As a safeguard, `OnRefreshTokenRotated` receives a refresh token that an answer to a refresh does carry when it is not blank and differs from the one sent. Without the function nothing changes: the returned value is not used.
+
+```csharp
+// Your own storage: replace the stored refresh token of a connection, but only while it still is `previous`.
+Task ReplaceStoredRefreshTokenAsync(string previous, string next, CancellationToken cancellationToken) => Task.CompletedTask;
+
+var withHandover = new FakturoidContextOptions {
+	AccountName = "example-account",
+	ClientId = "example-client-id",
+	ClientSecret = "example-client-secret",
+	RefreshToken = "example-refresh-token",
+	UserAgent = "ExampleApp (dev@example.com)",
+	OnRefreshTokenRotated = (rotation, cancellationToken) =>
+		ReplaceStoredRefreshTokenAsync(rotation.PreviousRefreshToken, rotation.RefreshToken, cancellationToken),
+};
+```
+
+* Only the call that led the token request runs the function, once per such answer, after the new access token is stored and released to the calls that waited for it. Those calls never wait for the function, and a function that calls the library cannot deadlock on its token request.
+* The function gets the cancellation token of the call that runs it. A cancel or `OperationTimeout` during the function ends that call as usual, and then the new refresh token can be lost. Store it first, and do the rest afterwards.
+* When the function throws, that call throws `FakturoidRefreshTokenHandoverException` (inner exception: yours) without sending its API request and without a retry. The other calls keep using the access token.
+* The function is not called for the client credentials flow, or by `ExchangeAuthorizationCodeAsync`, which returns its refresh token to you.
+* A context never changes its own refresh token. Store the new value, then create contexts with it. Give every options object with the same refresh token the same function, and make it thread-safe and idempotent.
+* The observer's `FakturoidTokenRequest.RefreshTokenRotated` is true for such an answer. The tokens are in no event, observer payload or telemetry; `FakturoidRefreshTokenRotation.ToString()` returns no token, and neither does a message of the library. The inner exception of `FakturoidRefreshTokenHandoverException` (also in `FakturoidOperation.Error`) is the exception of your function and holds whatever it put there: do not put the token into it, and log the `Message` of the wrapper rather than its `ToString()`.
 
 ## HttpClient and lifetime
 
@@ -179,7 +291,7 @@ Every API request carries an OAuth access token. Fakturoid issues it for the cre
 
 Where the tokens are kept is up to you, through `IFakturoidAccessTokenCache`:
 
-* Without it, the library keeps the tokens in memory, shared by all contexts of the process. There is one token per set of credentials, whatever the account: a token belongs to the API user and serves all of the user's accounts.
+* Without it, the library keeps the tokens in memory, shared by all contexts of the process. The library keeps one token per set of credentials, whatever the account name.
 * With it, the library keeps no copy of its own. Before every attempt it reads the token from your implementation (`GetAsync`), stores each new token there (`SetAsync`) and removes a refused one (`RemoveAsync`). Your implementation alone decides how and where the tokens live: in memory, in a database, in Redis, or in memory in front of one of them. Use it when your application runs in several processes, so that they share the tokens instead of each requesting its own.
 
 Because `GetAsync` runs before every request, a store across the network costs one round trip per Fakturoid call; keep a memory layer in front of it. This implementation keeps the tokens in `IMemoryCache` in front of a SQL Server table, through ADO.NET: only `System.Data.Common` types, with the connection supplied by your application as a `Func<DbConnection>`, so no provider package is needed beyond the one your application already uses.
@@ -533,12 +645,14 @@ await context.Invoices.UpdateAsync(new FakturoidInvoice {
 
 Every unsuccessful response throws `FakturoidException`, also when a token request fails (for example a wrong client secret). It carries:
 
-* `StatusCode`, `ResponseHeaders` (a copy of the response and content headers, keyed case-insensitively) and `ResponseBody`, the raw body; the response itself is disposed before the exception is thrown;
+* `StatusCode`, `ResponseHeaders` (a copy of the response and content headers, keyed case-insensitively) and `ResponseBody`, the body as the server sent it; for an error answer of an OAuth endpoint it is null, see Secrets on the wire under Authentication; the response itself is disposed before the exception is thrown;
 * `Errors`, the validation errors as attribute and message pairs (`KeyValuePair<string, string>`), filled whenever the body has an `errors` object (typically with 422) and never null;
 * `ErrorCode` and `ErrorDescription`, from bodies such as `{ "error": "forbidden", "error_description": "..." }` (for example 403 for a locked document or an invoice that is already paid);
 * `Message`, the status code followed by the server's description when there is one.
 
-HTTP 429 throws `FakturoidRateLimitException`, a subclass with the rate-limit state of that response: `RetryAfter` (the wait the server asked for: `Retry-After`, else the reset time of the window), `RateLimit`, `PolicyQuantity` and `PolicyInterval` (the quota per window), `RemainingQuantity`, and `RemainingInterval` (seconds until the window resets). `context.RateLimit` holds the same state from the most recent response that carried the headers, or `null` before one did. A token request rejected with `invalid_grant` (a revoked refresh token, an expired or used authorization code) throws `FakturoidInvalidGrantException`, the other subclass; see When the connection is revoked under Authentication. Fakturoid answers 503 during maintenance (and some search endpoints when they are busy), and 402 when the account is blocked because of an overdue invoice from Fakturoid. A failure without a response throws `HttpRequestException` (or `IOException`) as it is, a timeout `TimeoutException` (see Cancellation and timeouts), and invalid arguments, such as an id parameter below 1, throw `ArgumentException` or its subclasses before any request. Every `UpdateAsync` checks the object it is given the same way: `null` throws `ArgumentNullException`, and an `Id` below 1 (also an object created without `Id`, which has 0) throws `ArgumentOutOfRangeException`.
+`Message`, `ErrorDescription`, `ResponseBody` and `Errors` are the server's text: `Message` includes its `error_description`, and `ResponseBody` and `Errors` can repeat values you sent. Where personal data must stay out of logs, log `StatusCode` and `ErrorCode`.
+
+HTTP 429 throws `FakturoidRateLimitException`, a subclass with the rate-limit state of that response: `RetryAfter` (the wait the server asked for: `Retry-After`, else the reset time of the window), `RateLimit`, `PolicyQuantity` and `PolicyInterval` (the quota per window), `RemainingQuantity`, and `RemainingInterval` (seconds until the window resets). `context.RateLimit` holds the same state from the most recent response that carried the headers, or `null` before one did. A token request that the token endpoint answers with `invalid_grant` throws `FakturoidInvalidGrantException`, the other subclass; see When the token endpoint answers invalid_grant under Authentication. Fakturoid answers 503 during maintenance, and 402 when the account is blocked because of an overdue invoice from Fakturoid. A failure without a response throws `HttpRequestException` (or `IOException`) as it is, a timeout `TimeoutException` (see Cancellation and timeouts), and invalid arguments, such as an id parameter below 1, throw `ArgumentException` or its subclasses before any request. Every `UpdateAsync` checks the object it is given the same way: `null` throws `ArgumentNullException`, and an `Id` below 1 (also an object created without `Id`, which has 0) throws `ArgumentOutOfRangeException`.
 
 ```csharp
 try {
@@ -629,13 +743,13 @@ The library writes events to the `EventSource` named `Graspea-Fakturoid-Client`,
 
 | Event | Level | Payload |
 |---|---|---|
-| `RequestStart`, `RequestStop` | Verbose | method, path, attempt; status and elapsed milliseconds on stop |
-| `RequestRetry` | Informational | method, path, attempt, reason (status code or exception type), wait in milliseconds |
-| `RequestFailed` | Warning | method, path, attempts, reason; once per call that finally failed, never for a call you cancelled |
-| `TokenAcquired`, `TokenRefused`, `TokenCacheFailed` | Informational | the flow and source of a token and its seconds to expiry; the path of a refused one; the cache method and exception type |
+| `RequestStart`, `RequestStop` | Verbose | method, path template, attempt; status and elapsed milliseconds on stop |
+| `RequestRetry` | Informational | method, path template, attempt, reason (status code or exception type), wait in milliseconds |
+| `RequestFailed` | Warning | method, path template, attempts, reason; once per call that finally failed, never for a call you cancelled |
+| `TokenAcquired`, `TokenRefused`, `TokenCacheFailed` | Informational | the flow and source of a token and its seconds to expiry; the path template of a refused one; the cache method and exception type |
 | `ObserverFailed` | Informational | the hook and the exception type: an observer (`FakturoidContextOptions.Observer`) threw; the call went on unchanged |
 
-Paths have no query string. No event carries a header, a body, a token, a secret or a cache key.
+The path is the operation template, such as `invoices/{id}.json` or `oauth/token`: it holds neither the account name nor a record ID, and never the query. No event carries a header, a body, a token, a secret or a cache key. Before 3.5 the event source wrote the concrete path.
 
 ```csharp
 using System.Diagnostics.Tracing;
@@ -675,7 +789,7 @@ var options = new FakturoidContextOptions {
 	ClientId = "example-client-id",
 	ClientSecretProvider = () => Environment.GetEnvironmentVariable("EXAMPLE_FAKTUROID_SECRET"),
 	UserAgent = "ExampleApp (dev@example.com)",
-}.UseOpenTelemetry();                                   // spans and metrics, no account name
+}.UseOpenTelemetry();                                   // our spans and metrics carry no account name; the HttpClient spans added below do, in url.full
 
 services.AddOpenTelemetry()
 	.WithTracing(tracing => tracing.AddSource(FakturoidTelemetry.SourceName).AddSource("System.Net.Http"))
@@ -702,7 +816,7 @@ The library creates no HTTP span. `HttpClient` creates its own CLIENT span for e
 | `http.response.status_code` | both | the status of the final response, when there was one |
 | `fakturoid.retry_count` | operation | the number of retries, when above 0 |
 | `fakturoid.token_refused` | operation | `true` when the API refused the token and the call was resent once with a new one |
-| `error.type` | both, on failure | the status code as a string when it is 400 or above (`"404"`), `invalid_grant`, `unusable_token`, or the full name of the exception type |
+| `error.type` | both, on failure | the status code as a string when it is 400 or above (`"404"`), `invalid_grant`, `unusable_token`, `refresh_token_handover` (see If Fakturoid returns a new refresh token), or the full name of the exception type |
 | `fakturoid.failure.cause` | operation, on failure | `not_retryable`, `retries_exhausted`, `delay_too_long`, `no_time_left` or `operation_timeout` |
 | `fakturoid.canceled` | operation | `true` when your cancellation token ended the call |
 | `fakturoid.token.grant_type` | token | `client_credentials` or `refresh_token` |
@@ -721,11 +835,11 @@ The meter is `Graspea.Fakturoid.Client`.
 | `fakturoid.client.token.request.duration` | histogram, `s` | `fakturoid.token.grant_type`, `http.response.status_code`, `error.type` on failure |
 | `fakturoid.client.token_cache.errors` | counter, `{error}` | `fakturoid.token_cache.operation` (`get`, `set` or `remove`), `error.type` |
 
-The two histograms carry explicit bucket boundaries, which the OpenTelemetry SDK applies from version 1.10.0. A call you cancelled and a token request that was abandoned record no duration. The operation duration covers one operation (one page of a listing without `page`): waits before retries, the token request, a download's copy into your stream and the deserialization. It is not the sum of the attempts: `HttpClient` records those as `http.client.request.duration` (.NET 8 and later, or the HTTP instrumentation package), so do not add the two. The token cache may fail without failing the call, so `token_cache.errors` above 0 is, apart from the event source, the only sign of a broken cache. Useful alerts: operation duration with `error.type` set (final failures), `fakturoid.failure.cause = delay_too_long` (the server asks for waits the library will not honour), `operation.retries` with `error.type = 429` (throttling), and `error.type = invalid_grant` (a disconnected account).
+The two histograms carry explicit bucket boundaries, which the OpenTelemetry SDK applies from version 1.10.0. A call you cancelled and a token request that was abandoned record no duration. The operation duration covers one operation (one page of a listing without `page`): waits before retries, the token request, a download's copy into your stream and the deserialization. It is not the sum of the attempts: `HttpClient` records those as `http.client.request.duration` (.NET 8 and later, or the HTTP instrumentation package), so do not add the two. The token cache may fail without failing the call, so `token_cache.errors` above 0 is, apart from the event source, the only sign of a broken cache. Useful alerts: operation duration with `error.type` set (final failures), `fakturoid.failure.cause = delay_too_long` (the server asks for waits the library will not honour), `operation.retries` with `error.type = 429` (throttling), and `error.type = invalid_grant` (the token endpoint refused the grant).
 
 ### What is never recorded
 
-Only the span names, attributes and tags in the tables above exist. The library never records the concrete path, ids, the webhook UUID, query values (apart from the `event` action), the Client ID, the `User-Agent`, the base address, headers, bodies, tokens, the client secret, the authorization code, the cache key, exception messages or stack traces. The only identifying value with an option is the account name, and only on operation spans.
+Only the span names, attributes and tags in the tables above exist. The add-on never records the concrete path, ids, the webhook UUID, query values (apart from the `event` action), the Client ID, the `User-Agent`, the base address, headers, bodies, tokens, the client secret, the authorization code, the cache key, exception messages or stack traces. The only identifying value with an option is the account name, and only on operation spans. The event source of the core library writes path templates, never the concrete path (see Diagnostics).
 
 ### What the add-on cannot control
 
@@ -749,7 +863,7 @@ The event source of the Diagnostics section stays the zero-dependency log channe
 
 ## What is supported
 
-Authentication: client credentials and the authorization code flow, including refresh and revoke, the user and their accounts without an account name (`GetCurrentUserAsync`), `FakturoidInvalidGrantException` for a revoked connection, and access tokens shared between contexts and processes (`IFakturoidAccessTokenCache`). Endpoints of Fakturoid API v3, by context member:
+Authentication: client credentials and the authorization code flow (chosen by the options or set with `OAuthFlow`), including refresh and revoke with or without a context (the static `RevokeRefreshTokenAsync`), a hand-over of a rotated refresh token (`OnRefreshTokenRotated`), the user and their accounts without an account name (`GetCurrentUserAsync`), the values Fakturoid's documentation shows for permissions and scopes, `FakturoidInvalidGrantException` when the token endpoint answers `invalid_grant`, and access tokens shared between contexts and processes (`IFakturoidAccessTokenCache`). Endpoints of Fakturoid API v3, by context member:
 
 | Resource | Member of `FakturoidContext` | Operations |
 | --- | --- | --- |
@@ -773,6 +887,14 @@ Authentication: client credentials and the authorization code flow, including re
 | Webhooks | `Webhooks` | `SelectAsync`, `SelectSingleAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync`, `SelectFailedDeliveriesAsync` |
 
 Also: parsing of webhook deliveries (`FakturoidWebhookPayload`, event names in `FakturoidWebhookEvents`), the constant-time check of their Authorization header (`FakturoidWebhookPayload.VerifyAuthorizationHeader`) and the rate-limit state (`FakturoidContext.RateLimit`, `FakturoidRateLimitException`). The invoice model has the EET 2.0 fields (`Eet`, `EetStore`, `EetCashRegister`, read-only `EetRecords`); they carry the data the API returns, and the library implements no EET logic of its own.
+
+## Migrating from 3.4
+
+Version 3.5.0 adds API and changes two diagnostic outputs and one exception message. Nothing you call changes its signature, and the defaults of the options stay as they were (`OAuthFlow` is `Automatic`, `OnRefreshTokenRotated` is null).
+
+* The event source writes the path template (`invoices/{id}.json`) in the `path` of its events instead of the concrete path, so the account name and the record IDs are no longer in it. Adjust filters that match a concrete path.
+* The errors of the token, exchange and revoke calls carry no body and no `Errors`. `ErrorCode` is kept only when it is a plain code without a sent secret, otherwise it is null. `ErrorDescription` and the response headers have the sent secrets replaced by `***`.
+* The `FormatException` that a create call throws after an answer without a usable id has a fixed message, with the original exception as its inner exception, instead of the text of the `Location` header. The inner exception can still hold the last segment of the `Location`, so log it with care.
 
 ## Migrating from 3.3
 

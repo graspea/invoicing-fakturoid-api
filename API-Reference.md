@@ -8,23 +8,25 @@
 | [FakturoidContext Class](#fakturoidcontext-class) | [FakturoidContextOptions Class](#fakturoidcontextoptions-class) | [FakturoidCreateOnlyAttribute Class](#fakturoidcreateonlyattribute-class) |
 | [FakturoidDateConverter Class](#fakturoiddateconverter-class) | [FakturoidDefaultTransport Class](#fakturoiddefaulttransport-class) | [FakturoidEventSource Class](#fakturoideventsource-class) |
 | [FakturoidException Class](#fakturoidexception-class) | [FakturoidExtensionMethods Class](#fakturoidextensionmethods-class) | [FakturoidInvalidGrantException Class](#fakturoidinvalidgrantexception-class) |
-| [FakturoidJson Class](#fakturoidjson-class) | [FakturoidObserver Class](#fakturoidobserver-class) | [FakturoidObserverGuard Class](#fakturoidobserverguard-class) |
-| [FakturoidOperation Class](#fakturoidoperation-class) | [FakturoidOperationName Class](#fakturoidoperationname-class) | [FakturoidOperationScope Class](#fakturoidoperationscope-class) |
-| [FakturoidPipeline Class](#fakturoidpipeline-class) | [FakturoidRateLimit Class](#fakturoidratelimit-class) | [FakturoidRateLimitException Class](#fakturoidratelimitexception-class) |
-| [FakturoidReadOnlyAttribute Class](#fakturoidreadonlyattribute-class) | [FakturoidResponse Struct](#fakturoidresponse-struct) | [FakturoidRetry Class](#fakturoidretry-class) |
+| [FakturoidJson Class](#fakturoidjson-class) | [FakturoidOAuthFlow Enum](#fakturoidoauthflow-enum) | [FakturoidObserver Class](#fakturoidobserver-class) |
+| [FakturoidObserverGuard Class](#fakturoidobserverguard-class) | [FakturoidOperation Class](#fakturoidoperation-class) | [FakturoidOperationName Class](#fakturoidoperationname-class) |
+| [FakturoidOperationScope Class](#fakturoidoperationscope-class) | [FakturoidPipeline Class](#fakturoidpipeline-class) | [FakturoidRateLimit Class](#fakturoidratelimit-class) |
+| [FakturoidRateLimitException Class](#fakturoidratelimitexception-class) | [FakturoidReadOnlyAttribute Class](#fakturoidreadonlyattribute-class) | [FakturoidRefreshTokenHandoverException Class](#fakturoidrefreshtokenhandoverexception-class) |
+| [FakturoidRefreshTokenRotation Class](#fakturoidrefreshtokenrotation-class) | [FakturoidResponse Struct](#fakturoidresponse-struct) | [FakturoidRetry Class](#fakturoidretry-class) |
 | [FakturoidTokenCacheFailure Class](#fakturoidtokencachefailure-class) | [FakturoidTokenRequest Class](#fakturoidtokenrequest-class) | [FakturoidTokenResult Class](#fakturoidtokenresult-class) |
 | [FakturoidTokenStore Class](#fakturoidtokenstore-class) | [FakturoidTransport Class](#fakturoidtransport-class) | [IFakturoidAccessTokenCache Interface](#ifakturoidaccesstokencache-interface) |
-| [Lease Class](#lease-class) | [FakturoidAccessToken Class](#fakturoidaccesstoken-class) | [FakturoidAccount Class](#fakturoidaccount-class) |
-| [FakturoidAttachment Class](#fakturoidattachment-class) | [FakturoidBankAccount Class](#fakturoidbankaccount-class) | [FakturoidCachedAccessToken Class](#fakturoidcachedaccesstoken-class) |
-| [FakturoidEetRecord Class](#fakturoideetrecord-class) | [FakturoidEetWarning Class](#fakturoideetwarning-class) | [FakturoidEvent Class](#fakturoidevent-class) |
-| [FakturoidEventUser Class](#fakturoideventuser-class) | [FakturoidExpense Class](#fakturoidexpense-class) | [FakturoidExpensePayment Class](#fakturoidexpensepayment-class) |
-| [FakturoidGenerator Class](#fakturoidgenerator-class) | [FakturoidInboxFile Class](#fakturoidinboxfile-class) | [FakturoidInventory Class](#fakturoidinventory-class) |
-| [FakturoidInventoryItem Class](#fakturoidinventoryitem-class) | [FakturoidInventoryMove Class](#fakturoidinventorymove-class) | [FakturoidInventoryMoveDocument Class](#fakturoidinventorymovedocument-class) |
-| [FakturoidInvoice Class](#fakturoidinvoice-class) | [FakturoidInvoiceMessage Class](#fakturoidinvoicemessage-class) | [FakturoidInvoicePaidAdvance Class](#fakturoidinvoicepaidadvance-class) |
-| [FakturoidInvoicePayment Class](#fakturoidinvoicepayment-class) | [FakturoidLegacyBankDetails Class](#fakturoidlegacybankdetails-class) | [FakturoidLine Class](#fakturoidline-class) |
-| [FakturoidNumberFormat Class](#fakturoidnumberformat-class) | [FakturoidRecurringGenerator Class](#fakturoidrecurringgenerator-class) | [FakturoidRelatedObject Class](#fakturoidrelatedobject-class) |
-| [FakturoidRetailPrice Class](#fakturoidretailprice-class) | [FakturoidSubject Class](#fakturoidsubject-class) | [FakturoidTodo Class](#fakturoidtodo-class) |
-| [FakturoidUser Class](#fakturoiduser-class) | [FakturoidUserAccount Class](#fakturoiduseraccount-class) | [FakturoidVatRateSummary Class](#fakturoidvatratesummary-class) |
+| [Lease Class](#lease-class) | [OptionsUse Enum](#optionsuse-enum) | [FakturoidAccessToken Class](#fakturoidaccesstoken-class) |
+| [FakturoidAccount Class](#fakturoidaccount-class) | [FakturoidAllowedScopes Class](#fakturoidallowedscopes-class) | [FakturoidAttachment Class](#fakturoidattachment-class) |
+| [FakturoidBankAccount Class](#fakturoidbankaccount-class) | [FakturoidCachedAccessToken Class](#fakturoidcachedaccesstoken-class) | [FakturoidEetRecord Class](#fakturoideetrecord-class) |
+| [FakturoidEetWarning Class](#fakturoideetwarning-class) | [FakturoidEvent Class](#fakturoidevent-class) | [FakturoidEventUser Class](#fakturoideventuser-class) |
+| [FakturoidExpense Class](#fakturoidexpense-class) | [FakturoidExpensePayment Class](#fakturoidexpensepayment-class) | [FakturoidGenerator Class](#fakturoidgenerator-class) |
+| [FakturoidInboxFile Class](#fakturoidinboxfile-class) | [FakturoidInventory Class](#fakturoidinventory-class) | [FakturoidInventoryItem Class](#fakturoidinventoryitem-class) |
+| [FakturoidInventoryMove Class](#fakturoidinventorymove-class) | [FakturoidInventoryMoveDocument Class](#fakturoidinventorymovedocument-class) | [FakturoidInvoice Class](#fakturoidinvoice-class) |
+| [FakturoidInvoiceMessage Class](#fakturoidinvoicemessage-class) | [FakturoidInvoicePaidAdvance Class](#fakturoidinvoicepaidadvance-class) | [FakturoidInvoicePayment Class](#fakturoidinvoicepayment-class) |
+| [FakturoidLegacyBankDetails Class](#fakturoidlegacybankdetails-class) | [FakturoidLine Class](#fakturoidline-class) | [FakturoidNumberFormat Class](#fakturoidnumberformat-class) |
+| [FakturoidRecurringGenerator Class](#fakturoidrecurringgenerator-class) | [FakturoidRelatedObject Class](#fakturoidrelatedobject-class) | [FakturoidRetailPrice Class](#fakturoidretailprice-class) |
+| [FakturoidSubject Class](#fakturoidsubject-class) | [FakturoidTodo Class](#fakturoidtodo-class) | [FakturoidUser Class](#fakturoiduser-class) |
+| [FakturoidUserAccount Class](#fakturoiduseraccount-class) | [FakturoidUserPermissions Class](#fakturoiduserpermissions-class) | [FakturoidVatRateSummary Class](#fakturoidvatratesummary-class) |
 | [FakturoidWebhook Class](#fakturoidwebhook-class) | [FakturoidWebhookDeliveryAttempt Class](#fakturoidwebhookdeliveryattempt-class) | [FakturoidWebhookEvents Class](#fakturoidwebhookevents-class) |
 | [FakturoidWebhookFailedDelivery Class](#fakturoidwebhookfaileddelivery-class) | [FakturoidWebhookPayload Class](#fakturoidwebhookpayload-class) | [ExpenseStatusCondition Enum](#expensestatuscondition-enum) |
 | [ExpenseTypeCondition Enum](#expensetypecondition-enum) | [FakturoidBankAccountsProxy Class](#fakturoidbankaccountsproxy-class) | [FakturoidEntityProxy Class](#fakturoidentityproxy-class) |
@@ -163,8 +165,9 @@ Immutable and safe for concurrent use; requests carry their own headers, so the 
 | [GetAccessTokenAsync(CancellationToken cancellationToken)](#getaccesstokenasynccancellationtoken-cancellationtoken) | ValueTask<(string accessToken, DateTime accessTokenValidity, string accessTokenType)> | Gets an access token for the Fakturoid API: the one an API call would use now, from the access-token cache or the built-in store, or a new one when there is none<br>or it expires within five minutes. The token request is retried like a GET (**Graspea.Fakturoid.Client.FakturoidContextOptions.MaxRetries**). |
 | [GetAccountInfoAsync(CancellationToken cancellationToken)](#getaccountinfoasynccancellationtoken-cancellationtoken) | Task<[FakturoidAccount](#fakturoidaccount-class)> | Gets the account information. |
 | [GetAuthorizationUrl(string clientId, string redirectUri, string state)](#getauthorizationurlstring-clientid-string-redirecturi-string-state) | string | Builds the URL to which the user is sent to authorize the application (OAuth 2 Authorization Code Flow). |
-| [GetCurrentUserAsync(FakturoidContextOptions options, HttpClient httpClient, CancellationToken cancellationToken)](#getcurrentuserasyncfakturoidcontextoptions-options-httpclient-httpclient-cancellationtoken-cancellationtoken) | Task<[FakturoidUser](#fakturoiduser-class)> | Gets the current user and the accounts the user can access, without an account name.<br>Use it after **Graspea.Fakturoid.Client.FakturoidContext.ExchangeAuthorizationCodeAsync(Graspea.Fakturoid.Client.FakturoidContextOptions,System.String,System.String,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the account slug; without a refresh token it returns the API user who owns the client credentials. |
-| [RevokeRefreshTokenAsync(CancellationToken cancellationToken)](#revokerefreshtokenasynccancellationtoken-cancellationtoken) | Task | Revokes the refresh token of this context (Authorization Code Flow) and removes its access token from the built-in store and from the access-token cache. |
+| [GetCurrentUserAsync(FakturoidContextOptions options, HttpClient httpClient, CancellationToken cancellationToken)](#getcurrentuserasyncfakturoidcontextoptions-options-httpclient-httpclient-cancellationtoken-cancellationtoken) | Task<[FakturoidUser](#fakturoiduser-class)> | Gets the current user and the accounts the user can access, without an account name.<br>Use it after **Graspea.Fakturoid.Client.FakturoidContext.ExchangeAuthorizationCodeAsync(Graspea.Fakturoid.Client.FakturoidContextOptions,System.String,System.String,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the account slug. It returns the user that Fakturoid answers for the access token of the options.<br>Set **Graspea.Fakturoid.Client.FakturoidContextOptions.OAuthFlow** to **Graspea.Fakturoid.Client.FakturoidOAuthFlow.AuthorizationCode** so that options without a refresh token are rejected instead of using the Client Credentials Flow. |
+| [RevokeRefreshTokenAsync(CancellationToken cancellationToken)](#revokerefreshtokenasynccancellationtoken-cancellationtoken) | Task | Revokes the refresh token of this context (Authorization Code Flow) and removes its access token from the built-in store and from the access-token cache,<br>for every context with these credentials, whatever its account name. To revoke without a context, use **Graspea.Fakturoid.Client.FakturoidContext.RevokeRefreshTokenAsync(Graspea.Fakturoid.Client.FakturoidContextOptions,System.Net.Http.HttpClient,System.Threading.CancellationToken)**. |
+| [RevokeRefreshTokenAsync(FakturoidContextOptions options, HttpClient httpClient, CancellationToken cancellationToken)](#revokerefreshtokenasyncfakturoidcontextoptions-options-httpclient-httpclient-cancellationtoken-cancellationtoken) | Task | Revokes the refresh token in **Graspea.Fakturoid.Client.FakturoidContextOptions.RefreshToken** (Authorization Code Flow) without a context or an account name, and removes the access token<br>obtained with it from the built-in store and from **Graspea.Fakturoid.Client.FakturoidContextOptions.AccessTokenCache**, as **Graspea.Fakturoid.Client.FakturoidContext.RevokeRefreshTokenAsync(System.Threading.CancellationToken)** does.<br>Fakturoid documents: "Revoking deletes both access and refresh tokens (the user will need to allow integration access again if needed)." |
 ### Fields
 
 | Name | Type | Summary |
@@ -234,7 +237,7 @@ Exchanges the authorization code for tokens (OAuth 2 Authorization Code Flow).
 
 | Parameter | Type | Description |
 |---|---|---|
-| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings: **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientId**, **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientSecret**, **Graspea.Fakturoid.Client.FakturoidContextOptions.UserAgent** and **Graspea.Fakturoid.Client.FakturoidContextOptions.BaseAddress**; the account name and the refresh token are ignored. |
+| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings: **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientId**, **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientSecret**, **Graspea.Fakturoid.Client.FakturoidContextOptions.UserAgent** and **Graspea.Fakturoid.Client.FakturoidContextOptions.BaseAddress**; the account name and the refresh token are ignored. With **Graspea.Fakturoid.Client.FakturoidContextOptions.OAuthFlow** set to **Graspea.Fakturoid.Client.FakturoidOAuthFlow.ClientCredentials** the call throws **System.ArgumentException**. |
 | code | string | The authorization code received on the redirect URI. |
 | redirectUri | string | The redirect URI used when requesting the code. |
 | httpClient | HttpClient | Optional HTTP client, used for this call only and never changed or disposed; null uses the default transport. |
@@ -298,7 +301,8 @@ The authorization URL.
 #### GetCurrentUserAsync(FakturoidContextOptions options, HttpClient httpClient, CancellationToken cancellationToken)
 
 Gets the current user and the accounts the user can access, without an account name.
-Use it after **Graspea.Fakturoid.Client.FakturoidContext.ExchangeAuthorizationCodeAsync(Graspea.Fakturoid.Client.FakturoidContextOptions,System.String,System.String,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the account slug; without a refresh token it returns the API user who owns the client credentials.
+Use it after **Graspea.Fakturoid.Client.FakturoidContext.ExchangeAuthorizationCodeAsync(Graspea.Fakturoid.Client.FakturoidContextOptions,System.String,System.String,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the account slug. It returns the user that Fakturoid answers for the access token of the options.
+Set **Graspea.Fakturoid.Client.FakturoidContextOptions.OAuthFlow** to **Graspea.Fakturoid.Client.FakturoidOAuthFlow.AuthorizationCode** so that options without a refresh token are rejected instead of using the Client Credentials Flow.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -315,10 +319,30 @@ The current **Graspea.Fakturoid.Client.Models.FakturoidUser**; **Graspea.Fakturo
 
 #### RevokeRefreshTokenAsync(CancellationToken cancellationToken)
 
-Revokes the refresh token of this context (Authorization Code Flow) and removes its access token from the built-in store and from the access-token cache.
+Revokes the refresh token of this context (Authorization Code Flow) and removes its access token from the built-in store and from the access-token cache,
+for every context with these credentials, whatever its account name. To revoke without a context, use **Graspea.Fakturoid.Client.FakturoidContext.RevokeRefreshTokenAsync(Graspea.Fakturoid.Client.FakturoidContextOptions,System.Net.Http.HttpClient,System.Threading.CancellationToken)**.
 
 | Parameter | Type | Description |
 |---|---|---|
+| cancellationToken | CancellationToken | The cancellation token. |
+
+
+#### Returns
+
+Task
+
+A task that completes when the token is revoked.
+
+#### RevokeRefreshTokenAsync(FakturoidContextOptions options, HttpClient httpClient, CancellationToken cancellationToken)
+
+Revokes the refresh token in **Graspea.Fakturoid.Client.FakturoidContextOptions.RefreshToken** (Authorization Code Flow) without a context or an account name, and removes the access token
+obtained with it from the built-in store and from **Graspea.Fakturoid.Client.FakturoidContextOptions.AccessTokenCache**, as **Graspea.Fakturoid.Client.FakturoidContext.RevokeRefreshTokenAsync(System.Threading.CancellationToken)** does.
+Fakturoid documents: "Revoking deletes both access and refresh tokens (the user will need to allow integration access again if needed)."
+
+| Parameter | Type | Description |
+|---|---|---|
+| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings: **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientId**, **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientSecret** or **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientSecretProvider**,<br>            **Graspea.Fakturoid.Client.FakturoidContextOptions.RefreshToken** (required), **Graspea.Fakturoid.Client.FakturoidContextOptions.UserAgent**, **Graspea.Fakturoid.Client.FakturoidContextOptions.BaseAddress**, the timeouts and |
+| httpClient | HttpClient | Optional HTTP client, used for this call only and never changed or disposed; null uses the default transport. |
 | cancellationToken | CancellationToken | The cancellation token. |
 
 
@@ -342,7 +366,8 @@ Settings of a **Graspea.Fakturoid.Client.FakturoidContext** and of its static me
 | **ClientId** | string | Gets or sets the client ID of the OAuth 2 application. Required. |
 | **ClientSecret** | string | Gets or sets the client secret of the OAuth 2 application. Required unless **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientSecretProvider** is set; setting both is an error. |
 | **ClientSecretProvider** | Func<string> | Gets or sets a function that returns the client secret. It is called before every attempt, so a rotated secret is used by the next request<br>without a new context. Use it instead of **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientSecret**; a null or empty result throws **System.InvalidOperationException** before any request. |
-| **RefreshToken** | string | Gets or sets the refresh token of the Authorization Code Flow. Null or empty uses the Client Credentials Flow. |
+| **RefreshToken** | string | Gets or sets the refresh token of the Authorization Code Flow. Null or empty uses the Client Credentials Flow,<br>unless **Graspea.Fakturoid.Client.FakturoidContextOptions.OAuthFlow** is **Graspea.Fakturoid.Client.FakturoidOAuthFlow.AuthorizationCode**, which makes it an error. |
+| **OAuthFlow** | [FakturoidOAuthFlow](#fakturoidoauthflow-enum) | Gets or sets the OAuth 2 flow. The default, **Graspea.Fakturoid.Client.FakturoidOAuthFlow.Automatic**, keeps the choice of earlier versions.<br>Set an explicit flow to have the settings checked before any request: **Graspea.Fakturoid.Client.FakturoidOAuthFlow.AuthorizationCode** requires **Graspea.Fakturoid.Client.FakturoidContextOptions.RefreshToken**<br>(null, empty or white space throws **System.ArgumentException**), and **Graspea.Fakturoid.Client.FakturoidOAuthFlow.ClientCredentials** forbids it.<br>A value that is not defined throws **System.ArgumentException**. The value is copied when a context is created. |
 | **UserAgent** | string | Gets or sets the User-Agent header sent with every request. Required: Fakturoid wants the name of your application and a technical contact,<br>\<c\>"YourAppName (admin@example.com)"\</c\>, in printable ASCII, and rejects requests without it. |
 | **AccessTokenCache** | [IFakturoidAccessTokenCache](#ifakturoidaccesstokencache-interface) | Gets or sets where the access tokens are kept. Set, the library reads it before every attempt and keeps no token of its own in front of it.<br>Null uses the built-in store: in memory, shared by all contexts of the process. |
 | **BaseAddress** | Uri | Gets or sets the root of the API: an absolute https URI without user info, query or fragment; a missing trailing slash is added.<br>The default is \<c\>https://app.fakturoid.cz/api/v3/\</c\>. |
@@ -355,6 +380,7 @@ Settings of a **Graspea.Fakturoid.Client.FakturoidContext** and of its static me
 | **ConnectionLifetime** | TimeSpan | Gets or sets how long the default transport keeps a connection before it opens a new one, which resolves DNS again. The default is 5 minutes.<br>Only the default transport uses it, and it is one per process: the first context or static call that uses it sets the value, and one with another value throws **System.ArgumentException**. |
 | **MaxConnectionsPerServer** | int? | Gets or sets the maximum number of concurrent connections of the default transport to the API host. Null means 20 on modern .NET and sets no limit on .NET Framework,<br>where a value set here is written to the API host's ServicePoint and so applies to all code of the process that calls the API host. In an app that targets .NET Framework 4.6.1 to 4.7.1,<br>the System.Net.Http 4.2.0.0 that the build adds for .NET Standard libraries writes the limit of every handler (\<c\>ServicePointManager.DefaultConnectionLimit\</c\> unless set)<br>on each request, so there the latest request to the API host sets the limit. Process-wide like **Graspea.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**.<br>On .NET Framework the limit is the one of the API host and covers all connections. On .NET 8 and 9 (the .NET Standard 2.0 build) it applies to each handler: when the library<br>replaces its handler after **Graspea.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, the old handler keeps its connections until its running requests finish, so for that time the connections to the API host<br>can exceed the value by up to this value for each handler still finishing. |
 | **Observer** | [FakturoidObserver](#fakturoidobserver-class) | Gets or sets the observer of the operations of the contexts and static calls created with these options; null (the default) observes nothing.<br>It is called on the flow of every call, so it must be thread-safe and quick. The context copies the reference when it is created. |
+| **OnRefreshTokenRotated** | Func<[FakturoidRefreshTokenRotation](#fakturoidrefreshtokenrotation-class), CancellationToken, Task> | Gets or sets the function that receives a refresh token returned in the answer to a refresh_token grant when it is not blank and differs from **Graspea.Fakturoid.Client.FakturoidContextOptions.RefreshToken**.<br>Fakturoid's documented refresh response contains no refresh token and its documentation does not describe rotation; this is a safeguard for an answer that does.<br>Store **Graspea.Fakturoid.Client.FakturoidRefreshTokenRotation.RefreshToken** durably before the returned task completes, and only while the stored value still is<br>**Graspea.Fakturoid.Client.FakturoidRefreshTokenRotation.PreviousRefreshToken**; then create contexts with it. A context never changes its own refresh token.<br>Null (the default) keeps the behaviour of earlier versions: the returned value is not used. |
 | **AllowInsecureBaseAddress** | bool | Lets the tests use http on a loopback IP address. Any other http address is still refused. |
 | **UtcNow** | Func<DateTimeOffset> | The clock of token expiry, of Retry-After dates and of the remaining operation time; the tests replace it. |
 | **Delay** | Func<TimeSpan, CancellationToken, Task> | The wait before a retry; the tests replace it. |
@@ -450,7 +476,7 @@ Namespace: Graspea.Fakturoid.Client
 Base class: EventSource
 
 The events of the library, under the name <c>Graspea-Fakturoid-Client</c>: listen with an **System.Diagnostics.Tracing.EventListener**, dotnet-trace or PerfView.
-Payloads are fixed: methods, paths without the query string, counts, status codes and type names; never a header, a body, a token, a secret or a cache key.
+Payloads are fixed: methods, path templates such as <c>invoices/{id}.json</c> (never the account name, a record ID or the query string), counts, status codes and type names; never a header, a body, a token, a secret or a cache key.
 A retry is Informational; Warning is reserved for a call that finally failed, once per call. A call the caller cancelled logs no failure.
 
 ### Properties
@@ -538,8 +564,8 @@ The exception representing error returned by Fakturoid API.
 |---|---|---|
 | **StatusCode** | HttpStatusCode? | Gets the HTTP status code of the response. |
 | **UnusableToken** | bool | Gets or sets whether this is a 200 answer of the token endpoint without a usable token; the observer classifies it as \<c\>unusable_token\</c\>. |
-| **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively. |
-| **ResponseBody** | string | Gets the HTTP response body as string. |
+| **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively.<br>For an error answer of an OAuth endpoint (token request, authorization-code exchange, revoke) a value that holds a secret the library sent, as it is or percent-encoded, is replaced whole with \<c\>***\</c\>, and a header whose name holds one is left out. See **Graspea.Fakturoid.Client.FakturoidException.ResponseBody**. |
+| **ResponseBody** | string | Gets the HTTP response body as string. It is the server's text: it can repeat values you sent.<br>For an error answer of an OAuth endpoint (token request, authorization-code exchange, revoke) this property is always null, because the raw answer can repeat what the library sent (client secret, refresh token, authorization code). **Graspea.Fakturoid.Client.FakturoidException.ErrorCode** and **Graspea.Fakturoid.Client.FakturoidException.ErrorDescription** stay for diagnostics.<br>For every other endpoint it is the raw body. |
 | **Errors** | IEnumerable<KeyValuePair<string, string>> | Gets the errors returned by Fakturoid API. |
 | **ErrorCode** | string | Gets the error code from an \<c\>{ "error": ..., "error_description": ... }\</c\> response body, e.g. \<c\>document_locked\</c\>. |
 | **ErrorDescription** | string | Gets the error description from an \<c\>{ "error": ..., "error_description": ... }\</c\> response body. |
@@ -639,8 +665,8 @@ Namespace: Graspea.Fakturoid.Client
 
 Base class: [FakturoidException](#fakturoidexception-class)
 
-Thrown when the OAuth token endpoint rejects the grant with the error code <c>invalid_grant</c>: the refresh token was revoked or is not valid, or the authorization code expired or was already used.
-The connection cannot recover by retrying; the user has to authorize the application again.
+Thrown when the OAuth token endpoint answers <c>invalid_grant</c>. The library does not retry it.
+Fakturoid does not document which situations produce it.
 
 ### Properties
 
@@ -648,8 +674,8 @@ The connection cannot recover by retrying; the user has to authorize the applica
 |---|---|---|
 | **StatusCode** | HttpStatusCode? | Gets the HTTP status code of the response. |
 | **UnusableToken** | bool | Gets or sets whether this is a 200 answer of the token endpoint without a usable token; the observer classifies it as \<c\>unusable_token\</c\>. |
-| **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively. |
-| **ResponseBody** | string | Gets the HTTP response body as string. |
+| **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively.<br>For an error answer of an OAuth endpoint (token request, authorization-code exchange, revoke) a value that holds a secret the library sent, as it is or percent-encoded, is replaced whole with \<c\>***\</c\>, and a header whose name holds one is left out. See **Graspea.Fakturoid.Client.FakturoidException.ResponseBody**. |
+| **ResponseBody** | string | Gets the HTTP response body as string. It is the server's text: it can repeat values you sent.<br>For an error answer of an OAuth endpoint (token request, authorization-code exchange, revoke) this property is always null, because the raw answer can repeat what the library sent (client secret, refresh token, authorization code). **Graspea.Fakturoid.Client.FakturoidException.ErrorCode** and **Graspea.Fakturoid.Client.FakturoidException.ErrorDescription** stay for diagnostics.<br>For every other endpoint it is the raw body. |
 | **Errors** | IEnumerable<KeyValuePair<string, string>> | Gets the errors returned by Fakturoid API. |
 | **ErrorCode** | string | Gets the error code from an \<c\>{ "error": ..., "error_description": ... }\</c\> response body, e.g. \<c\>document_locked\</c\>. |
 | **ErrorDescription** | string | Gets the error description from an \<c\>{ "error": ..., "error_description": ... }\</c\> response body. |
@@ -667,6 +693,19 @@ Namespace: Graspea.Fakturoid.Client
 
 Serializer options shared by the whole library.
 
+## FakturoidOAuthFlow Enum
+
+Namespace: Graspea.Fakturoid.Client
+
+The OAuth 2 flow of **Graspea.Fakturoid.Client.FakturoidContextOptions.OAuthFlow**.
+
+### Values
+
+| Name | Summary |
+|---|---|
+| **Automatic** | Chosen from **Graspea.Fakturoid.Client.FakturoidContextOptions.RefreshToken**: a refresh token selects the Authorization Code Flow, none (null or empty) the Client Credentials Flow.<br>This is the behaviour of earlier versions. |
+| **ClientCredentials** | The Client Credentials Flow. A refresh token is an error. |
+| **AuthorizationCode** | The Authorization Code Flow. A missing refresh token is an error, except for **Graspea.Fakturoid.Client.FakturoidContext.ExchangeAuthorizationCodeAsync(Graspea.Fakturoid.Client.FakturoidContextOptions,System.String,System.String,System.Net.Http.HttpClient,System.Threading.CancellationToken)**, which obtains one. |
 ## FakturoidObserver Class
 
 Namespace: Graspea.Fakturoid.Client
@@ -785,7 +824,7 @@ Its strings hold no secret, header, body, entity ID or query value other than a 
 | **Retries** | int | Gets the number of retries, which **Graspea.Fakturoid.Client.FakturoidContextOptions.MaxRetries** limits; the resend after HTTP 401 is not one. |
 | **TokenRefused** | bool | Gets whether the API refused the access token and the call was resent once with a new one. |
 | **Error** | Exception | Gets the exception the caller gets; null on success. It carries the server's message, response headers and body, which can repeat submitted values and identifiers:<br>an observer that records it must keep those out of its output (record **Graspea.Fakturoid.Client.FakturoidOperation.ErrorType** instead). |
-| **ErrorType** | string | Gets the classification of **Graspea.Fakturoid.Client.FakturoidOperation.Error**: \<c\>invalid_grant\</c\>, \<c\>unusable_token\</c\>, the status code as a string when it is 400 or above (for example \<c\>503\</c\>), or the full name of the exception type;<br>null on success and when the caller cancelled. |
+| **ErrorType** | string | Gets the classification of **Graspea.Fakturoid.Client.FakturoidOperation.Error**: \<c\>invalid_grant\</c\>, \<c\>unusable_token\</c\>, \<c\>refresh_token_handover\</c\> (when \<c\>OnRefreshTokenRotated\</c\> threw), the status code as a string when it is 400 or above (for example \<c\>503\</c\>), or the full name of the exception type;<br>null on success and when the caller cancelled. |
 | **FailureCause** | string | Gets why the call gave up: \<c\>not_retryable\</c\>, \<c\>retries_exhausted\</c\>, \<c\>delay_too_long\</c\>, \<c\>no_time_left\</c\> or \<c\>operation_timeout\</c\>; null on success and when the caller cancelled. |
 | **Canceled** | bool | Gets whether the call ended because the caller's token was cancelled. |
 | **NameFactory** | Func<string> | Computes **Graspea.Fakturoid.Client.FakturoidOperation.Name** on first read, so an observer that does not read it costs nothing. |
@@ -863,8 +902,8 @@ The quota and window come from the rate-limit headers (e.g. 400 requests per 60 
 | **RemainingInterval** | int? | Gets the number of seconds until the window resets. |
 | **StatusCode** | HttpStatusCode? | Gets the HTTP status code of the response. |
 | **UnusableToken** | bool | Gets or sets whether this is a 200 answer of the token endpoint without a usable token; the observer classifies it as \<c\>unusable_token\</c\>. |
-| **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively. |
-| **ResponseBody** | string | Gets the HTTP response body as string. |
+| **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively.<br>For an error answer of an OAuth endpoint (token request, authorization-code exchange, revoke) a value that holds a secret the library sent, as it is or percent-encoded, is replaced whole with \<c\>***\</c\>, and a header whose name holds one is left out. See **Graspea.Fakturoid.Client.FakturoidException.ResponseBody**. |
+| **ResponseBody** | string | Gets the HTTP response body as string. It is the server's text: it can repeat values you sent.<br>For an error answer of an OAuth endpoint (token request, authorization-code exchange, revoke) this property is always null, because the raw answer can repeat what the library sent (client secret, refresh token, authorization code). **Graspea.Fakturoid.Client.FakturoidException.ErrorCode** and **Graspea.Fakturoid.Client.FakturoidException.ErrorDescription** stay for diagnostics.<br>For every other endpoint it is the raw body. |
 | **Errors** | IEnumerable<KeyValuePair<string, string>> | Gets the errors returned by Fakturoid API. |
 | **ErrorCode** | string | Gets the error code from an \<c\>{ "error": ..., "error_description": ... }\</c\> response body, e.g. \<c\>document_locked\</c\>. |
 | **ErrorDescription** | string | Gets the error description from an \<c\>{ "error": ..., "error_description": ... }\</c\> response body. |
@@ -889,6 +928,68 @@ Marks a member the API returns but never accepts; it is read, never written.
 | Name | Type | Summary |
 |---|---|---|
 | **TypeId** | Object |  |
+## FakturoidRefreshTokenHandoverException Class
+
+Namespace: Graspea.Fakturoid.Client
+
+Base class: [FakturoidException](#fakturoidexception-class)
+
+Thrown to the call that led a token request when **Graspea.Fakturoid.Client.FakturoidContextOptions.OnRefreshTokenRotated** threw.
+The access token of that answer was stored and other calls use it; this call sent no API request and is not retried. The returned refresh token is lost unless
+the function stored it. **System.Exception.InnerException** is the exception of the function and holds whatever the function put there: do not put the token into it.
+The message of this exception holds no token; log it rather than **System.Exception.ToString**, which includes the inner exception.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **StatusCode** | HttpStatusCode? | Gets the HTTP status code of the response. |
+| **UnusableToken** | bool | Gets or sets whether this is a 200 answer of the token endpoint without a usable token; the observer classifies it as \<c\>unusable_token\</c\>. |
+| **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively.<br>For an error answer of an OAuth endpoint (token request, authorization-code exchange, revoke) a value that holds a secret the library sent, as it is or percent-encoded, is replaced whole with \<c\>***\</c\>, and a header whose name holds one is left out. See **Graspea.Fakturoid.Client.FakturoidException.ResponseBody**. |
+| **ResponseBody** | string | Gets the HTTP response body as string. It is the server's text: it can repeat values you sent.<br>For an error answer of an OAuth endpoint (token request, authorization-code exchange, revoke) this property is always null, because the raw answer can repeat what the library sent (client secret, refresh token, authorization code). **Graspea.Fakturoid.Client.FakturoidException.ErrorCode** and **Graspea.Fakturoid.Client.FakturoidException.ErrorDescription** stay for diagnostics.<br>For every other endpoint it is the raw body. |
+| **Errors** | IEnumerable<KeyValuePair<string, string>> | Gets the errors returned by Fakturoid API. |
+| **ErrorCode** | string | Gets the error code from an \<c\>{ "error": ..., "error_description": ... }\</c\> response body, e.g. \<c\>document_locked\</c\>. |
+| **ErrorDescription** | string | Gets the error description from an \<c\>{ "error": ..., "error_description": ... }\</c\> response body. |
+| **Message** | string | Gets a message that describes the current exception, including the error description returned by the API when there is one. |
+| **TargetSite** | MethodBase |  |
+| **Data** | IDictionary |  |
+| **InnerException** | Exception |  |
+| **HelpLink** | string |  |
+| **Source** | string |  |
+| **HResult** | int |  |
+| **StackTrace** | string |  |
+## FakturoidRefreshTokenRotation Class
+
+Namespace: Graspea.Fakturoid.Client
+
+A refresh token, returned in the answer to a refresh_token grant, that differs from the one sent: the argument of **Graspea.Fakturoid.Client.FakturoidContextOptions.OnRefreshTokenRotated**.
+Both values are secrets: **Graspea.Fakturoid.Client.FakturoidRefreshTokenRotation.ToString** returns neither; do not log or serialize the object.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **PreviousRefreshToken** | string | Gets the refresh token that was sent: find the stored connection with it, and replace the stored value only while it still is this one. |
+| **RefreshToken** | string | Gets the refresh token the answer carried. |
+### Methods
+
+| Name | Returns | Summary |
+|---|---|---|
+| [ToString()](#tostring) | string | Returns the type name, never a token. |
+### Methods
+
+#### ToString()
+
+Returns the type name, never a token.
+
+
+
+#### Returns
+
+string
+
+The type name.
+
 ## FakturoidResponse Struct
 
 Namespace: Graspea.Fakturoid.Client
@@ -943,6 +1044,7 @@ One request for an access token, led by the call that needs it.
 | **StatusCode** | int? | Gets the status code of the token endpoint; null when it did not answer. |
 | **ErrorType** | string | Gets the classification of the failure, as **Graspea.Fakturoid.Client.FakturoidOperation.ErrorType**; null on success and when the request was abandoned. |
 | **Abandoned** | bool | Gets whether the call that led the request was cancelled or ran out of time, so another call has to lead a new one. A failure of any other kind is not an abandonment. |
+| **RefreshTokenRotated** | bool | Gets whether the answer to a refresh_token grant carried a refresh token that differs from the one sent. The token itself is never part of a payload. |
 ## FakturoidTokenResult Class
 
 Namespace: Graspea.Fakturoid.Client
@@ -955,6 +1057,7 @@ or, between a leader and its waiters only, **Graspea.Fakturoid.Client.FakturoidT
 | Name | Type | Summary |
 |---|---|---|
 | **Token** | [FakturoidCachedAccessToken](#fakturoidcachedaccesstoken-class) |  |
+| **RotatedRefreshToken** | string | Gets the refresh token a refresh_token grant answered with when it is not blank and differs from the one sent; only between the token request and its leader.<br>The store takes it out before the result is shared, so the callers that wait never see it. |
 | **Failure** | Exception |  |
 | **FailureInfo** | ExceptionDispatchInfo | Gets the failure captured once, so that every caller that waited for it throws it with its original stack trace and adds only its own frames. |
 | **KeepCopy** | bool | Whether the store keeps the token: always without a cache; with a cache only after one of its calls threw, as the fail-open copy. |
@@ -1133,6 +1236,20 @@ Returns one rent; the last return of a retired lease disposes its handler.
 
 
 
+## OptionsUse Enum
+
+Namespace: Graspea.Fakturoid.Client
+
+What a checked copy of **Graspea.Fakturoid.Client.FakturoidContextOptions** is used for.
+
+### Values
+
+| Name | Summary |
+|---|---|
+| **Context** |  |
+| **CurrentUser** |  |
+| **Exchange** |  |
+| **Revoke** |  |
 ## FakturoidAccessToken Class
 
 Namespace: Graspea.Fakturoid.Client.Models
@@ -1146,7 +1263,7 @@ Access token returned by the OAuth 2 token endpoint.
 | **AccessToken** | string | Gets or sets the access token. |
 | **TokenType** | string | Gets or sets the type of the token. |
 | **ExpiresIn** | int | Gets or sets the expiration time in seconds. |
-| **RefreshToken** | string | Gets or sets the refresh token. Returned only by the authorization-code exchange; refresh does not rotate it. |
+| **RefreshToken** | string | Gets or sets the refresh token. Returned by the authorization-code exchange. Fakturoid's documented refresh response contains no refresh token; see **Graspea.Fakturoid.Client.FakturoidContextOptions.OnRefreshTokenRotated**. |
 ## FakturoidAccount Class
 
 Namespace: Graspea.Fakturoid.Client.Models
@@ -1208,6 +1325,20 @@ Account data.
 | **FlatTaxEetOff** | bool? | Flat tax band 1 in EET OFF mode. Informational only. |
 | **CreatedAt** | DateTimeOffset | Account creation date. |
 | **UpdatedAt** | DateTimeOffset | The date the account was last modified. |
+## FakturoidAllowedScopes Class
+
+Namespace: Graspea.Fakturoid.Client.Models
+
+Values of **Graspea.Fakturoid.Client.Models.FakturoidUser.AllowedScope** and **Graspea.Fakturoid.Client.Models.FakturoidUserAccount.AllowedScope** as Fakturoid's API documentation lists them.
+Treat the list as not exhaustive: handle a value that is not listed here.
+
+### Fields
+
+| Name | Type | Summary |
+|---|---|---|
+| **Invoices** | string | Value \<c\>invoices\</c\>. |
+| **Expenses** | string | Value \<c\>expenses\</c\>. |
+| **Reports** | string | Value \<c\>reports\</c\>. |
 ## FakturoidAttachment Class
 
 Namespace: Graspea.Fakturoid.Client.Models
@@ -1989,9 +2120,9 @@ User
 | **FullName** | string | User full name |
 | **Email** | string | User email |
 | **AvatarUrl** | string | User avatar URL |
-| **DefaultAccount** | string | Default account slug (Only on the /user.json endpoint); can be null |
-| **Permission** | string | User permission for the current account |
-| **AllowedScope** | List<string> | List of allowed scopes. Values: reports, expenses, invoices |
+| **DefaultAccount** | string | Default account slug (Only on the /user.json endpoint); may be null, then choose from the accounts |
+| **Permission** | string | User permission for the current account. Values: see **Graspea.Fakturoid.Client.Models.FakturoidUserPermissions**. |
+| **AllowedScope** | List<string> | List of allowed scopes. Values: see **Graspea.Fakturoid.Client.Models.FakturoidAllowedScopes**. |
 | **Accounts** | List<[FakturoidUserAccount](#fakturoiduseraccount-class)> | List of accounts the user has access to (Only on the /user.json endpoint) |
 ## FakturoidUserAccount Class
 
@@ -2007,8 +2138,21 @@ User account information.
 | **Logo** | string | Account logo URL. |
 | **Name** | string | Account name. |
 | **RegistrationNo** | string | Account registration number. |
-| **Permission** | string | Current user account permission. |
-| **AllowedScope** | string[] | List of allowed scopes for current user.<br>Values: reports, expenses, invoices |
+| **Permission** | string | Current user account permission. Values: see **Graspea.Fakturoid.Client.Models.FakturoidUserPermissions**. |
+| **AllowedScope** | string[] | List of allowed scopes for current user. Values: see **Graspea.Fakturoid.Client.Models.FakturoidAllowedScopes**. |
+## FakturoidUserPermissions Class
+
+Namespace: Graspea.Fakturoid.Client.Models
+
+Values of **Graspea.Fakturoid.Client.Models.FakturoidUser.Permission** and **Graspea.Fakturoid.Client.Models.FakturoidUserAccount.Permission** that appear in the examples of Fakturoid's API documentation.
+The list is not exhaustive: the API values of other permission levels are not documented. Compare ordinally and handle a value that is not listed here.
+
+### Fields
+
+| Name | Type | Summary |
+|---|---|---|
+| **Owner** | string | Value \<c\>owner\</c\>. |
+| **Read** | string | Value \<c\>read\</c\>. |
 ## FakturoidVatRateSummary Class
 
 Namespace: Graspea.Fakturoid.Client.Models

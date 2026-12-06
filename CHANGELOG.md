@@ -4,9 +4,26 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- `Graspea.Fakturoid.Client`:
+  - `FakturoidContextOptions.OAuthFlow` and the enum `FakturoidOAuthFlow` (`Automatic`, `ClientCredentials`, `AuthorizationCode`): with an explicit flow, a missing or an unexpected refresh token throws `ArgumentException` before any request. The default, `Automatic`, keeps the earlier behaviour: a refresh token selects the authorization code flow, none the client credentials flow.
+  - Static `FakturoidContext.RevokeRefreshTokenAsync(FakturoidContextOptions, HttpClient, CancellationToken)`: revokes a refresh token without a context and without an account name, and forgets the access token of these credentials as the instance method does.
+  - `FakturoidContextOptions.OnRefreshTokenRotated`, `FakturoidRefreshTokenRotation` and `FakturoidRefreshTokenHandoverException`: hand a refresh token that the answer to a refresh carries, when it is not blank and differs from the one sent, to the application. Fakturoid's documented refresh response contains no refresh token; this is a safeguard. The call that led the token request awaits the function after the access token is stored, so the other calls never wait for it; when it throws, that call throws `FakturoidRefreshTokenHandoverException`. Without the function the behaviour is unchanged.
+  - `FakturoidTokenRequest.RefreshTokenRotated` for observers, and the `ErrorType` value `refresh_token_handover`.
+  - `Models.FakturoidUserPermissions` (`owner`, `read`) and `Models.FakturoidAllowedScopes` (`invoices`, `expenses`, `reports`): the values Fakturoid's documentation shows, not exhaustive. The properties stay strings.
+
 ### Changed
 
+- The `path` of the event source events is the operation template, such as `invoices/{id}.json` or `oauth/token`, instead of the concrete path. The account name and the record IDs are no longer written; the query never was.
+- For an error answer of the token request, the authorization-code exchange and the revoke call (static and instance), `ResponseBody` is null and `Errors` is empty, because the raw answer can repeat what was sent. `ErrorCode` is kept only when it is 1 to 64 letters, digits, underscores, dots or hyphens and holds no sent secret. `ErrorDescription` has the client secret, the refresh token, the authorization code and the Basic header value replaced with `***`, and is `***` whole if one is still found after percent-decoding. A response header value that holds one is replaced whole, and a header whose name holds one is left out. `Message` is the status followed by the masked `ErrorDescription`. Other endpoints are unchanged.
 - `Graspea.Fakturoid.Client.OpenTelemetry` now depends on exactly the same version of `Graspea.Fakturoid.Client`, `[x.y.z]`, instead of that version or later. The two packages are always released together with one version. Upgrade both together: with only the core upgraded, NuGet warns with NU1608, and with an older core it fails with NU1605. CI and the release fail when the versions or the exact dependency differ.
+
+### Fixed
+
+- `FakturoidException.Errors` is never null, as documented, also for an exception made with a constructor that takes a message.
+- The `FormatException` after a create answer without a usable id: its message no longer holds the `Location` of the answer (the account name and an ID). The message is fixed and the original exception is its inner exception.
+- Documentation: statements about Fakturoid that its documentation does not make (rotation of refresh tokens, the causes of `invalid_grant` and `invalid_client`, the user returned for client credentials, the accounts a token serves) are replaced by documented facts or by the behaviour of the library, with links to Fakturoid's documentation. The telemetry pages now say exactly what the event source and the `HttpClient` spans record, and the add-on README says that `url.full` holds the account name and the record IDs. The Errors section says that the exception text is the server's.
 
 ## [3.4.0] - 2026-12-06
 
