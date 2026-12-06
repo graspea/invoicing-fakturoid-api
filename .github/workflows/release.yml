@@ -1,8 +1,9 @@
 # A maintainer pushes an annotated, SSH-signed v* tag on master; this workflow checks the tag and its signer (advisory,
 # see job check), reads the version and its CHANGELOG.md entry, runs ci.yml without secrets, waits for approval in the
-# nuget environment, then packs Graspea.Fakturoid.Client with the tag's version, checks it, attests it (Sigstore build
-# provenance) and publishes it through NuGet Trusted Publishing (OIDC, no API key secret) in that one approved job, and
-# finally creates the GitHub release. The publish job stays in this file: the Trusted Publishing policy names this
+# nuget environment, then packs Graspea.Fakturoid.Client and Graspea.Fakturoid.Client.OpenTelemetry with the tag's
+# version, checks them, attests them (Sigstore build provenance) and publishes them, the core first, through NuGet
+# Trusted Publishing (OIDC, no API key secret) in that one approved job, and finally creates the GitHub release with
+# both packages. The publish job stays in this file: the Trusted Publishing policy names this
 # repository and release.yml.
 name: release
 
@@ -72,9 +73,14 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+      # The two packable projects, not the solution, which also holds the demo app and the purge tool. Both get the tag's
+      # version: every release carries both packages in lockstep.
       - run: dotnet pack Altairis.Fakturoid.Client -c Release -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -o artifacts/pack
-      # The .nupkg and its .snupkg in the tag's version: id, metadata, LICENSE, the System.Text.Json dependency alone.
+      - run: dotnet pack Altairis.Fakturoid.Client.OpenTelemetry -c Release -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -o artifacts/pack
+      # The .nupkg and its .snupkg of each package in the tag's version: id, metadata, LICENSE and the dependencies (the
+      # core: System.Text.Json alone; the add-on: the core and System.Diagnostics.DiagnosticSource on netstandard2.0).
       - run: scripts/check-nupkg.sh "artifacts/pack/Graspea.Fakturoid.Client.$VERSION.nupkg" "$VERSION"
+      - run: scripts/check-nupkg-opentelemetry.sh "artifacts/pack/Graspea.Fakturoid.Client.OpenTelemetry.$VERSION.nupkg" "$VERSION"
       # Sigstore build provenance for the files exactly as built; `gh attestation verify` checks them (SECURITY.md).
       # nuget.org adds its repository signature on upload, so the copy downloaded from nuget.org has another digest: the
       # GitHub release carries these files.
@@ -83,6 +89,8 @@ jobs:
           subject-path: |
             artifacts/pack/Graspea.Fakturoid.Client.${{ env.VERSION }}.nupkg
             artifacts/pack/Graspea.Fakturoid.Client.${{ env.VERSION }}.snupkg
+            artifacts/pack/Graspea.Fakturoid.Client.OpenTelemetry.${{ env.VERSION }}.nupkg
+            artifacts/pack/Graspea.Fakturoid.Client.OpenTelemetry.${{ env.VERSION }}.snupkg
       # One artifact per attempt: a run cannot upload an artifact name twice, and a re-run packs and attests again.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -93,11 +101,15 @@ jobs:
         uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         with:
           user: ${{ vars.NUGET_USER }}
-      # The push also sends the .snupkg of the same folder to the symbol server. --skip-duplicate lets a re-run after a
-      # partial failure complete: a version already on nuget.org is skipped, never replaced.
+      # The push also sends the .snupkg of the same folder to the symbol server. The core goes first: the add-on depends on
+      # it. --skip-duplicate lets a re-run after a partial failure complete (for example when the add-on's first push is
+      # refused because the Trusted Publishing policy does not cover a new package id, see DEVELOPMENT.md): a version
+      # already on nuget.org is skipped, never replaced.
       - env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-        run: dotnet nuget push "artifacts/pack/Graspea.Fakturoid.Client.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: |
+          dotnet nuget push "artifacts/pack/Graspea.Fakturoid.Client.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          dotnet nuget push "artifacts/pack/Graspea.Fakturoid.Client.OpenTelemetry.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
 
   github-release:
     needs: publish
@@ -117,7 +129,7 @@ jobs:
         with:
           name: ${{ needs.publish.outputs.artifact }}
           path: package
-      # The attested .nupkg and .snupkg are attached as built.
+      # The attested .nupkg and .snupkg files of both packages are attached as built.
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

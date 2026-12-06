@@ -1,4 +1,4 @@
-# Build, the offline serialization check, the tests and the package on every push to master and every pull request.
+# Build, the offline serialization check, the tests and the two packages on every push to master and every pull request.
 # Read-only token, no secrets. release.yml calls this workflow as its test suite. Every action is pinned to a full commit
 # SHA with its tag in a comment.
 name: ci
@@ -48,11 +48,15 @@ jobs:
       - run: dotnet test Altairis.Fakturoid.Client.Tests -c Release -f net10.0 -p:LibraryTargetFramework=netstandard2.0 --artifacts-path artifacts/netstandard -- RunConfiguration.TreatNoTestsAsError=true
         env:
           FAKTUROID_TEST_LIBRARY_TFM: netstandard2.0
-      # The project's version, 0.0.0-local; release.yml packs with the tag's version. Packing runs the package validation:
+      # The projects' version, 0.0.0-local; release.yml packs with the tag's version. Packing runs the package validation:
       # the public API of the two target frameworks must be identical.
       - run: dotnet pack Altairis.Fakturoid.Client -c Release --no-build -p:ContinuousIntegrationBuild=true -o artifacts/pack
+      - run: dotnet pack Altairis.Fakturoid.Client.OpenTelemetry -c Release --no-build -p:ContinuousIntegrationBuild=true -o artifacts/pack
       # Id, metadata, LICENSE, the two lib folders, the System.Text.Json dependency alone.
       - run: scripts/check-nupkg.sh artifacts/pack/Graspea.Fakturoid.Client.0.0.0-local.nupkg 0.0.0-local
+      # The add-on: the same, with the core in the same version and System.Diagnostics.DiagnosticSource on netstandard2.0 as
+      # its dependencies, and no OpenTelemetry, Microsoft.Extensions or System.Net.Http package.
+      - run: scripts/check-nupkg-opentelemetry.sh artifacts/pack/Graspea.Fakturoid.Client.OpenTelemetry.0.0.0-local.nupkg 0.0.0-local
 
   # Runs 3 and 4 of 4: the netstandard2.0 assembly on .NET Framework, test hosts net462 and net48. Also a required
   # status check of the master-review ruleset: keep the job name.
