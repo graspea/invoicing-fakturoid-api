@@ -2,9 +2,9 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The major version is the Fakturoid API version the library targets (3.x = API v3), so a release that breaks the library API can be a minor one; such changes are listed under Changed and Removed.
 
-## [Unreleased]
+## [3.3.0] - 2026-12-06
 
-Planned as 3.3.0. Both packages carry the version of the tag.
+Both packages carry this version.
 
 ### Added
 
