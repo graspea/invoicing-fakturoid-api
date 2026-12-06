@@ -52,10 +52,12 @@ jobs:
       # the public API of the two target frameworks must be identical.
       - run: dotnet pack Graspea.Fakturoid.Client -c Release --no-build -p:ContinuousIntegrationBuild=true -o artifacts/pack
       - run: dotnet pack Graspea.Fakturoid.Client.OpenTelemetry -c Release --no-build -p:ContinuousIntegrationBuild=true -o artifacts/pack
+      # Lockstep: both packages have the same version.
+      - run: scripts/check-lockstep.sh artifacts/pack 0.0.0-local
       # Id, metadata, LICENSE, the two lib folders, the System.Text.Json dependency alone.
       - run: scripts/check-nupkg.sh artifacts/pack/Graspea.Fakturoid.Client.0.0.0-local.nupkg 0.0.0-local
-      # The add-on: the same, with the core in the same version and System.Diagnostics.DiagnosticSource on netstandard2.0 as
-      # its dependencies, and no OpenTelemetry, Microsoft.Extensions or System.Net.Http package.
+      # The add-on: the same, with the core in exactly the same version, [0.0.0-local], and System.Diagnostics.DiagnosticSource
+      # on netstandard2.0 as its dependencies, and no OpenTelemetry, Microsoft.Extensions or System.Net.Http package.
       - run: scripts/check-nupkg-opentelemetry.sh artifacts/pack/Graspea.Fakturoid.Client.OpenTelemetry.0.0.0-local.nupkg 0.0.0-local
 
   # Runs 3 and 4 of 4: the netstandard2.0 assembly on .NET Framework, test hosts net462 and net48. Also a required

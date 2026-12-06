@@ -77,8 +77,11 @@ jobs:
       # version: every release carries both packages in lockstep.
       - run: dotnet pack Graspea.Fakturoid.Client -c Release -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -o artifacts/pack
       - run: dotnet pack Graspea.Fakturoid.Client.OpenTelemetry -c Release -p:Version="$VERSION" -p:ContinuousIntegrationBuild=true -o artifacts/pack
+      # Lockstep, before anything is attested or published: the tag's version is the version of both packages.
+      - run: scripts/check-lockstep.sh artifacts/pack "$VERSION"
       # The .nupkg and its .snupkg of each package in the tag's version: id, metadata, LICENSE and the dependencies (the
-      # core: System.Text.Json alone; the add-on: the core and System.Diagnostics.DiagnosticSource on netstandard2.0).
+      # core: System.Text.Json alone; the add-on: the core in exactly that version and System.Diagnostics.DiagnosticSource
+      # on netstandard2.0).
       - run: scripts/check-nupkg.sh "artifacts/pack/Graspea.Fakturoid.Client.$VERSION.nupkg" "$VERSION"
       - run: scripts/check-nupkg-opentelemetry.sh "artifacts/pack/Graspea.Fakturoid.Client.OpenTelemetry.$VERSION.nupkg" "$VERSION"
       # Sigstore build provenance for the files exactly as built; `gh attestation verify` checks them (SECURITY.md).
