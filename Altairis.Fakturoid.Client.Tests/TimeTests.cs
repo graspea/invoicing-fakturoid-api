@@ -180,15 +180,15 @@ public sealed class TimeTests : TestBase {
         }
 
         await RoundAsync(200, 200).Within(60000);
-        var before = GC.GetTotalMemory(true);
+        var before = LiveBytes();
 #if NET
         var timers = Timer.ActiveCount;
 #endif
         await RoundAsync(10000, 10000).Within(120000);
 #if NET
-        Assert.AreEqual(timers, Timer.ActiveCount);
+        Assert.IsLessThanOrEqualTo(timers, Timer.ActiveCount, "A timer of the library is left behind."); // Not equal: a timer of the runtime or of an earlier test may run out during the round
 #endif
-        var grown = GC.GetTotalMemory(true) - before;
+        var grown = LiveBytes() - before;
         Assert.IsLessThan(1 << 20, grown, grown + " bytes");
         GC.KeepAlive(caller);
     }
@@ -570,6 +570,21 @@ public sealed class TimeTests : TestBase {
     private static TrackingResponse Cancel(CancellationTokenSource caller) {
         caller.Cancel();
         return FakeHandler.Json(503);
+    }
+
+    // The bytes of the live objects after forced compacting collections, with the finalizers run in between. GC.GetTotalMemory can count
+    // the free gaps that a sweeping collection leaves, and with the segment-based GC of .NET 10 (as on macOS arm64) it counts objects of the older
+    // generations twice, so its total moved by megabytes with no object retained. The collection's own figures count neither.
+    private static long LiveBytes() {
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+        GC.WaitForPendingFinalizers();
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
+#if NET
+        var collection = GC.GetGCMemoryInfo(GCKind.FullBlocking);
+        return collection.HeapSizeBytes - collection.FragmentedBytes;
+#else
+        return GC.GetTotalMemory(false);
+#endif
     }
 
     internal static bool IsTaskLike(Type type) => typeof(Task).IsAssignableFrom(type) || type == typeof(ValueTask) || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ValueTask<>));
