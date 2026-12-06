@@ -1,4 +1,4 @@
-# Altairis.Fakturoid.Client API documentation
+# Graspea.Fakturoid.Client API documentation
 
 ## All types
 
@@ -36,7 +36,7 @@
 | [FakturoidWebhooksProxy Class](#fakturoidwebhooksproxy-class) | [InvoiceStatusCondition Enum](#invoicestatuscondition-enum) | [InvoiceTypeCondition Enum](#invoicetypecondition-enum) |
 ## Credential Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 A client secret and its cache key; replaced as a whole.
 
@@ -48,13 +48,13 @@ A client secret and its cache key; replaced as a whole.
 | **Key** | string |  |
 ## Entry Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 The state of one credential key; changed under the gate only.
 
 ## FakturoidBlankAsNullInt32Converter Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Base class: JsonConverter<int?>
 
@@ -115,7 +115,7 @@ Writes a number, or null.
 
 ## FakturoidContext Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Class representing connection to Fakturoid API, holds authentication information etc.
 Immutable and safe for concurrent use; requests carry their own headers, so the HTTP client it uses is never changed.
@@ -150,20 +150,20 @@ Immutable and safe for concurrent use; requests carry their own headers, so the 
 
 | Name | Summary |
 |---|---|
-| [FakturoidContext(FakturoidContextOptions options)](#fakturoidcontextfakturoidcontextoptions-options) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class on the default transport: one HTTP client and handler per process,<br>shared by all contexts and static calls without a transport of their own, never disposed by a context.<br>It retires its connections after **Altairis.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, does not keep cookies and does not follow redirects. |
-| [FakturoidContext(HttpClient httpClient, FakturoidContextOptions options)](#fakturoidcontexthttpclient-httpclient-fakturoidcontextoptions-options) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class that sends through the given client, for example a typed client of IHttpClientFactory.<br>The client is never changed or disposed and may be shared: every request carries its own headers and an absolute URI.<br>A client from IHttpClientFactory keeps its handler, so keep such a context no longer than the factory's handler lifetime, or use the constructor with a factory. |
-| [FakturoidContext(HttpMessageHandler handler, FakturoidContextOptions options)](#fakturoidcontexthttpmessagehandler-handler-fakturoidcontextoptions-options) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class that sends through the given handler. The handler is never disposed;<br>**Altairis.Fakturoid.Client.FakturoidContext.Dispose** disposes only the client the context made around it. |
-| [FakturoidContext(Func<HttpClient> httpClientFactory, FakturoidContextOptions options)](#fakturoidcontextfunchttpclient-httpclientfactory-fakturoidcontextoptions-options) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class that asks the factory for a client for every operation and never keeps it,<br>for example \<c\>() => factory.CreateClient("fakturoid")\</c\> of IHttpClientFactory; such a context may live as long as the application. |
+| [FakturoidContext(FakturoidContextOptions options)](#fakturoidcontextfakturoidcontextoptions-options) | Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidContext** class on the default transport: one HTTP client and handler per process,<br>shared by all contexts and static calls without a transport of their own, never disposed by a context.<br>It retires its connections after **Graspea.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, does not keep cookies and does not follow redirects. |
+| [FakturoidContext(HttpClient httpClient, FakturoidContextOptions options)](#fakturoidcontexthttpclient-httpclient-fakturoidcontextoptions-options) | Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidContext** class that sends through the given client, for example a typed client of IHttpClientFactory.<br>The client is never changed or disposed and may be shared: every request carries its own headers and an absolute URI.<br>A client from IHttpClientFactory keeps its handler, so keep such a context no longer than the factory's handler lifetime, or use the constructor with a factory. |
+| [FakturoidContext(HttpMessageHandler handler, FakturoidContextOptions options)](#fakturoidcontexthttpmessagehandler-handler-fakturoidcontextoptions-options) | Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidContext** class that sends through the given handler. The handler is never disposed;<br>**Graspea.Fakturoid.Client.FakturoidContext.Dispose** disposes only the client the context made around it. |
+| [FakturoidContext(Func<HttpClient> httpClientFactory, FakturoidContextOptions options)](#fakturoidcontextfunchttpclient-httpclientfactory-fakturoidcontextoptions-options) | Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidContext** class that asks the factory for a client for every operation and never keeps it,<br>for example \<c\>() => factory.CreateClient("fakturoid")\</c\> of IHttpClientFactory; such a context may live as long as the application. |
 ### Methods
 
 | Name | Returns | Summary |
 |---|---|---|
 | [Dispose()](#dispose) | void | Disposes the HTTP client the context made around a supplied handler, if any. A supplied client, handler or factory and the default transport are never disposed.<br>Calling it again does nothing. |
 | [ExchangeAuthorizationCodeAsync(FakturoidContextOptions options, string code, string redirectUri, HttpClient httpClient, CancellationToken cancellationToken)](#exchangeauthorizationcodeasyncfakturoidcontextoptions-options-string-code-string-redirecturi-httpclient-httpclient-cancellationtoken-cancellationtoken) | Task<[FakturoidAccessToken](#fakturoidaccesstoken-class)> | Exchanges the authorization code for tokens (OAuth 2 Authorization Code Flow). |
-| [GetAccessTokenAsync(CancellationToken cancellationToken)](#getaccesstokenasynccancellationtoken-cancellationtoken) | ValueTask<(string accessToken, DateTime accessTokenValidity, string accessTokenType)> | Gets an access token for the Fakturoid API: the one an API call would use now, from the access-token cache or the built-in store, or a new one when there is none<br>or it expires within five minutes. The token request is retried like a GET (**Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetries**). |
+| [GetAccessTokenAsync(CancellationToken cancellationToken)](#getaccesstokenasynccancellationtoken-cancellationtoken) | ValueTask<(string accessToken, DateTime accessTokenValidity, string accessTokenType)> | Gets an access token for the Fakturoid API: the one an API call would use now, from the access-token cache or the built-in store, or a new one when there is none<br>or it expires within five minutes. The token request is retried like a GET (**Graspea.Fakturoid.Client.FakturoidContextOptions.MaxRetries**). |
 | [GetAccountInfoAsync(CancellationToken cancellationToken)](#getaccountinfoasynccancellationtoken-cancellationtoken) | Task<[FakturoidAccount](#fakturoidaccount-class)> | Gets the account information. |
 | [GetAuthorizationUrl(string clientId, string redirectUri, string state)](#getauthorizationurlstring-clientid-string-redirecturi-string-state) | string | Builds the URL to which the user is sent to authorize the application (OAuth 2 Authorization Code Flow). |
-| [GetCurrentUserAsync(FakturoidContextOptions options, HttpClient httpClient, CancellationToken cancellationToken)](#getcurrentuserasyncfakturoidcontextoptions-options-httpclient-httpclient-cancellationtoken-cancellationtoken) | Task<[FakturoidUser](#fakturoiduser-class)> | Gets the current user and the accounts the user can access, without an account name.<br>Use it after **Altairis.Fakturoid.Client.FakturoidContext.ExchangeAuthorizationCodeAsync(Altairis.Fakturoid.Client.FakturoidContextOptions,System.String,System.String,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the account slug; without a refresh token it returns the API user who owns the client credentials. |
+| [GetCurrentUserAsync(FakturoidContextOptions options, HttpClient httpClient, CancellationToken cancellationToken)](#getcurrentuserasyncfakturoidcontextoptions-options-httpclient-httpclient-cancellationtoken-cancellationtoken) | Task<[FakturoidUser](#fakturoiduser-class)> | Gets the current user and the accounts the user can access, without an account name.<br>Use it after **Graspea.Fakturoid.Client.FakturoidContext.ExchangeAuthorizationCodeAsync(Graspea.Fakturoid.Client.FakturoidContextOptions,System.String,System.String,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the account slug; without a refresh token it returns the API user who owns the client credentials. |
 | [RevokeRefreshTokenAsync(CancellationToken cancellationToken)](#revokerefreshtokenasynccancellationtoken-cancellationtoken) | Task | Revokes the refresh token of this context (Authorization Code Flow) and removes its access token from the built-in store and from the access-token cache. |
 ### Fields
 
@@ -176,9 +176,9 @@ Immutable and safe for concurrent use; requests carry their own headers, so the 
 
 #### FakturoidContext(FakturoidContextOptions options)
 
-Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class on the default transport: one HTTP client and handler per process,
+Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidContext** class on the default transport: one HTTP client and handler per process,
 shared by all contexts and static calls without a transport of their own, never disposed by a context.
-It retires its connections after **Altairis.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, does not keep cookies and does not follow redirects.
+It retires its connections after **Graspea.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, does not keep cookies and does not follow redirects.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -187,7 +187,7 @@ It retires its connections after **Altairis.Fakturoid.Client.FakturoidContextOpt
 
 #### FakturoidContext(HttpClient httpClient, FakturoidContextOptions options)
 
-Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class that sends through the given client, for example a typed client of IHttpClientFactory.
+Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidContext** class that sends through the given client, for example a typed client of IHttpClientFactory.
 The client is never changed or disposed and may be shared: every request carries its own headers and an absolute URI.
 A client from IHttpClientFactory keeps its handler, so keep such a context no longer than the factory's handler lifetime, or use the constructor with a factory.
 
@@ -199,8 +199,8 @@ A client from IHttpClientFactory keeps its handler, so keep such a context no lo
 
 #### FakturoidContext(HttpMessageHandler handler, FakturoidContextOptions options)
 
-Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class that sends through the given handler. The handler is never disposed;
-**Altairis.Fakturoid.Client.FakturoidContext.Dispose** disposes only the client the context made around it.
+Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidContext** class that sends through the given handler. The handler is never disposed;
+**Graspea.Fakturoid.Client.FakturoidContext.Dispose** disposes only the client the context made around it.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -210,7 +210,7 @@ Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext**
 
 #### FakturoidContext(Func\<HttpClient\> httpClientFactory, FakturoidContextOptions options)
 
-Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class that asks the factory for a client for every operation and never keeps it,
+Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidContext** class that asks the factory for a client for every operation and never keeps it,
 for example <c>() =&gt; factory.CreateClient("fakturoid")</c> of IHttpClientFactory; such a context may live as long as the application.
 
 | Parameter | Type | Description |
@@ -234,7 +234,7 @@ Exchanges the authorization code for tokens (OAuth 2 Authorization Code Flow).
 
 | Parameter | Type | Description |
 |---|---|---|
-| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings: **Altairis.Fakturoid.Client.FakturoidContextOptions.ClientId**, **Altairis.Fakturoid.Client.FakturoidContextOptions.ClientSecret**, **Altairis.Fakturoid.Client.FakturoidContextOptions.UserAgent** and **Altairis.Fakturoid.Client.FakturoidContextOptions.BaseAddress**; the account name and the refresh token are ignored. |
+| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings: **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientId**, **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientSecret**, **Graspea.Fakturoid.Client.FakturoidContextOptions.UserAgent** and **Graspea.Fakturoid.Client.FakturoidContextOptions.BaseAddress**; the account name and the refresh token are ignored. |
 | code | string | The authorization code received on the redirect URI. |
 | redirectUri | string | The redirect URI used when requesting the code. |
 | httpClient | HttpClient | Optional HTTP client, used for this call only and never changed or disposed; null uses the default transport. |
@@ -245,12 +245,12 @@ Exchanges the authorization code for tokens (OAuth 2 Authorization Code Flow).
 
 Task<[FakturoidAccessToken](#fakturoidaccesstoken-class)>
 
-The tokens. Set **Altairis.Fakturoid.Client.Models.FakturoidAccessToken.RefreshToken** as **Altairis.Fakturoid.Client.FakturoidContextOptions.RefreshToken**, and pass it to **Altairis.Fakturoid.Client.FakturoidContext.GetCurrentUserAsync(Altairis.Fakturoid.Client.FakturoidContextOptions,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the accounts.
+The tokens. Set **Graspea.Fakturoid.Client.Models.FakturoidAccessToken.RefreshToken** as **Graspea.Fakturoid.Client.FakturoidContextOptions.RefreshToken**, and pass it to **Graspea.Fakturoid.Client.FakturoidContext.GetCurrentUserAsync(Graspea.Fakturoid.Client.FakturoidContextOptions,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the accounts.
 
 #### GetAccessTokenAsync(CancellationToken cancellationToken)
 
 Gets an access token for the Fakturoid API: the one an API call would use now, from the access-token cache or the built-in store, or a new one when there is none
-or it expires within five minutes. The token request is retried like a GET (**Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetries**).
+or it expires within five minutes. The token request is retried like a GET (**Graspea.Fakturoid.Client.FakturoidContextOptions.MaxRetries**).
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -276,7 +276,7 @@ Gets the account information.
 
 Task<[FakturoidAccount](#fakturoidaccount-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidAccount** class containing the account information.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidAccount** class containing the account information.
 
 #### GetAuthorizationUrl(string clientId, string redirectUri, string state)
 
@@ -298,11 +298,11 @@ The authorization URL.
 #### GetCurrentUserAsync(FakturoidContextOptions options, HttpClient httpClient, CancellationToken cancellationToken)
 
 Gets the current user and the accounts the user can access, without an account name.
-Use it after **Altairis.Fakturoid.Client.FakturoidContext.ExchangeAuthorizationCodeAsync(Altairis.Fakturoid.Client.FakturoidContextOptions,System.String,System.String,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the account slug; without a refresh token it returns the API user who owns the client credentials.
+Use it after **Graspea.Fakturoid.Client.FakturoidContext.ExchangeAuthorizationCodeAsync(Graspea.Fakturoid.Client.FakturoidContextOptions,System.String,System.String,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the account slug; without a refresh token it returns the API user who owns the client credentials.
 
 | Parameter | Type | Description |
 |---|---|---|
-| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings; the account name is ignored. With **Altairis.Fakturoid.Client.FakturoidContextOptions.AccessTokenCache**, the token obtained here is reused by the contexts with the same credentials. |
+| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings; the account name is ignored. With **Graspea.Fakturoid.Client.FakturoidContextOptions.AccessTokenCache**, the token obtained here is reused by the contexts with the same credentials. |
 | httpClient | HttpClient | Optional HTTP client, used for this call only and never changed or disposed; null uses the default transport. |
 | cancellationToken | CancellationToken | The cancellation token. |
 
@@ -311,7 +311,7 @@ Use it after **Altairis.Fakturoid.Client.FakturoidContext.ExchangeAuthorizationC
 
 Task<[FakturoidUser](#fakturoiduser-class)>
 
-The current **Altairis.Fakturoid.Client.Models.FakturoidUser**; **Altairis.Fakturoid.Client.Models.FakturoidUser.Accounts** lists the accounts and **Altairis.Fakturoid.Client.Models.FakturoidUser.DefaultAccount** the default slug.
+The current **Graspea.Fakturoid.Client.Models.FakturoidUser**; **Graspea.Fakturoid.Client.Models.FakturoidUser.Accounts** lists the accounts and **Graspea.Fakturoid.Client.Models.FakturoidUser.DefaultAccount** the default slug.
 
 #### RevokeRefreshTokenAsync(CancellationToken cancellationToken)
 
@@ -330,9 +330,9 @@ A task that completes when the token is revoked.
 
 ## FakturoidContextOptions Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
-Settings of a **Altairis.Fakturoid.Client.FakturoidContext** and of its static methods. A context copies them when it is created, so changing the object afterwards has no effect on it.
+Settings of a **Graspea.Fakturoid.Client.FakturoidContext** and of its static methods. A context copies them when it is created, so changing the object afterwards has no effect on it.
 
 ### Properties
 
@@ -340,20 +340,20 @@ Settings of a **Altairis.Fakturoid.Client.FakturoidContext** and of its static m
 |---|---|---|
 | **AccountName** | string | Gets or sets the account name, the slug in the API URL. Required by the constructors; the static methods ignore it. |
 | **ClientId** | string | Gets or sets the client ID of the OAuth 2 application. Required. |
-| **ClientSecret** | string | Gets or sets the client secret of the OAuth 2 application. Required unless **Altairis.Fakturoid.Client.FakturoidContextOptions.ClientSecretProvider** is set; setting both is an error. |
-| **ClientSecretProvider** | Func<string> | Gets or sets a function that returns the client secret. It is called before every attempt, so a rotated secret is used by the next request<br>without a new context. Use it instead of **Altairis.Fakturoid.Client.FakturoidContextOptions.ClientSecret**; a null or empty result throws **System.InvalidOperationException** before any request. |
+| **ClientSecret** | string | Gets or sets the client secret of the OAuth 2 application. Required unless **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientSecretProvider** is set; setting both is an error. |
+| **ClientSecretProvider** | Func<string> | Gets or sets a function that returns the client secret. It is called before every attempt, so a rotated secret is used by the next request<br>without a new context. Use it instead of **Graspea.Fakturoid.Client.FakturoidContextOptions.ClientSecret**; a null or empty result throws **System.InvalidOperationException** before any request. |
 | **RefreshToken** | string | Gets or sets the refresh token of the Authorization Code Flow. Null or empty uses the Client Credentials Flow. |
 | **UserAgent** | string | Gets or sets the User-Agent header sent with every request. Required: Fakturoid wants the name of your application and a technical contact,<br>\<c\>"YourAppName (admin@example.com)"\</c\>, in printable ASCII, and rejects requests without it. |
 | **AccessTokenCache** | [IFakturoidAccessTokenCache](#ifakturoidaccesstokencache-interface) | Gets or sets where the access tokens are kept. Set, the library reads it before every attempt and keeps no token of its own in front of it.<br>Null uses the built-in store: in memory, shared by all contexts of the process. |
 | **BaseAddress** | Uri | Gets or sets the root of the API: an absolute https URI without user info, query or fragment; a missing trailing slash is added.<br>The default is \<c\>https://app.fakturoid.cz/api/v3/\</c\>. |
 | **AttemptTimeout** | TimeSpan | Gets or sets the time one request may take: a token request or one attempt of an API request, including its body; for a download,<br>the time to the response headers and the longest pause of the body. The default is 30 seconds; **System.Threading.Timeout.InfiniteTimeSpan** turns it off.<br>When it runs out the attempt fails with **System.TimeoutException**, and the retry rules decide whether another one follows. |
-| **OperationTimeout** | TimeSpan | Gets or sets the time one call may take, with its token request, retries and waits. The default is 100 seconds; **System.Threading.Timeout.InfiniteTimeSpan** turns it off.<br>A download is covered as a whole, including the copy into the caller's stream: the writes to the stream get the operation token, and a single stalled read<br>is still bounded by **Altairis.Fakturoid.Client.FakturoidContextOptions.AttemptTimeout**. When it runs out the call throws **System.TimeoutException**. |
-| **MaxRetries** | int | Gets or sets how many times a failed request is sent again. The default is 3; 0 sends each request once.<br>HTTP 429 is retried for every method; 408, 500, 502, 503, 504, a failure without a response and an **Altairis.Fakturoid.Client.FakturoidContextOptions.AttemptTimeout** only for GET, PUT and DELETE,<br>or for POST and PATCH when **Altairis.Fakturoid.Client.FakturoidContextOptions.AllowWriteRetries** is set. The single resend after HTTP 401 with a new access token is not counted. |
-| **AllowWriteRetries** | bool | Gets or sets whether POST and PATCH requests are retried like GET, PUT and DELETE (after HTTP 408, 500, 502, 503, 504, a failure without a response or **Altairis.Fakturoid.Client.FakturoidContextOptions.AttemptTimeout**).<br>The default is false, and the value is copied when the context is created. Set it only for a context whose writes are safe to repeat: a retried write the server had already<br>applied is applied twice, for example as a second invoice. A host that wants retried writes for some calls uses a second context, which shares the transport and the access tokens.<br>Without it, POST and PATCH are retried only after HTTP 429 and resent once after HTTP 401 with a new access token; both mean the server did not apply the request. |
+| **OperationTimeout** | TimeSpan | Gets or sets the time one call may take, with its token request, retries and waits. The default is 100 seconds; **System.Threading.Timeout.InfiniteTimeSpan** turns it off.<br>A download is covered as a whole, including the copy into the caller's stream: the writes to the stream get the operation token, and a single stalled read<br>is still bounded by **Graspea.Fakturoid.Client.FakturoidContextOptions.AttemptTimeout**. When it runs out the call throws **System.TimeoutException**. |
+| **MaxRetries** | int | Gets or sets how many times a failed request is sent again. The default is 3; 0 sends each request once.<br>HTTP 429 is retried for every method; 408, 500, 502, 503, 504, a failure without a response and an **Graspea.Fakturoid.Client.FakturoidContextOptions.AttemptTimeout** only for GET, PUT and DELETE,<br>or for POST and PATCH when **Graspea.Fakturoid.Client.FakturoidContextOptions.AllowWriteRetries** is set. The single resend after HTTP 401 with a new access token is not counted. |
+| **AllowWriteRetries** | bool | Gets or sets whether POST and PATCH requests are retried like GET, PUT and DELETE (after HTTP 408, 500, 502, 503, 504, a failure without a response or **Graspea.Fakturoid.Client.FakturoidContextOptions.AttemptTimeout**).<br>The default is false, and the value is copied when the context is created. Set it only for a context whose writes are safe to repeat: a retried write the server had already<br>applied is applied twice, for example as a second invoice. A host that wants retried writes for some calls uses a second context, which shares the transport and the access tokens.<br>Without it, POST and PATCH are retried only after HTTP 429 and resent once after HTTP 401 with a new access token; both mean the server did not apply the request. |
 | **RetryBaseDelay** | TimeSpan | Gets or sets the wait before the first retry when the server signals none; it doubles with every retry, with random jitter. The default is 1 second. |
-| **MaxRetryDelay** | TimeSpan | Gets or sets the longest wait before a retry. When the server asks for a longer wait (Retry-After, or the reset time of the rate limit on HTTP 429),<br>or the wait would outlast **Altairis.Fakturoid.Client.FakturoidContextOptions.OperationTimeout**, the call fails at once. The default is 60 seconds. |
+| **MaxRetryDelay** | TimeSpan | Gets or sets the longest wait before a retry. When the server asks for a longer wait (Retry-After, or the reset time of the rate limit on HTTP 429),<br>or the wait would outlast **Graspea.Fakturoid.Client.FakturoidContextOptions.OperationTimeout**, the call fails at once. The default is 60 seconds. |
 | **ConnectionLifetime** | TimeSpan | Gets or sets how long the default transport keeps a connection before it opens a new one, which resolves DNS again. The default is 5 minutes.<br>Only the default transport uses it, and it is one per process: the first context or static call that uses it sets the value, and one with another value throws **System.ArgumentException**. |
-| **MaxConnectionsPerServer** | int? | Gets or sets the maximum number of concurrent connections of the default transport to the API host. Null means 20 on modern .NET and sets no limit on .NET Framework,<br>where a value set here is written to the API host's ServicePoint and so applies to all code of the process that calls the API host. In an app that targets .NET Framework 4.6.1 to 4.7.1,<br>the System.Net.Http 4.2.0.0 that the build adds for .NET Standard libraries writes the limit of every handler (\<c\>ServicePointManager.DefaultConnectionLimit\</c\> unless set)<br>on each request, so there the latest request to the API host sets the limit. Process-wide like **Altairis.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**.<br>On .NET Framework the limit is the one of the API host and covers all connections. On .NET 8 and 9 (the .NET Standard 2.0 build) it applies to each handler: when the library<br>replaces its handler after **Altairis.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, the old handler keeps its connections until its running requests finish, so for that time the connections to the API host<br>can exceed the value by up to this value for each handler still finishing. |
+| **MaxConnectionsPerServer** | int? | Gets or sets the maximum number of concurrent connections of the default transport to the API host. Null means 20 on modern .NET and sets no limit on .NET Framework,<br>where a value set here is written to the API host's ServicePoint and so applies to all code of the process that calls the API host. In an app that targets .NET Framework 4.6.1 to 4.7.1,<br>the System.Net.Http 4.2.0.0 that the build adds for .NET Standard libraries writes the limit of every handler (\<c\>ServicePointManager.DefaultConnectionLimit\</c\> unless set)<br>on each request, so there the latest request to the API host sets the limit. Process-wide like **Graspea.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**.<br>On .NET Framework the limit is the one of the API host and covers all connections. On .NET 8 and 9 (the .NET Standard 2.0 build) it applies to each handler: when the library<br>replaces its handler after **Graspea.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, the old handler keeps its connections until its running requests finish, so for that time the connections to the API host<br>can exceed the value by up to this value for each handler still finishing. |
 | **Observer** | [FakturoidObserver](#fakturoidobserver-class) | Gets or sets the observer of the operations of the contexts and static calls created with these options; null (the default) observes nothing.<br>It is called on the flow of every call, so it must be thread-safe and quick. The context copies the reference when it is created. |
 | **AllowInsecureBaseAddress** | bool | Lets the tests use http on a loopback IP address. Any other http address is still refused. |
 | **UtcNow** | Func<DateTimeOffset> | The clock of token expiry, of Retry-After dates and of the remaining operation time; the tests replace it. |
@@ -361,7 +361,7 @@ Settings of a **Altairis.Fakturoid.Client.FakturoidContext** and of its static m
 | **Jitter** | Func<double> | The jitter of the back-off, a number from 0 to 1; the tests replace it. |
 ## FakturoidCreateOnlyAttribute Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Base class: Attribute
 
@@ -374,7 +374,7 @@ Marks a member sent on create only; update (PATCH) bodies skip it.
 | **TypeId** | Object |  |
 ## FakturoidDateConverter Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Base class: JsonConverter<DateTime>
 
@@ -435,17 +435,17 @@ Writes the date part as yyyy-MM-dd.
 
 ## FakturoidDefaultTransport Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 The HTTP transport of the contexts and static calls that get none of their own: one per process, created on first use and never disposed.
-Its connections are retired after **Altairis.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, so a new connection resolves DNS again; the first user
-sets that and **Altairis.Fakturoid.Client.FakturoidContextOptions.MaxConnectionsPerServer** for the whole process.
+Its connections are retired after **Graspea.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, so a new connection resolves DNS again; the first user
+sets that and **Graspea.Fakturoid.Client.FakturoidContextOptions.MaxConnectionsPerServer** for the whole process.
 Cookies and automatic redirects are off; proxy, TLS and decompression stay as the host has them, and no process-wide networking setting is written
-except the connection limit of the API host on .NET Framework (see **Altairis.Fakturoid.Client.FakturoidContextOptions.MaxConnectionsPerServer**).
+except the connection limit of the API host on .NET Framework (see **Graspea.Fakturoid.Client.FakturoidContextOptions.MaxConnectionsPerServer**).
 
 ## FakturoidEventSource Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Base class: EventSource
 
@@ -526,7 +526,7 @@ A retry is Informational; Warning is reserved for a call that finally failed, on
 
 ## FakturoidException Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Base class: Exception
 
@@ -555,22 +555,22 @@ The exception representing error returned by Fakturoid API.
 
 | Name | Summary |
 |---|---|
-| [FakturoidException()](#fakturoidexception) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class. |
-| [FakturoidException(string message)](#fakturoidexceptionstring-message) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class. |
-| [FakturoidException(string format, Object[] args)](#fakturoidexceptionstring-format-object-args) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class. |
-| [FakturoidException(string message, Exception innerException)](#fakturoidexceptionstring-message-exception-innerexception) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class. |
-| [FakturoidException(string format, Exception innerException, Object[] args)](#fakturoidexceptionstring-format-exception-innerexception-object-args) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class. |
+| [FakturoidException()](#fakturoidexception) | Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidException** class. |
+| [FakturoidException(string message)](#fakturoidexceptionstring-message) | Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidException** class. |
+| [FakturoidException(string format, Object[] args)](#fakturoidexceptionstring-format-object-args) | Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidException** class. |
+| [FakturoidException(string message, Exception innerException)](#fakturoidexceptionstring-message-exception-innerexception) | Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidException** class. |
+| [FakturoidException(string format, Exception innerException, Object[] args)](#fakturoidexceptionstring-format-exception-innerexception-object-args) | Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidException** class. |
 ### Constructors
 
 #### FakturoidException()
 
-Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class.
+Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidException** class.
 
 
 
 #### FakturoidException(string message)
 
-Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class.
+Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidException** class.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -579,7 +579,7 @@ Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException
 
 #### FakturoidException(string format, Object[] args)
 
-Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class.
+Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidException** class.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -589,7 +589,7 @@ Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException
 
 #### FakturoidException(string message, Exception innerException)
 
-Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class.
+Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidException** class.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -599,7 +599,7 @@ Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException
 
 #### FakturoidException(string format, Exception innerException, Object[] args)
 
-Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class.
+Initializes a new instance of the **Graspea.Fakturoid.Client.FakturoidException** class.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -610,7 +610,7 @@ Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException
 
 ## FakturoidExtensionMethods Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 
 
@@ -635,7 +635,7 @@ string
 
 ## FakturoidInvalidGrantException Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Base class: [FakturoidException](#fakturoidexception-class)
 
@@ -663,25 +663,25 @@ The connection cannot recover by retrying; the user has to authorize the applica
 | **StackTrace** | string |  |
 ## FakturoidJson Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Serializer options shared by the whole library.
 
 ## FakturoidObserver Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
-Receives the operations of the calls made with the options that carry it (**Altairis.Fakturoid.Client.FakturoidContextOptions.Observer**). Every hook is called synchronously,
+Receives the operations of the calls made with the options that carry it (**Graspea.Fakturoid.Client.FakturoidContextOptions.Observer**). Every hook is called synchronously,
 inside an async method of the library, on the flow of the call: an ambient value set in a *Starting hook (such as <c>Activity.Current</c>) is in effect for the requests
 that follow and is gone when the library method returns. The base methods do nothing. Within 3.x this class and its payload types change only by additions:
 new hooks are virtual methods that do nothing, new information is new get-only properties. A hook that throws is caught and reported on the event source;
-it never changes the outcome of a call. The string properties of the payloads hold no secret, header, body, entity ID or query value (**Altairis.Fakturoid.Client.FakturoidOperation.AccountName** is the account slug), and the payloads are valid during the hook only. **Altairis.Fakturoid.Client.FakturoidOperation.Error** is the exception the caller gets, with the server's message, response headers and body.
+it never changes the outcome of a call. The string properties of the payloads hold no secret, header, body, entity ID or query value (**Graspea.Fakturoid.Client.FakturoidOperation.AccountName** is the account slug), and the payloads are valid during the hook only. **Graspea.Fakturoid.Client.FakturoidOperation.Error** is the exception the caller gets, with the server's message, response headers and body.
 
 ### Methods
 
 | Name | Returns | Summary |
 |---|---|---|
-| [OperationEnded(FakturoidOperation operation, Object state)](#operationendedfakturoidoperation-operation-object-state) | void | Called exactly once for every operation that started, also when **Altairis.Fakturoid.Client.FakturoidObserver.OperationStarting(Altairis.Fakturoid.Client.FakturoidOperation)** threw (**state** is then null). |
+| [OperationEnded(FakturoidOperation operation, Object state)](#operationendedfakturoidoperation-operation-object-state) | void | Called exactly once for every operation that started, also when **Graspea.Fakturoid.Client.FakturoidObserver.OperationStarting(Graspea.Fakturoid.Client.FakturoidOperation)** threw (**state** is then null). |
 | [OperationStarting(FakturoidOperation operation)](#operationstartingfakturoidoperation-operation) | Object | Called when an operation starts: one API request with its token, retries, waits and the reading of its result, or one token-only call. |
 | [RetryScheduled(FakturoidOperation operation, Object state, FakturoidRetry retry)](#retryscheduledfakturoidoperation-operation-object-state-fakturoidretry-retry) | void | Called when a failed attempt is going to be retried, before the wait. |
 | [TokenCacheFailed(FakturoidTokenCacheFailure failure)](#tokencachefailedfakturoidtokencachefailure-failure) | void | Called when the access-token cache threw and the call went on without it (the cache fails open). |
@@ -691,12 +691,12 @@ it never changes the outcome of a call. The string properties of the payloads ho
 
 #### OperationEnded(FakturoidOperation operation, Object state)
 
-Called exactly once for every operation that started, also when **Altairis.Fakturoid.Client.FakturoidObserver.OperationStarting(Altairis.Fakturoid.Client.FakturoidOperation)** threw (**state** is then null).
+Called exactly once for every operation that started, also when **Graspea.Fakturoid.Client.FakturoidObserver.OperationStarting(Graspea.Fakturoid.Client.FakturoidOperation)** threw (**state** is then null).
 
 | Parameter | Type | Description |
 |---|---|---|
 | operation | [FakturoidOperation](#fakturoidoperation-class) | The operation, with its outcome. |
-| state | Object | What **Altairis.Fakturoid.Client.FakturoidObserver.OperationStarting(Altairis.Fakturoid.Client.FakturoidOperation)** returned. |
+| state | Object | What **Graspea.Fakturoid.Client.FakturoidObserver.OperationStarting(Graspea.Fakturoid.Client.FakturoidOperation)** returned. |
 
 
 #### OperationStarting(FakturoidOperation operation)
@@ -721,7 +721,7 @@ Called when a failed attempt is going to be retried, before the wait.
 | Parameter | Type | Description |
 |---|---|---|
 | operation | [FakturoidOperation](#fakturoidoperation-class) | The operation. |
-| state | Object | What **Altairis.Fakturoid.Client.FakturoidObserver.OperationStarting(Altairis.Fakturoid.Client.FakturoidOperation)** returned. |
+| state | Object | What **Graspea.Fakturoid.Client.FakturoidObserver.OperationStarting(Graspea.Fakturoid.Client.FakturoidOperation)** returned. |
 | retry | [FakturoidRetry](#fakturoidretry-class) | The retry. |
 
 
@@ -741,7 +741,7 @@ Called when a token request that started has ended, whatever the outcome.
 | Parameter | Type | Description |
 |---|---|---|
 | request | [FakturoidTokenRequest](#fakturoidtokenrequest-class) | The token request, with its outcome. |
-| state | Object | What **Altairis.Fakturoid.Client.FakturoidObserver.TokenRequestStarting(Altairis.Fakturoid.Client.FakturoidTokenRequest)** returned. |
+| state | Object | What **Graspea.Fakturoid.Client.FakturoidObserver.TokenRequestStarting(Graspea.Fakturoid.Client.FakturoidTokenRequest)** returned. |
 
 
 #### TokenRequestStarting(FakturoidTokenRequest request)
@@ -757,18 +757,18 @@ Called when a token request starts. Only the call that leads the token request f
 
 Object
 
-A state object that **Altairis.Fakturoid.Client.FakturoidObserver.TokenRequestEnded(Altairis.Fakturoid.Client.FakturoidTokenRequest,System.Object)** receives, or null.
+A state object that **Graspea.Fakturoid.Client.FakturoidObserver.TokenRequestEnded(Graspea.Fakturoid.Client.FakturoidTokenRequest,System.Object)** receives, or null.
 
 ## FakturoidObserverGuard Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
-Calls the hooks of a **Altairis.Fakturoid.Client.FakturoidObserver** so that none of them can change the outcome of a call: an exception is caught and written to the event source.
+Calls the hooks of a **Graspea.Fakturoid.Client.FakturoidObserver** so that none of them can change the outcome of a call: an exception is caught and written to the event source.
 Every method does nothing for a null observer.
 
 ## FakturoidOperation Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 One operation: one API request with its token, retries, waits and the reading of its result, or one token-only call.
 Its strings hold no secret, header, body, entity ID or query value other than a known event action. The library sets the outcome before it calls the hook that reads it.
@@ -782,25 +782,25 @@ Its strings hold no secret, header, body, entity ID or query value other than a 
 | **Event** | string | Gets the event action of a \<c\>fire.json\</c\> request (\<c\>{value}\</c\> when it is not a known one); null for any other request. |
 | **AccountName** | string | Gets the account name of the context; null for the static calls. |
 | **StatusCode** | int? | Gets the status code of the final attempt's API response; null when it got none. |
-| **Retries** | int | Gets the number of retries, which **Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetries** limits; the resend after HTTP 401 is not one. |
+| **Retries** | int | Gets the number of retries, which **Graspea.Fakturoid.Client.FakturoidContextOptions.MaxRetries** limits; the resend after HTTP 401 is not one. |
 | **TokenRefused** | bool | Gets whether the API refused the access token and the call was resent once with a new one. |
-| **Error** | Exception | Gets the exception the caller gets; null on success. It carries the server's message, response headers and body, which can repeat submitted values and identifiers:<br>an observer that records it must keep those out of its output (record **Altairis.Fakturoid.Client.FakturoidOperation.ErrorType** instead). |
-| **ErrorType** | string | Gets the classification of **Altairis.Fakturoid.Client.FakturoidOperation.Error**: \<c\>invalid_grant\</c\>, \<c\>unusable_token\</c\>, the status code as a string when it is 400 or above (for example \<c\>503\</c\>), or the full name of the exception type;<br>null on success and when the caller cancelled. |
+| **Error** | Exception | Gets the exception the caller gets; null on success. It carries the server's message, response headers and body, which can repeat submitted values and identifiers:<br>an observer that records it must keep those out of its output (record **Graspea.Fakturoid.Client.FakturoidOperation.ErrorType** instead). |
+| **ErrorType** | string | Gets the classification of **Graspea.Fakturoid.Client.FakturoidOperation.Error**: \<c\>invalid_grant\</c\>, \<c\>unusable_token\</c\>, the status code as a string when it is 400 or above (for example \<c\>503\</c\>), or the full name of the exception type;<br>null on success and when the caller cancelled. |
 | **FailureCause** | string | Gets why the call gave up: \<c\>not_retryable\</c\>, \<c\>retries_exhausted\</c\>, \<c\>delay_too_long\</c\>, \<c\>no_time_left\</c\> or \<c\>operation_timeout\</c\>; null on success and when the caller cancelled. |
 | **Canceled** | bool | Gets whether the call ended because the caller's token was cancelled. |
-| **NameFactory** | Func<string> | Computes **Altairis.Fakturoid.Client.FakturoidOperation.Name** on first read, so an observer that does not read it costs nothing. |
+| **NameFactory** | Func<string> | Computes **Graspea.Fakturoid.Client.FakturoidOperation.Name** on first read, so an observer that does not read it costs nothing. |
 ## FakturoidOperationName Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Derives the low-cardinality name of an operation from its method and URI: <c>GET invoices/{id}.json</c>. Only the literal segments the library itself sends
 are kept; any other segment is a placeholder, so no entity ID, slug or free value reaches a name, and the query string never does.
 
 ## FakturoidOperationScope Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
-One observed operation: the payload the observer sees, the state it returned, and the guarantee that **Altairis.Fakturoid.Client.FakturoidObserver.OperationEnded(Altairis.Fakturoid.Client.FakturoidOperation,System.Object)** is called once.
+One observed operation: the payload the observer sees, the state it returned, and the guarantee that **Graspea.Fakturoid.Client.FakturoidObserver.OperationEnded(Graspea.Fakturoid.Client.FakturoidOperation,System.Object)** is called once.
 Whoever opens a scope ends it, in a <c>finally</c>, and records the exception in an exception filter (<c>when (scope?.Record(ex) == true)</c>, which is never true,
 so no stack is touched). A scope belongs to one flow and is not thread-safe. Without an observer there is no scope (null), and the pipeline allocates nothing.
 
@@ -810,15 +810,15 @@ so no stack is touched). A scope belongs to one flow and is not thread-safe. Wit
 |---|---|---|
 | **Observer** | [FakturoidObserver](#fakturoidobserver-class) |  |
 | **Operation** | [FakturoidOperation](#fakturoidoperation-class) |  |
-| **State** | Object | Gets what **Altairis.Fakturoid.Client.FakturoidObserver.OperationStarting(Altairis.Fakturoid.Client.FakturoidOperation)** returned, or null. |
+| **State** | Object | Gets what **Graspea.Fakturoid.Client.FakturoidObserver.OperationStarting(Graspea.Fakturoid.Client.FakturoidOperation)** returned, or null. |
 ## FakturoidPipeline Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Sends the requests of one context or one static call. Every attempt builds a new request from the settings: an absolute URI under the base address,
 and Authorization, Accept and User-Agent on the message, with the access token read right before it. The client it gets is never changed,
 and no **System.Net.Http.HttpResponseMessage** leaves it. Timeouts use linked token sources, never HttpClient.Timeout; failed attempts are retried
-by the rules of **Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetries**, and an HTTP 401 is resent once with a new access token.
+by the rules of **Graspea.Fakturoid.Client.FakturoidContextOptions.MaxRetries**, and an HTTP 401 is resent once with a new access token.
 
 ### Properties
 
@@ -828,7 +828,7 @@ by the rules of **Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetries**
 | **RateLimit** | [FakturoidRateLimit](#fakturoidratelimit-class) | Gets the rate-limit state of the most recent response that carried it; last writer wins. |
 ## FakturoidRateLimit Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Rate-limit state reported by the API in the X-RateLimit-Policy and X-RateLimit response headers.
 
@@ -842,19 +842,19 @@ Rate-limit state reported by the API in the X-RateLimit-Policy and X-RateLimit r
 | **RemainingInterval** | int? | Gets the number of seconds until the current window resets (\<c\>t\</c\> of the X-RateLimit header). |
 ## FakturoidRateLimitException Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Base class: [FakturoidException](#fakturoidexception-class)
 
-Thrown when the API answers 429 Too Many Requests and the library does not retry: **Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetries** is used up,
-or the wait the server asks for (**Altairis.Fakturoid.Client.FakturoidRateLimitException.RetryAfter**) is longer than **Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetryDelay** or the time left of the call.
+Thrown when the API answers 429 Too Many Requests and the library does not retry: **Graspea.Fakturoid.Client.FakturoidContextOptions.MaxRetries** is used up,
+or the wait the server asks for (**Graspea.Fakturoid.Client.FakturoidRateLimitException.RetryAfter**) is longer than **Graspea.Fakturoid.Client.FakturoidContextOptions.MaxRetryDelay** or the time left of the call.
 The quota and window come from the rate-limit headers (e.g. 400 requests per 60 s).
 
 ### Properties
 
 | Name | Type | Summary |
 |---|---|---|
-| **RetryAfterFromHeader** | bool | Gets whether **Altairis.Fakturoid.Client.FakturoidRateLimitException.RetryAfter** comes from the Retry-After header (true) or from the reset time of the rate limit (false); for the observer's delay source. |
+| **RetryAfterFromHeader** | bool | Gets whether **Graspea.Fakturoid.Client.FakturoidRateLimitException.RetryAfter** comes from the Retry-After header (true) or from the reset time of the rate limit (false); for the observer's delay source. |
 | **RetryAfter** | TimeSpan? | Gets the wait the server asked for before the next request: the Retry-After header (seconds or a date), else the reset time of the rate limit. |
 | **RateLimit** | [FakturoidRateLimit](#fakturoidratelimit-class) | Gets the rate-limit state reported with the response. |
 | **PolicyQuantity** | int? | Gets the maximum number of requests per window. |
@@ -878,7 +878,7 @@ The quota and window come from the rate-limit headers (e.g. 400 requests per 60 
 | **StackTrace** | string |  |
 ## FakturoidReadOnlyAttribute Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Base class: Attribute
 
@@ -891,7 +891,7 @@ Marks a member the API returns but never accepts; it is read, never written.
 | **TypeId** | Object |  |
 ## FakturoidResponse Struct
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 A successful response, already read and disposed.
 
@@ -905,7 +905,7 @@ A successful response, already read and disposed.
 | **Token** | [FakturoidCachedAccessToken](#fakturoidcachedaccesstoken-class) | Gets the access token of a call that only gets a token; null for a request. |
 ## FakturoidRetry Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 One retry of an operation, going to happen after the wait.
 
@@ -914,12 +914,12 @@ One retry of an operation, going to happen after the wait.
 | Name | Type | Summary |
 |---|---|---|
 | **Attempt** | int | Gets the number of the attempt that failed, starting at 1. |
-| **ErrorType** | string | Gets the classification of the failure that is retried, as **Altairis.Fakturoid.Client.FakturoidOperation.ErrorType**. |
+| **ErrorType** | string | Gets the classification of the failure that is retried, as **Graspea.Fakturoid.Client.FakturoidOperation.ErrorType**. |
 | **Delay** | TimeSpan | Gets the wait before the retry. |
 | **DelaySource** | string | Gets where the wait comes from: \<c\>retry_after\</c\>, \<c\>rate_limit_reset\</c\> or \<c\>back_off\</c\>. |
 ## FakturoidTokenCacheFailure Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 A failure of the access-token cache that the call survived (the cache fails open).
 
@@ -931,7 +931,7 @@ A failure of the access-token cache that the call survived (the cache fails open
 | **ErrorType** | string | Gets the full name of the exception type the cache threw. |
 ## FakturoidTokenRequest Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 One request for an access token, led by the call that needs it.
 
@@ -941,14 +941,14 @@ One request for an access token, led by the call that needs it.
 |---|---|---|
 | **GrantType** | string | Gets the OAuth 2 grant: \<c\>client_credentials\</c\> or \<c\>refresh_token\</c\>. |
 | **StatusCode** | int? | Gets the status code of the token endpoint; null when it did not answer. |
-| **ErrorType** | string | Gets the classification of the failure, as **Altairis.Fakturoid.Client.FakturoidOperation.ErrorType**; null on success and when the request was abandoned. |
+| **ErrorType** | string | Gets the classification of the failure, as **Graspea.Fakturoid.Client.FakturoidOperation.ErrorType**; null on success and when the request was abandoned. |
 | **Abandoned** | bool | Gets whether the call that led the request was cancelled or ran out of time, so another call has to lead a new one. A failure of any other kind is not an abandonment. |
 ## FakturoidTokenResult Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 The outcome of getting an access token for one attempt: a token, a failure of the token request (an error status, no response or the attempt timeout),
-or, between a leader and its waiters only, **Altairis.Fakturoid.Client.FakturoidTokenResult.Abandoned**.
+or, between a leader and its waiters only, **Graspea.Fakturoid.Client.FakturoidTokenResult.Abandoned**.
 
 ### Properties
 
@@ -960,7 +960,7 @@ or, between a leader and its waiters only, **Altairis.Fakturoid.Client.Fakturoid
 | **KeepCopy** | bool | Whether the store keeps the token: always without a cache; with a cache only after one of its calls threw, as the fail-open copy. |
 ## FakturoidTokenStore Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 The access tokens of the process, one entry per credential key, never per account, context or client. Without a supplied cache the entries hold the tokens;
 with one they hold only the token request in flight, the refused token and, after a cache call threw, a fail-open copy that is read after the cache, never before it.
@@ -968,7 +968,7 @@ One token request at a time per key: the first caller leads it and the others wa
 
 ## FakturoidTransport Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 Base class: MulticastDelegate
 
@@ -1041,15 +1041,15 @@ HttpClient
 
 ## IFakturoidAccessTokenCache Interface
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
-Stores OAuth access tokens outside a **Altairis.Fakturoid.Client.FakturoidContext**, so that contexts and processes share them instead of each requesting its own.
-Implement it over your store (memory, a database, Redis, or memory in front of one of them) and set it as **Altairis.Fakturoid.Client.FakturoidContextOptions.AccessTokenCache**.
+Stores OAuth access tokens outside a **Graspea.Fakturoid.Client.FakturoidContext**, so that contexts and processes share them instead of each requesting its own.
+Implement it over your store (memory, a database, Redis, or memory in front of one of them) and set it as **Graspea.Fakturoid.Client.FakturoidContextOptions.AccessTokenCache**.
 Implementations must be safe for concurrent calls.
 
 ### Remarks
 
-**Altairis.Fakturoid.Client.IFakturoidAccessTokenCache.GetAsync(System.String,System.Threading.CancellationToken)** runs before every attempt, and the library keeps no token of its own in front of it; keep a memory layer in front of a store across the network.
+**Graspea.Fakturoid.Client.IFakturoidAccessTokenCache.GetAsync(System.String,System.Threading.CancellationToken)** runs before every attempt, and the library keeps no token of its own in front of it; keep a memory layer in front of a store across the network.
 The keys are opaque and contain no secret in clear. The values are bearer tokens: protect the store accordingly.
 The cache is an optimization: when a method throws, the library works as without a cache, unless the cancellation token it passed is cancelled; then the exception ends the call.
 Failures are reported on the event source <c>Graspea-Fakturoid-Client</c> by their type only; log the details in your implementation.
@@ -1060,7 +1060,7 @@ Failures are reported on the event source <c>Graspea-Fakturoid-Client</c> by the
 |---|---|---|
 | [GetAsync(string key, CancellationToken cancellationToken)](#getasyncstring-key-cancellationtoken-cancellationtoken) | Task<[FakturoidCachedAccessToken](#fakturoidcachedaccesstoken-class)> | Gets the token stored under the key. |
 | [RemoveAsync(string key, string accessToken, CancellationToken cancellationToken)](#removeasyncstring-key-string-accesstoken-cancellationtoken-cancellationtoken) | Task | Removes the entry under the key, but only while it still holds the given access token, so that a newer token stored by another context or process stays.<br>Called after the API refuses the token (HTTP 401) and after the refresh token is revoked. |
-| [SetAsync(string key, FakturoidCachedAccessToken token, CancellationToken cancellationToken)](#setasyncstring-key-fakturoidcachedaccesstoken-token-cancellationtoken-cancellationtoken) | Task | Stores the token under the key, replacing any previous one. Keep it no longer than until **Altairis.Fakturoid.Client.Models.FakturoidCachedAccessToken.ExpiresAt**. |
+| [SetAsync(string key, FakturoidCachedAccessToken token, CancellationToken cancellationToken)](#setasyncstring-key-fakturoidcachedaccesstoken-token-cancellationtoken-cancellationtoken) | Task | Stores the token under the key, replacing any previous one. Keep it no longer than until **Graspea.Fakturoid.Client.Models.FakturoidCachedAccessToken.ExpiresAt**. |
 ### Methods
 
 #### GetAsync(string key, CancellationToken cancellationToken)
@@ -1099,7 +1099,7 @@ A task that completes when the token is removed.
 
 #### SetAsync(string key, FakturoidCachedAccessToken token, CancellationToken cancellationToken)
 
-Stores the token under the key, replacing any previous one. Keep it no longer than until **Altairis.Fakturoid.Client.Models.FakturoidCachedAccessToken.ExpiresAt**.
+Stores the token under the key, replacing any previous one. Keep it no longer than until **Graspea.Fakturoid.Client.Models.FakturoidCachedAccessToken.ExpiresAt**.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -1116,7 +1116,7 @@ A task that completes when the token is stored.
 
 ## Lease Class
 
-Namespace: Altairis.Fakturoid.Client
+Namespace: Graspea.Fakturoid.Client
 
 One handler of the recycling. Each counts the operations that rented it, so an operation that outlives any number of recycles returns to its own.
 
@@ -1135,7 +1135,7 @@ Returns one rent; the last return of a retired lease disposes its handler.
 
 ## FakturoidAccessToken Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Access token returned by the OAuth 2 token endpoint.
 
@@ -1149,7 +1149,7 @@ Access token returned by the OAuth 2 token endpoint.
 | **RefreshToken** | string | Gets or sets the refresh token. Returned only by the authorization-code exchange; refresh does not rotate it. |
 ## FakturoidAccount Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Account data.
 
@@ -1210,7 +1210,7 @@ Account data.
 | **UpdatedAt** | DateTimeOffset | The date the account was last modified. |
 ## FakturoidAttachment Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Attachment of a document, for download or upload.
 
@@ -1225,7 +1225,7 @@ Attachment of a document, for download or upload.
 | **DataUrl** | string | Attachment contents in the form of a Data URI.<br>Required when uploading. |
 ## FakturoidBankAccount Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Bank account data.
 
@@ -1247,9 +1247,9 @@ Bank account data.
 | **UpdatedAt** | DateTimeOffset | Date and time of last bank account update. |
 ## FakturoidCachedAccessToken Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
-Access token as kept in an **Altairis.Fakturoid.Client.IFakturoidAccessTokenCache**. A plain data class: serialize it with any serializer.
+Access token as kept in an **Graspea.Fakturoid.Client.IFakturoidAccessTokenCache**. A plain data class: serialize it with any serializer.
 
 ### Properties
 
@@ -1260,7 +1260,7 @@ Access token as kept in an **Altairis.Fakturoid.Client.IFakturoidAccessTokenCach
 | **ExpiresAt** | DateTimeOffset | Gets or sets the time (UTC) when the token expires, as the server reported it. Use it as the absolute expiration of the cache entry;<br>the library asks for a new token five minutes before it. |
 ## FakturoidEetRecord Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 EET sale record of an invoice.
 
@@ -1304,7 +1304,7 @@ EET sale record of an invoice.
 | **UpdatedAt** | DateTimeOffset? | Date and time of last record update. |
 ## FakturoidEetWarning Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 EET warning (codes 1, 4, 5, 6).
 
@@ -1316,7 +1316,7 @@ EET warning (codes 1, 4, 5, 6).
 | **Text** | string | Warning text. |
 ## FakturoidEvent Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Event data.
 
@@ -1332,7 +1332,7 @@ Event data.
 | **Params** | Object | Parameters with details about event, specific for each type of event |
 ## FakturoidEventUser Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 User related to event
 
@@ -1345,7 +1345,7 @@ User related to event
 | **Avatar** | string | Avatar URL |
 ## FakturoidExpense Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Expense data.
 
@@ -1400,7 +1400,7 @@ Expense data.
 | **Lines** | List<[FakturoidLine](#fakturoidline-class)> | List of lines to expense. |
 | **VatRatesSummary** | List<[FakturoidVatRateSummary](#fakturoidvatratesummary-class)> | VAT rates summary. |
 | **Payments** | List<[FakturoidExpensePayment](#fakturoidexpensepayment-class)> | List of payments. |
-| **Attachments** | List<[FakturoidAttachment](#fakturoidattachment-class)> | List of attachments.<br>Only the entries with **Altairis.Fakturoid.Client.Models.FakturoidAttachment.DataUrl** are sent, as uploads; entries read from the API are never sent, and the list is not sent when no entry has DataUrl. |
+| **Attachments** | List<[FakturoidAttachment](#fakturoidattachment-class)> | List of attachments.<br>Only the entries with **Graspea.Fakturoid.Client.Models.FakturoidAttachment.DataUrl** are sent, as uploads; entries read from the API are never sent, and the list is not sent when no entry has DataUrl. |
 | **HtmlUrl** | string | Expense HTML web address. |
 | **Url** | string | Expense API address. |
 | **SubjectUrl** | string | Subject API address. |
@@ -1408,7 +1408,7 @@ Expense data.
 | **UpdatedAt** | DateTimeOffset | Date and time of last expense update. |
 ## FakturoidExpensePayment Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Expense payment data.
 
@@ -1428,7 +1428,7 @@ Expense payment data.
 | **UpdatedAt** | DateTimeOffset | The date and time of last payment update |
 ## FakturoidGenerator Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Generator
 
@@ -1477,7 +1477,7 @@ Generator
 | **UpdatedAt** | DateTimeOffset | Date and time of last template update |
 ## FakturoidInboxFile Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Inbox file
 
@@ -1498,7 +1498,7 @@ Inbox file
 | **UpdatedAt** | DateTimeOffset | The date and time of last file update |
 ## FakturoidInventory Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Inventory information.
 
@@ -1513,7 +1513,7 @@ Inventory information.
 | **MoveId** | int? | ID of the related inventory move. |
 ## FakturoidInventoryItem Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Inventory item data.
 
@@ -1546,7 +1546,7 @@ Inventory item data.
 | **UpdatedAt** | DateTimeOffset | Date and time of last item update. |
 ## FakturoidInventoryMove Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Inventory move.
 
@@ -1571,7 +1571,7 @@ Inventory move.
 | **UpdatedAt** | DateTimeOffset | Date and time of last move update. |
 ## FakturoidInventoryMoveDocument Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Document related to inventory move.
 
@@ -1584,7 +1584,7 @@ Document related to inventory move.
 | **LineId** | int | Gets or sets the document line ID. |
 ## FakturoidInvoice Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Invoice data.
 
@@ -1687,7 +1687,7 @@ Once an EET sale exists, number, currency, exchange_rate, vat_price_mode, round_
 | **VatRatesSummary** | List<[FakturoidVatRateSummary](#fakturoidvatratesummary-class)> | VAT rates summary. |
 | **PaidAdvances** | List<[FakturoidInvoicePaidAdvance](#fakturoidinvoicepaidadvance-class)> | List of paid advances (if final invoice). |
 | **Payments** | List<[FakturoidInvoicePayment](#fakturoidinvoicepayment-class)> | List of payments. |
-| **Attachments** | List<[FakturoidAttachment](#fakturoidattachment-class)> | List of attachments.<br>Only the entries with **Altairis.Fakturoid.Client.Models.FakturoidAttachment.DataUrl** are sent, as uploads; entries read from the API are never sent, and the list is not sent when no entry has DataUrl. |
+| **Attachments** | List<[FakturoidAttachment](#fakturoidattachment-class)> | List of attachments.<br>Only the entries with **Graspea.Fakturoid.Client.Models.FakturoidAttachment.DataUrl** are sent, as uploads; entries read from the API are never sent, and the list is not sent when no entry has DataUrl. |
 | **HtmlUrl** | string | Document HTML web address. |
 | **PublicHtmlUrl** | string | Webinvoice web address. |
 | **Url** | string | Document API address. |
@@ -1697,7 +1697,7 @@ Once an EET sale exists, number, currency, exchange_rate, vat_price_mode, round_
 | **UpdatedAt** | DateTimeOffset | Date and time of last document update. |
 ## FakturoidInvoiceMessage Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Invoice message
 
@@ -1713,7 +1713,7 @@ Invoice message
 | **ReplaceWithDefaults** | bool? | Replace empty fields with default values from subject and account e-mail settings.<br>Default: true<br>When false, empty email, email_copy, subject and message are not replaced. |
 ## FakturoidInvoicePaidAdvance Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Paid advance
 
@@ -1730,7 +1730,7 @@ Paid advance
 | **Vat** | decimal? | VAT for given VAT rate. |
 ## FakturoidInvoicePayment Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Invoice payment data.
 
@@ -1753,7 +1753,7 @@ Invoice payment data.
 | **UpdatedAt** | DateTimeOffset | The date and time of last payment update. |
 ## FakturoidLegacyBankDetails Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Legacy bank account details
 
@@ -1766,7 +1766,7 @@ Legacy bank account details
 | **SwiftBic** | string | BIC (for SWIFT payments) |
 ## FakturoidLine Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Invoice line.
 
@@ -1792,7 +1792,7 @@ Invoice line.
 | **Destroy** | bool? | Set true together with Id to delete the line. |
 ## FakturoidNumberFormat Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Invoice number format.
 
@@ -1808,7 +1808,7 @@ Invoice number format.
 | **UpdatedAt** | DateTimeOffset | Date and time of last number format update. |
 ## FakturoidRecurringGenerator Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Recurring invoice generator.
 
@@ -1826,8 +1826,8 @@ Recurring invoice generator.
 | **StartDate** | DateTime? | Start date. |
 | **EndDate** | DateTime? | End date. |
 | **MonthsPeriod** | int? | Number of months until the next invoice. |
-| **Period** | int? | Number of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator.PeriodType** units until the next invoice. |
-| **PeriodType** | string | Unit of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator.Period**. |
+| **Period** | int? | Number of **Graspea.Fakturoid.Client.Models.FakturoidRecurringGenerator.PeriodType** units until the next invoice. |
+| **PeriodType** | string | Unit of **Graspea.Fakturoid.Client.Models.FakturoidRecurringGenerator.Period**. |
 | **NextOccurrenceOn** | DateTime? | Next invoice date. |
 | **LastDayInMonth** | bool? | Issue an invoice on the last day of the month. |
 | **TaxDateAtEndOfLastMonth** | bool? | Set CED at the end of last month. |
@@ -1866,7 +1866,7 @@ Recurring invoice generator.
 | **UpdatedAt** | DateTimeOffset | Date and time of last generator update. |
 ## FakturoidRelatedObject Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Represents an object related to the event.
 
@@ -1878,7 +1878,7 @@ Represents an object related to the event.
 | **Id** | int | ID of the object related to event |
 ## FakturoidRetailPrice Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Retail price of an inventory item in a currency other than the account currency.
 
@@ -1891,10 +1891,10 @@ Retail price of an inventory item in a currency other than the account currency.
 | **Currency** | string | Currency code (3 characters). Required. |
 | **CreatedAt** | DateTimeOffset | Date and time of price creation. |
 | **UpdatedAt** | DateTimeOffset | Date and time of last price update. |
-| **Destroy** | bool? | Set to true together with **Altairis.Fakturoid.Client.Models.FakturoidRetailPrice.Id** to delete the price. |
+| **Destroy** | bool? | Set to true together with **Graspea.Fakturoid.Client.Models.FakturoidRetailPrice.Id** to delete the price. |
 ## FakturoidSubject Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Subject (contact).
 
@@ -1938,7 +1938,7 @@ Subject (contact).
 | **SwiftBic** | string | SWIFT/BIC |
 | **VariableSymbol** | string | Fixed variable symbol (used for all invoices for this client instead of invoice number) |
 | **SettingUpdateFromAres** | string | Whether to update subject data from ARES. Used to override account settings. Values: inherit, on, off. Default: inherit |
-| **AresUpdate** | bool? | Whether to update subject data from ARES. Used to override account settings. Default: true. Deprecated in favor of setting_update_from_ares; ignored by the API when that attribute is also sent, which is always the case for a subject read from the API, so change **Altairis.Fakturoid.Client.Models.FakturoidSubject.SettingUpdateFromAres** instead |
+| **AresUpdate** | bool? | Whether to update subject data from ARES. Used to override account settings. Default: true. Deprecated in favor of setting_update_from_ares; ignored by the API when that attribute is also sent, which is always the case for a subject read from the API, so change **Graspea.Fakturoid.Client.Models.FakturoidSubject.SettingUpdateFromAres** instead |
 | **SettingInvoicePdfAttachments** | string | Whether to attach invoice PDF in email. Used to override account settings. Values: inherit, on, off. Default: inherit |
 | **SettingEstimatePdfAttachments** | string | Whether to attach estimate PDF in email. Used to override account settings. Values: inherit, on, off. Default: inherit |
 | **SettingInvoiceSendReminders** | string | Whether to send overdue invoice email reminders. Used to override account settings. Values: inherit, on, off. Default: inherit |
@@ -1960,7 +1960,7 @@ Subject (contact).
 | **UpdatedAt** | DateTimeOffset | Date and time of last subject update |
 ## FakturoidTodo Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Todo task.
 
@@ -1977,7 +1977,7 @@ Todo task.
 | **Params** | Object | Parameters with details about todo, specific for each type of todo. |
 ## FakturoidUser Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 User
 
@@ -1995,7 +1995,7 @@ User
 | **Accounts** | List<[FakturoidUserAccount](#fakturoiduseraccount-class)> | List of accounts the user has access to (Only on the /user.json endpoint) |
 ## FakturoidUserAccount Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 User account information.
 
@@ -2011,7 +2011,7 @@ User account information.
 | **AllowedScope** | string[] | List of allowed scopes for current user.<br>Values: reports, expenses, invoices |
 ## FakturoidVatRateSummary Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 VAT rate summary.
 
@@ -2028,7 +2028,7 @@ VAT rate summary.
 | **NativeCurrency** | string | Account currency. |
 ## FakturoidWebhook Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Webhook
 
@@ -2040,14 +2040,14 @@ Webhook
 | **WebhookUrl** | string | URL of webhook endpoint |
 | **AuthHeader** | string | Value sent as the Authorization header of every delivery |
 | **Active** | bool? | Send webhook? |
-| **Events** | List<string> | List of events when webhook is fired. Event names, see **Altairis.Fakturoid.Client.Models.FakturoidWebhookEvents**. |
+| **Events** | List<string> | List of events when webhook is fired. Event names, see **Graspea.Fakturoid.Client.Models.FakturoidWebhookEvents**. |
 | **Url** | string | Webhook API address |
 | **FailedDeliveriesUuid** | Guid? | Identifier for the failed-deliveries endpoint |
 | **CreatedAt** | DateTimeOffset | Date and time of webhook creation |
 | **UpdatedAt** | DateTimeOffset | Date and time of last webhook update |
 ## FakturoidWebhookDeliveryAttempt Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 One attempt to deliver a webhook.
 
@@ -2065,7 +2065,7 @@ One attempt to deliver a webhook.
 | **CreatedAt** | DateTimeOffset | Date and time of creation. |
 ## FakturoidWebhookEvents Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Names of events that can trigger a webhook.
 
@@ -2129,7 +2129,7 @@ Names of events that can trigger a webhook.
 | **SubjectRemoved** | string | Event \<c\>subject_removed\</c\>. |
 ## FakturoidWebhookFailedDelivery Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Webhook delivery that failed.
 
@@ -2138,7 +2138,7 @@ Webhook delivery that failed.
 | Name | Type | Summary |
 |---|---|---|
 | **Id** | int | Unique identifier in Fakturoid. |
-| **EventName** | string | Name of the event, see **Altairis.Fakturoid.Client.Models.FakturoidWebhookEvents**. |
+| **EventName** | string | Name of the event, see **Graspea.Fakturoid.Client.Models.FakturoidWebhookEvents**. |
 | **IdempotencyKey** | string | Idempotency key of the delivery. |
 | **Url** | string | URL the delivery was sent to. |
 | **Body** | [FakturoidWebhookPayload](#fakturoidwebhookpayload-class) | Payload of the delivery. |
@@ -2147,38 +2147,38 @@ Webhook delivery that failed.
 | **Deliveries** | List<[FakturoidWebhookDeliveryAttempt](#fakturoidwebhookdeliveryattempt-class)> | Delivery attempts. |
 ## FakturoidWebhookPayload Class
 
-Namespace: Altairis.Fakturoid.Client.Models
+Namespace: Graspea.Fakturoid.Client.Models
 
 Body of a webhook delivery.
 
 ### Remarks
 
-Deliveries carry an Idempotency-Key header; deduplicate by it. Verify the Authorization header against the webhook's **Altairis.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader** with **Altairis.Fakturoid.Client.Models.FakturoidWebhookPayload.VerifyAuthorizationHeader(System.String,System.String)**.
+Deliveries carry an Idempotency-Key header; deduplicate by it. Verify the Authorization header against the webhook's **Graspea.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader** with **Graspea.Fakturoid.Client.Models.FakturoidWebhookPayload.VerifyAuthorizationHeader(System.String,System.String)**.
 
 ### Properties
 
 | Name | Type | Summary |
 |---|---|---|
 | **WebhookId** | int | Identifier of the webhook that was fired. |
-| **EventName** | string | Name of the event, see **Altairis.Fakturoid.Client.Models.FakturoidWebhookEvents**. |
+| **EventName** | string | Name of the event, see **Graspea.Fakturoid.Client.Models.FakturoidWebhookEvents**. |
 | **CreatedAt** | DateTimeOffset | Date and time of the event. |
 | **Body** | JsonElement | Event payload: resource objects keyed by name (invoice, expense, subject, payment, inbox_files {count}, ...). |
 ### Methods
 
 | Name | Returns | Summary |
 |---|---|---|
-| [GetBodyObject(string key)](#getbodyobjectstring-key) | T | Deserializes one resource object from **Altairis.Fakturoid.Client.Models.FakturoidWebhookPayload.Body**, e.g. \<c\>GetBodyObject<FakturoidInvoice>("invoice")\</c\>. |
+| [GetBodyObject(string key)](#getbodyobjectstring-key) | T | Deserializes one resource object from **Graspea.Fakturoid.Client.Models.FakturoidWebhookPayload.Body**, e.g. \<c\>GetBodyObject<FakturoidInvoice>("invoice")\</c\>. |
 | [Parse(string json)](#parsestring-json) | [FakturoidWebhookPayload](#fakturoidwebhookpayload-class) | Parses the JSON body of a webhook delivery. |
-| [VerifyAuthorizationHeader(string authorizationHeader, string expectedAuthHeader)](#verifyauthorizationheaderstring-authorizationheader-string-expectedauthheader) | bool | Checks the Authorization header of a webhook delivery against the webhook's **Altairis.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader** in constant time. |
+| [VerifyAuthorizationHeader(string authorizationHeader, string expectedAuthHeader)](#verifyauthorizationheaderstring-authorizationheader-string-expectedauthheader) | bool | Checks the Authorization header of a webhook delivery against the webhook's **Graspea.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader** in constant time. |
 ### Methods
 
 #### GetBodyObject(string key)
 
-Deserializes one resource object from **Altairis.Fakturoid.Client.Models.FakturoidWebhookPayload.Body**, e.g. <c>GetBodyObject&lt;FakturoidInvoice&gt;("invoice")</c>.
+Deserializes one resource object from **Graspea.Fakturoid.Client.Models.FakturoidWebhookPayload.Body**, e.g. <c>GetBodyObject&lt;FakturoidInvoice&gt;("invoice")</c>.
 
 | Parameter | Type | Description |
 |---|---|---|
-| key | string | The name of the member of **Altairis.Fakturoid.Client.Models.FakturoidWebhookPayload.Body**. |
+| key | string | The name of the member of **Graspea.Fakturoid.Client.Models.FakturoidWebhookPayload.Body**. |
 
 
 #### Returns
@@ -2200,16 +2200,16 @@ Parses the JSON body of a webhook delivery.
 
 [FakturoidWebhookPayload](#fakturoidwebhookpayload-class)
 
-The parsed **Altairis.Fakturoid.Client.Models.FakturoidWebhookPayload**.
+The parsed **Graspea.Fakturoid.Client.Models.FakturoidWebhookPayload**.
 
 #### VerifyAuthorizationHeader(string authorizationHeader, string expectedAuthHeader)
 
-Checks the Authorization header of a webhook delivery against the webhook's **Altairis.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader** in constant time.
+Checks the Authorization header of a webhook delivery against the webhook's **Graspea.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader** in constant time.
 
 | Parameter | Type | Description |
 |---|---|---|
 | authorizationHeader | string | The value of the Authorization header received; null or empty gives false. |
-| expectedAuthHeader | string | The **Altairis.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader** the webhook was registered with, the whole value including any scheme such as \<c\>Bearer\</c\>. |
+| expectedAuthHeader | string | The **Graspea.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader** the webhook was registered with, the whole value including any scheme such as \<c\>Bearer\</c\>. |
 
 
 #### Returns
@@ -2220,7 +2220,7 @@ True when both values are equal, character for character.
 
 ## ExpenseStatusCondition Enum
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Query status condition for listing expenses
 
@@ -2234,7 +2234,7 @@ Query status condition for listing expenses
 | **Paid** | Expense is paid |
 ## ExpenseTypeCondition Enum
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Query document type condition for listing expenses
 
@@ -2248,7 +2248,7 @@ Query document type condition for listing expenses
 | **Other** | Other document |
 ## FakturoidBankAccountsProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -2279,11 +2279,11 @@ Gets asynchronously list of all bank accounts.
 
 Task<IEnumerable<[FakturoidBankAccount](#fakturoidbankaccount-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidBankAccount** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidBankAccount** instances.
 
 ## FakturoidEntityProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Proxy class for working with any Fakturoid entity
 
@@ -2294,7 +2294,7 @@ Proxy class for working with any Fakturoid entity
 | **Context** | [FakturoidContext](#fakturoidcontext-class) | Gets the related context. |
 ## FakturoidEventsProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -2330,7 +2330,7 @@ Gets asynchronously list of all current events.
 
 Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidEvent** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidEvent** instances.
 
 #### SelectAsync(int page, DateTimeOffset? since, int? subjectId, CancellationToken cancellationToken)
 
@@ -2348,7 +2348,7 @@ Gets asynchronously list of current events, paged by 40.
 
 Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidEvent** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidEvent** instances.
 
 #### SelectPaidAsync(DateTimeOffset? since, int? subjectId, CancellationToken cancellationToken)
 
@@ -2365,7 +2365,7 @@ Gets asynchronously list of all current events about paid invoices.
 
 Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidEvent** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidEvent** instances.
 
 #### SelectPaidAsync(int page, DateTimeOffset? since, int? subjectId, CancellationToken cancellationToken)
 
@@ -2383,11 +2383,11 @@ Gets asynchronously list of current events about paid invoices, paged by 40.
 
 Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidEvent** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidEvent** instances.
 
 ## FakturoidExpensePaymentsProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -2442,7 +2442,7 @@ Task
 
 ## FakturoidExpensesProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -2612,7 +2612,7 @@ Gets asynchronously list of all expenses.
 
 Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidExpense** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidExpense** instances.
 
 #### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, string variableSymbol, ExpenseStatusCondition status, ExpenseTypeCondition documentType, CancellationToken cancellationToken)
 
@@ -2638,7 +2638,7 @@ Gets asynchronously paged list of expenses.
 
 Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidExpense** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidExpense** instances.
 
 #### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
@@ -2654,7 +2654,7 @@ Selects asynchronously single expense with specified ID.
 
 Task<[FakturoidExpense](#fakturoidexpense-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidExpense** class.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidExpense** class.
 
 #### UnlockAsync(int id, CancellationToken cancellationToken)
 
@@ -2686,11 +2686,11 @@ Updates asynchronously the specified expense.
 
 Task<[FakturoidExpense](#fakturoidexpense-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidExpense** class with modified entity.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidExpense** class with modified entity.
 
 ## FakturoidGeneratorsProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -2761,7 +2761,7 @@ Gets asynchronously list of all generator templates.
 
 Task<IEnumerable<[FakturoidGenerator](#fakturoidgenerator-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidGenerator** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidGenerator** instances.
 
 #### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId, CancellationToken cancellationToken)
 
@@ -2780,7 +2780,7 @@ Gets asynchronously paged list of generator templates.
 
 Task<IEnumerable<[FakturoidGenerator](#fakturoidgenerator-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidGenerator** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidGenerator** instances.
 
 #### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
@@ -2796,7 +2796,7 @@ Selects asynchronously single generator template with specified ID.
 
 Task<[FakturoidGenerator](#fakturoidgenerator-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidGenerator** class.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidGenerator** class.
 
 #### UpdateAsync(FakturoidGenerator entity, CancellationToken cancellationToken)
 
@@ -2812,11 +2812,11 @@ Updates asynchronously the specified generator template. Only the members that a
 
 Task<[FakturoidGenerator](#fakturoidgenerator-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidGenerator** class with modified entity.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidGenerator** class with modified entity.
 
 ## FakturoidInboxFilesProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -2846,7 +2846,7 @@ Creates asynchronously the specified new inbox file.
 
 | Parameter | Type | Description |
 |---|---|---|
-| file | [FakturoidInboxFile](#fakturoidinboxfile-class) | The new inbox file. **Altairis.Fakturoid.Client.Models.FakturoidInboxFile.Attachment** is required. |
+| file | [FakturoidInboxFile](#fakturoidinboxfile-class) | The new inbox file. **Graspea.Fakturoid.Client.Models.FakturoidInboxFile.Attachment** is required. |
 | cancellationToken | CancellationToken | The cancellation token. |
 
 
@@ -2918,7 +2918,7 @@ Gets asynchronously list of all inbox files.
 
 Task<IEnumerable<[FakturoidInboxFile](#fakturoidinboxfile-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidInboxFile** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidInboxFile** instances.
 
 #### SelectAsync(int page, CancellationToken cancellationToken)
 
@@ -2934,7 +2934,7 @@ Gets asynchronously paged list of inbox files.
 
 Task<IEnumerable<[FakturoidInboxFile](#fakturoidinboxfile-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidInboxFile** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidInboxFile** instances.
 
 #### SendToOcrAsync(int id, CancellationToken cancellationToken)
 
@@ -2954,7 +2954,7 @@ Task
 
 ## FakturoidInventoryItemsProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -2999,7 +2999,7 @@ Archives asynchronously the inventory item.
 
 Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** class with modified entity.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidInventoryItem** class with modified entity.
 
 #### CreateAsync(FakturoidInventoryItem entity, CancellationToken cancellationToken)
 
@@ -3085,7 +3085,7 @@ Gets asynchronously list of all archived inventory items.
 
 Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
 
 #### SelectArchivedAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku, CancellationToken cancellationToken)
 
@@ -3107,7 +3107,7 @@ Gets asynchronously paged list of archived inventory items.
 
 Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
 
 #### SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku, CancellationToken cancellationToken)
 
@@ -3128,7 +3128,7 @@ Gets asynchronously list of all inventory items.
 
 Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
 
 #### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku, CancellationToken cancellationToken)
 
@@ -3150,7 +3150,7 @@ Gets asynchronously paged list of inventory items.
 
 Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
 
 #### SelectLowQuantityAsync(CancellationToken cancellationToken)
 
@@ -3165,7 +3165,7 @@ Gets asynchronously all inventory items whose quantity is below the minimum quan
 
 Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
 
 #### SelectLowQuantityAsync(int page, CancellationToken cancellationToken)
 
@@ -3181,7 +3181,7 @@ Gets asynchronously one page of inventory items whose quantity is below the mini
 
 Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
 
 #### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
@@ -3197,7 +3197,7 @@ Selects asynchronously single inventory item with specified ID.
 
 Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** class.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidInventoryItem** class.
 
 #### UnarchiveAsync(int id, CancellationToken cancellationToken)
 
@@ -3213,7 +3213,7 @@ Unarchives asynchronously the inventory item.
 
 Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** class with modified entity.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidInventoryItem** class with modified entity.
 
 #### UpdateAsync(FakturoidInventoryItem entity, CancellationToken cancellationToken)
 
@@ -3229,11 +3229,11 @@ Updates asynchronously the specified inventory item. Only the members that are n
 
 Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** class with modified entity.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidInventoryItem** class with modified entity.
 
 ## FakturoidInventoryMovesProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -3308,7 +3308,7 @@ Gets asynchronously list of all inventory moves.
 
 Task<IEnumerable<[FakturoidInventoryMove](#fakturoidinventorymove-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryMove** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidInventoryMove** instances.
 
 #### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? inventoryItemId, CancellationToken cancellationToken)
 
@@ -3329,7 +3329,7 @@ Gets asynchronously paged list of inventory moves.
 
 Task<IEnumerable<[FakturoidInventoryMove](#fakturoidinventorymove-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryMove** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidInventoryMove** instances.
 
 #### SelectSingleAsync(int inventoryItemId, int id, CancellationToken cancellationToken)
 
@@ -3346,7 +3346,7 @@ Selects asynchronously single inventory move.
 
 Task<[FakturoidInventoryMove](#fakturoidinventorymove-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidInventoryMove** class.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidInventoryMove** class.
 
 #### UpdateAsync(int inventoryItemId, FakturoidInventoryMove move, CancellationToken cancellationToken)
 
@@ -3363,11 +3363,11 @@ Updates asynchronously the specified inventory move. The direction of an existin
 
 Task<[FakturoidInventoryMove](#fakturoidinventorymove-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidInventoryMove** class with modified entity.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidInventoryMove** class with modified entity.
 
 ## FakturoidInvoiceMessageProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -3404,7 +3404,7 @@ A task that represents the asynchronous operation.
 
 ## FakturoidInvoicePaymentsProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -3477,7 +3477,7 @@ A task that represents the asynchronous operation.
 
 ## FakturoidInvoicesProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -3692,7 +3692,7 @@ Searches asynchronously for invoices based on the specified query and/or tags.
 
 Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>>
 
-A task that represents the asynchronous operation. The task result contains a list of **Altairis.Fakturoid.Client.Models.FakturoidInvoice** instances that match the search.
+A task that represents the asynchronous operation. The task result contains a list of **Graspea.Fakturoid.Client.Models.FakturoidInvoice** instances that match the search.
 
 #### SearchAsync(int page, string query, IEnumerable\<string\> tags, CancellationToken cancellationToken)
 
@@ -3710,7 +3710,7 @@ Searches asynchronously for invoices based on the specified query and/or tags.
 
 Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>>
 
-A task that represents the asynchronous operation. The task result contains a list of **Altairis.Fakturoid.Client.Models.FakturoidInvoice** instances that match the search.
+A task that represents the asynchronous operation. The task result contains a list of **Graspea.Fakturoid.Client.Models.FakturoidInvoice** instances that match the search.
 
 #### SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, InvoiceStatusCondition status, InvoiceTypeCondition documentType, CancellationToken cancellationToken)
 
@@ -3734,7 +3734,7 @@ Selects asynchronously a list of invoices based on the specified conditions.
 
 Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>>
 
-A task that represents the asynchronous operation. The task result contains a list of **Altairis.Fakturoid.Client.Models.FakturoidInvoice** instances.
+A task that represents the asynchronous operation. The task result contains a list of **Graspea.Fakturoid.Client.Models.FakturoidInvoice** instances.
 
 #### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, InvoiceStatusCondition status, InvoiceTypeCondition documentType, CancellationToken cancellationToken)
 
@@ -3759,7 +3759,7 @@ Selects asynchronously a paged list of invoices based on the specified condition
 
 Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>>
 
-A task that represents the asynchronous operation. The task result contains a list of **Altairis.Fakturoid.Client.Models.FakturoidInvoice** instances.
+A task that represents the asynchronous operation. The task result contains a list of **Graspea.Fakturoid.Client.Models.FakturoidInvoice** instances.
 
 #### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
@@ -3775,7 +3775,7 @@ Selects asynchronously single invoice with specified ID.
 
 Task<[FakturoidInvoice](#fakturoidinvoice-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidInvoice** class.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidInvoice** class.
 
 #### UndoCancelAsync(int invoiceId, CancellationToken cancellationToken)
 
@@ -3839,11 +3839,11 @@ Updates asynchronously the specified invoice.
 
 Task<[FakturoidInvoice](#fakturoidinvoice-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidInvoice** class with modified entity.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidInvoice** class with modified entity.
 
 ## FakturoidNumberFormatsProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -3874,11 +3874,11 @@ Gets asynchronously list of all number formats.
 
 Task<IEnumerable<[FakturoidNumberFormat](#fakturoidnumberformat-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidNumberFormat** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidNumberFormat** instances.
 
 ## FakturoidRecurringGeneratorsProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -3918,7 +3918,7 @@ Activates asynchronously the paused recurring generator.
 
 Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator** class with modified entity.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidRecurringGenerator** class with modified entity.
 
 #### CreateAsync(FakturoidRecurringGenerator entity, CancellationToken cancellationToken)
 
@@ -3966,7 +3966,7 @@ Pauses asynchronously the recurring generator. Pausing an already paused or fini
 
 Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator** class with modified entity.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidRecurringGenerator** class with modified entity.
 
 #### SelectAsync(DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId, CancellationToken cancellationToken)
 
@@ -3984,7 +3984,7 @@ Gets asynchronously list of all recurring generators.
 
 Task<IEnumerable<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidRecurringGenerator** instances.
 
 #### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId, CancellationToken cancellationToken)
 
@@ -4003,7 +4003,7 @@ Gets asynchronously paged list of recurring generators.
 
 Task<IEnumerable<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidRecurringGenerator** instances.
 
 #### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
@@ -4019,7 +4019,7 @@ Selects asynchronously single recurring generator with specified ID.
 
 Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator** class.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidRecurringGenerator** class.
 
 #### UpdateAsync(FakturoidRecurringGenerator entity, CancellationToken cancellationToken)
 
@@ -4035,11 +4035,11 @@ Updates asynchronously the specified recurring generator. Only the members that 
 
 Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator** class with modified entity.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidRecurringGenerator** class with modified entity.
 
 ## FakturoidSubjectsProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -4145,7 +4145,7 @@ Gets asynchronously list of all subjects.
 
 Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidSubject** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidSubject** instances.
 
 #### SelectAsync(int page, DateTime? createdSince, DateTimeOffset? updatedSince, string customId, CancellationToken cancellationToken)
 
@@ -4164,7 +4164,7 @@ Gets asynchronously paged list of subjects
 
 Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidSubject** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidSubject** instances.
 
 #### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
@@ -4180,7 +4180,7 @@ Selects asynchronously single subject with specified ID.
 
 Task<[FakturoidSubject](#fakturoidsubject-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidSubject** class.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidSubject** class.
 
 #### UpdateAsync(FakturoidSubject entity, CancellationToken cancellationToken)
 
@@ -4196,11 +4196,11 @@ Updates asynchronously the specified subject.
 
 Task<[FakturoidSubject](#fakturoidsubject-class)>
 
-Instance of **Altairis.Fakturoid.Client.Models.FakturoidSubject** class with modified entity.
+Instance of **Graspea.Fakturoid.Client.Models.FakturoidSubject** class with modified entity.
 
 ## FakturoidTodosProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -4234,7 +4234,7 @@ Gets asynchronously list of all current todos.
 
 Task<IEnumerable<[FakturoidTodo](#fakturoidtodo-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidTodo** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidTodo** instances.
 
 #### SelectAsync(int page, DateTimeOffset? since, CancellationToken cancellationToken)
 
@@ -4251,7 +4251,7 @@ Gets asynchronously paged list of current todos
 
 Task<IEnumerable<[FakturoidTodo](#fakturoidtodo-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidTodo** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidTodo** instances.
 
 #### ToggleCompletion(int id, CancellationToken cancellationToken)
 
@@ -4267,11 +4267,11 @@ Toggles the completion status of a todo task asynchronously.
 
 Task<[FakturoidTodo](#fakturoidtodo-class)>
 
-The updated **Altairis.Fakturoid.Client.Models.FakturoidTodo** instance.
+The updated **Graspea.Fakturoid.Client.Models.FakturoidTodo** instance.
 
 ## FakturoidUsersProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -4303,7 +4303,7 @@ Gets asynchronously list of all users of the account.
 
 Task<IEnumerable<[FakturoidUser](#fakturoiduser-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidUser** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidUser** instances.
 
 #### SelectCurrentAsync(CancellationToken cancellationToken)
 
@@ -4318,11 +4318,11 @@ Gets asynchronously the current user, across accounts.
 
 Task<[FakturoidUser](#fakturoiduser-class)>
 
-The current **Altairis.Fakturoid.Client.Models.FakturoidUser**.
+The current **Graspea.Fakturoid.Client.Models.FakturoidUser**.
 
 ## FakturoidWebhooksProxy Class
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Base class: [FakturoidEntityProxy](#fakturoidentityproxy-class)
 
@@ -4391,7 +4391,7 @@ Gets asynchronously list of all webhooks.
 
 Task<IEnumerable<[FakturoidWebhook](#fakturoidwebhook-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidWebhook** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidWebhook** instances.
 
 #### SelectAsync(int page, CancellationToken cancellationToken)
 
@@ -4407,7 +4407,7 @@ Gets asynchronously paged list of webhooks, paged by 40.
 
 Task<IEnumerable<[FakturoidWebhook](#fakturoidwebhook-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidWebhook** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidWebhook** instances.
 
 #### SelectFailedDeliveriesAsync(Guid failedDeliveriesUuid, CancellationToken cancellationToken)
 
@@ -4415,7 +4415,7 @@ Gets asynchronously list of failed deliveries of a webhook.
 
 | Parameter | Type | Description |
 |---|---|---|
-| failedDeliveriesUuid | Guid | The **Altairis.Fakturoid.Client.Models.FakturoidWebhook.FailedDeliveriesUuid** of the webhook. |
+| failedDeliveriesUuid | Guid | The **Graspea.Fakturoid.Client.Models.FakturoidWebhook.FailedDeliveriesUuid** of the webhook. |
 | cancellationToken | CancellationToken | The cancellation token. |
 
 
@@ -4423,7 +4423,7 @@ Gets asynchronously list of failed deliveries of a webhook.
 
 Task<IEnumerable<[FakturoidWebhookFailedDelivery](#fakturoidwebhookfaileddelivery-class)>>
 
-List of **Altairis.Fakturoid.Client.Models.FakturoidWebhookFailedDelivery** instances.
+List of **Graspea.Fakturoid.Client.Models.FakturoidWebhookFailedDelivery** instances.
 
 #### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
@@ -4439,7 +4439,7 @@ Gets asynchronously single webhook.
 
 Task<[FakturoidWebhook](#fakturoidwebhook-class)>
 
-The **Altairis.Fakturoid.Client.Models.FakturoidWebhook** instance.
+The **Graspea.Fakturoid.Client.Models.FakturoidWebhook** instance.
 
 #### UpdateAsync(FakturoidWebhook entity, CancellationToken cancellationToken)
 
@@ -4447,7 +4447,7 @@ Updates asynchronously existing webhook.
 
 | Parameter | Type | Description |
 |---|---|---|
-| entity | [FakturoidWebhook](#fakturoidwebhook-class) | The webhook to update. Its **Altairis.Fakturoid.Client.Models.FakturoidWebhook.Id** selects the webhook. |
+| entity | [FakturoidWebhook](#fakturoidwebhook-class) | The webhook to update. Its **Graspea.Fakturoid.Client.Models.FakturoidWebhook.Id** selects the webhook. |
 | cancellationToken | CancellationToken | The cancellation token. |
 
 
@@ -4455,11 +4455,11 @@ Updates asynchronously existing webhook.
 
 Task<[FakturoidWebhook](#fakturoidwebhook-class)>
 
-The updated **Altairis.Fakturoid.Client.Models.FakturoidWebhook** instance.
+The updated **Graspea.Fakturoid.Client.Models.FakturoidWebhook** instance.
 
 ## InvoiceStatusCondition Enum
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Query status condition for listing invoices
 
@@ -4476,7 +4476,7 @@ Query status condition for listing invoices
 | **Uncollectible** | Invoice can no longer be paid and is thus uncollectible |
 ## InvoiceTypeCondition Enum
 
-Namespace: Altairis.Fakturoid.Client.Proxies
+Namespace: Graspea.Fakturoid.Client.Proxies
 
 Query invoice type condition for listing invoices.
 

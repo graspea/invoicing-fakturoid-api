@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The major version is the Fakturoid API version the library targets (3.x = API v3), so a release that breaks the library API can be a minor one; such changes are listed under Changed and Removed.
 
+## [Unreleased]
+
+Planned as 3.4.0. Both packages carry this version.
+
+### Changed
+
+- Breaking: the root namespace and the core assembly are now `Graspea.Fakturoid.Client`, matching the package id, instead of `Altairis.Fakturoid.Client`. The namespaces `.Models` and `.Proxies` are renamed the same way, and so are the projects, the solution and the test, demo and purge projects of the repository. Package ids, type and member names, behaviour, the event source name, the activity source and meter names and the telemetry names are unchanged; the only value that changes is the exception type name in `ErrorType` and `error.type` for an answer below 400, now `Graspea.Fakturoid.Client.FakturoidException`. Package validation no longer compares with a baseline in this release; 3.4.0 becomes the baseline of the next one.
+
+### Migration
+
+- Replace `using Altairis.Fakturoid.Client;` with `using Graspea.Fakturoid.Client;`, and the same for `.Models` and `.Proxies`; change fully qualified type names, and strings that name the assembly, such as binding redirects or `Type.GetType` names. Rebuild what references the library. Upgrade `Graspea.Fakturoid.Client.OpenTelemetry` to 3.4.0 together with the core; the 3.3.0 add-on restores against core 3.4.0 without a warning but does not work with it, and a package built against 3.3 or earlier must be rebuilt against 3.4.0. Update queries and alerts that match the `error.type` value `Altairis.Fakturoid.Client.FakturoidException`. The package can sit next to the original `Altairis.Fakturoid.Client` package. See the README.
+
 ## [3.3.0] - 2026-12-06
 
 Both packages carry this version.

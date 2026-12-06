@@ -1,6 +1,6 @@
 # Development
 
-Notes for contributors. The library is `Altairis.Fakturoid.Client` (package `Graspea.Fakturoid.Client`). `Altairis.Fakturoid.Client.OpenTelemetry` (package `Graspea.Fakturoid.Client.OpenTelemetry`) is the optional add-on for traces and metrics; the two are released together with one version. Their tests are `Altairis.Fakturoid.Client.Tests`, and the demo and purge tools are in the other two projects of the solution. The metadata the two packages share is in `build/Package.props`, which both projects import.
+Notes for contributors. The library is `Graspea.Fakturoid.Client` (package `Graspea.Fakturoid.Client`). `Graspea.Fakturoid.Client.OpenTelemetry` (package `Graspea.Fakturoid.Client.OpenTelemetry`) is the optional add-on for traces and metrics; the two are released together with one version. Their tests are `Graspea.Fakturoid.Client.Tests`, and the demo and purge tools are in the other two projects of the solution. The metadata the two packages share is in `build/Package.props`, which both projects import.
 
 ## Requirements
 
@@ -9,16 +9,16 @@ Notes for contributors. The library is `Altairis.Fakturoid.Client` (package `Gra
 ## Build
 
 ```
-dotnet build Altairis.Fakturoid.sln -c Release
+dotnet build Graspea.Fakturoid.sln -c Release
 ```
 
-The version is never set in the project: it is `0.0.0-local` for local builds, and the release passes `-p:Version=<tag version>` to both packable projects. Package validation compares the core with the baseline `PackageValidationBaselineVersion`; the add-on gets a baseline of its own once its first version is on nuget.org.
+The version is never set in the project: it is `0.0.0-local` for local builds, and the release passes `-p:Version=<tag version>` to both packable projects. Package validation checks the target frameworks of both packages but has no baseline comparison in 3.4.0, because the renamed assembly would report every type of 3.3.0 as removed. After 3.4.0 is published, both packages get `PackageValidationBaselineVersion` 3.4.0, and the core gets back the conditional `NoWarn` of `CP0003` for `0.0.0` versions that the add-on has (a local pack is below any baseline).
 
 To check the packages, pack both projects and run the check of each:
 
 ```
-dotnet pack Altairis.Fakturoid.Client -c Release -o artifacts/pack
-dotnet pack Altairis.Fakturoid.Client.OpenTelemetry -c Release -o artifacts/pack
+dotnet pack Graspea.Fakturoid.Client -c Release -o artifacts/pack
+dotnet pack Graspea.Fakturoid.Client.OpenTelemetry -c Release -o artifacts/pack
 scripts/check-nupkg.sh artifacts/pack/Graspea.Fakturoid.Client.0.0.0-local.nupkg 0.0.0-local
 scripts/check-nupkg-opentelemetry.sh artifacts/pack/Graspea.Fakturoid.Client.OpenTelemetry.0.0.0-local.nupkg 0.0.0-local
 ```
@@ -37,21 +37,21 @@ dotnet run Checks/serialization-check.cs
 
 ## Tests
 
-`Altairis.Fakturoid.Client.Tests` holds the acceptance tests of the HTTP, authentication, retry, timeout, cancellation and logging rules of issue #1 (MSTest). Each test carries the ID of its rule as `TestCategory`, for example `LIFE-05`. They talk only to servers they start on 127.0.0.1 and to fake handlers; while they run, every other HTTPS request goes to a local recording proxy, and a request through it to any host but the test's own fails the run. They never call the API.
+`Graspea.Fakturoid.Client.Tests` holds the acceptance tests of the HTTP, authentication, retry, timeout, cancellation and logging rules of issue #1 (MSTest). Each test carries the ID of its rule as `TestCategory`, for example `LIFE-05`. They talk only to servers they start on 127.0.0.1 and to fake handlers; while they run, every other HTTPS request goes to a local recording proxy, and a request through it to any host but the test's own fails the run. They never call the API.
 
 The library is tested in four runs, one per assembly and runtime. `FAKTUROID_TEST_LIBRARY_TFM` names the library assembly a run must load; the first test fails when another one is loaded (on CI also when the variable is missing) and is skipped locally without it.
 
 ```
 # 1. The net10.0 assembly on .NET 10
-FAKTUROID_TEST_LIBRARY_TFM=net10.0 dotnet test Altairis.Fakturoid.Client.Tests -c Release -f net10.0
+FAKTUROID_TEST_LIBRARY_TFM=net10.0 dotnet test Graspea.Fakturoid.Client.Tests -c Release -f net10.0
 
 # 2. The netstandard2.0 assembly on .NET 10, built into its own folder
-FAKTUROID_TEST_LIBRARY_TFM=netstandard2.0 dotnet test Altairis.Fakturoid.Client.Tests -c Release -f net10.0 -p:LibraryTargetFramework=netstandard2.0 --artifacts-path artifacts/netstandard
+FAKTUROID_TEST_LIBRARY_TFM=netstandard2.0 dotnet test Graspea.Fakturoid.Client.Tests -c Release -f net10.0 -p:LibraryTargetFramework=netstandard2.0 --artifacts-path artifacts/netstandard
 
 # 3. and 4. The netstandard2.0 assembly on .NET Framework 4.6.2 and 4.8, on Windows (PowerShell)
 $env:FAKTUROID_TEST_LIBRARY_TFM = "netstandard2.0"
-dotnet test Altairis.Fakturoid.Client.Tests -c Release -f net462
-dotnet test Altairis.Fakturoid.Client.Tests -c Release -f net48
+dotnet test Graspea.Fakturoid.Client.Tests -c Release -f net462
+dotnet test Graspea.Fakturoid.Client.Tests -c Release -f net48
 ```
 
 The .NET Framework targets of the test project are built on Windows only; elsewhere `-p:CompileNetFx=true` adds them to a build, which checks that they compile. One rule's tests run with `--filter TestCategory=RETRY-03`. A few tests depend on one runtime and report themselves skipped (inconclusive) on the others. The tests run one after another and take about a quarter of a minute per run; they wait on events, not on long sleeps.
@@ -64,10 +64,10 @@ CI runs 1 and 2 in the job `build` (Ubuntu) and runs 3 and 4 in the job `netfx` 
 
 ```
 dotnet tool restore
-dotnet build Altairis.Fakturoid.Client -c Release
-dotnet mddox Altairis.Fakturoid.Client/bin/Release/netstandard2.0/Altairis.Fakturoid.Client.dll -o API-Reference.md -f github -n -d -i "{assembly} API documentation"
-dotnet build Altairis.Fakturoid.Client.OpenTelemetry -c Release
-dotnet mddox Altairis.Fakturoid.Client.OpenTelemetry/bin/Release/netstandard2.0/Graspea.Fakturoid.Client.OpenTelemetry.dll -o API-Reference-OpenTelemetry.md -f github -n -d -i "{assembly} API documentation"
+dotnet build Graspea.Fakturoid.Client -c Release
+dotnet mddox Graspea.Fakturoid.Client/bin/Release/netstandard2.0/Graspea.Fakturoid.Client.dll -o API-Reference.md -f github -n -d -i "{assembly} API documentation"
+dotnet build Graspea.Fakturoid.Client.OpenTelemetry -c Release
+dotnet mddox Graspea.Fakturoid.Client.OpenTelemetry/bin/Release/netstandard2.0/Graspea.Fakturoid.Client.OpenTelemetry.dll -o API-Reference-OpenTelemetry.md -f github -n -d -i "{assembly} API documentation"
 ```
 
 ## Repository settings (one time)
