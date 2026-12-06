@@ -65,9 +65,9 @@ public sealed class ObserverSeamTests : TestBase {
     public void OTEL_05_Options_CopyTheObserver() {
         var observer = new RecordingObserver();
         var options = TestOptions.Fake(o => o.Observer = observer);
-        Assert.AreSame(observer, FakturoidContextOptions.Validate(options, forContext: true).Observer);
-        Assert.AreSame(observer, FakturoidContextOptions.Validate(options, forContext: false).Observer);
-        Assert.IsNull(FakturoidContextOptions.Validate(TestOptions.Fake(), forContext: true).Observer);
+        Assert.AreSame(observer, FakturoidContextOptions.Validate(options, OptionsUse.Context).Observer);
+        Assert.AreSame(observer, FakturoidContextOptions.Validate(options, OptionsUse.CurrentUser).Observer);
+        Assert.IsNull(FakturoidContextOptions.Validate(TestOptions.Fake(), OptionsUse.Context).Observer);
     }
 
     [TestMethod]

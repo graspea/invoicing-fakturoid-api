@@ -41,7 +41,7 @@ public class FakturoidContext : IDisposable {
     /// <exception cref="ArgumentException">A setting is missing or not valid, or the default transport of the process was created with another
     /// <see cref="FakturoidContextOptions.ConnectionLifetime"/> or <see cref="FakturoidContextOptions.MaxConnectionsPerServer"/>.</exception>
     public FakturoidContext(FakturoidContextOptions options) : this() {
-        this.Pipeline = CreatePipeline(options, null, forContext: true);
+        this.Pipeline = CreatePipeline(options, null, OptionsUse.Context);
     }
 
     /// <summary>
@@ -55,7 +55,7 @@ public class FakturoidContext : IDisposable {
     /// <exception cref="ArgumentException">A setting is missing or not valid.</exception>
     public FakturoidContext(HttpClient httpClient, FakturoidContextOptions options) : this() {
         if (httpClient == null) throw new ArgumentNullException(nameof(httpClient));
-        this.Pipeline = CreatePipeline(options, httpClient, forContext: true);
+        this.Pipeline = CreatePipeline(options, httpClient, OptionsUse.Context);
     }
 
     /// <summary>
@@ -68,7 +68,7 @@ public class FakturoidContext : IDisposable {
     /// <exception cref="ArgumentException">A setting is missing or not valid.</exception>
     public FakturoidContext(HttpMessageHandler handler, FakturoidContextOptions options) : this() {
         if (handler == null) throw new ArgumentNullException(nameof(handler));
-        var checkedOptions = FakturoidContextOptions.Validate(options, forContext: true);
+        var checkedOptions = FakturoidContextOptions.Validate(options, OptionsUse.Context);
         this.ownedClient = new HttpClient(handler, disposeHandler: false) { Timeout = Timeout.InfiniteTimeSpan };
         this.Pipeline = new FakturoidPipeline(checkedOptions, FakturoidPipeline.Fixed(this.ownedClient), suppliedClient: false);
     }
@@ -83,7 +83,7 @@ public class FakturoidContext : IDisposable {
     /// <exception cref="ArgumentException">A setting is missing or not valid.</exception>
     public FakturoidContext(Func<HttpClient> httpClientFactory, FakturoidContextOptions options) : this() {
         if (httpClientFactory == null) throw new ArgumentNullException(nameof(httpClientFactory));
-        var checkedOptions = FakturoidContextOptions.Validate(options, forContext: true);
+        var checkedOptions = FakturoidContextOptions.Validate(options, OptionsUse.Context);
         this.Pipeline = new FakturoidPipeline(checkedOptions, (out IDisposable lease) => {
             lease = null;
             return httpClientFactory() ?? throw new InvalidOperationException("The HttpClient factory returned null.");
@@ -263,7 +263,7 @@ public class FakturoidContext : IDisposable {
     /// <summary>
     /// Exchanges the authorization code for tokens (OAuth 2 Authorization Code Flow).
     /// </summary>
-    /// <param name="options">The settings: <see cref="FakturoidContextOptions.ClientId"/>, <see cref="FakturoidContextOptions.ClientSecret"/>, <see cref="FakturoidContextOptions.UserAgent"/> and <see cref="FakturoidContextOptions.BaseAddress"/>; the account name and the refresh token are ignored.</param>
+    /// <param name="options">The settings: <see cref="FakturoidContextOptions.ClientId"/>, <see cref="FakturoidContextOptions.ClientSecret"/>, <see cref="FakturoidContextOptions.UserAgent"/> and <see cref="FakturoidContextOptions.BaseAddress"/>; the account name and the refresh token are ignored. With <see cref="FakturoidContextOptions.OAuthFlow"/> set to <see cref="FakturoidOAuthFlow.ClientCredentials"/> the call throws <see cref="ArgumentException"/>.</param>
     /// <param name="code">The authorization code received on the redirect URI.</param>
     /// <param name="redirectUri">The redirect URI used when requesting the code.</param>
     /// <param name="httpClient">Optional HTTP client, used for this call only and never changed or disposed; null uses the default transport.</param>
@@ -275,7 +275,7 @@ public class FakturoidContext : IDisposable {
     /// <exception cref="FakturoidException">The server rejected the request, or its answer holds no usable token.</exception>
     /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
     public static async Task<FakturoidAccessToken> ExchangeAuthorizationCodeAsync(FakturoidContextOptions options, string code, string redirectUri, HttpClient httpClient = null, CancellationToken cancellationToken = default) {
-        var pipeline = CreatePipeline(options, httpClient, forContext: false);
+        var pipeline = CreatePipeline(options, httpClient, OptionsUse.Exchange);
         ValidateRequired(code, nameof(code));
         ValidateRequired(redirectUri, nameof(redirectUri));
 
@@ -285,6 +285,7 @@ public class FakturoidContext : IDisposable {
     /// <summary>
     /// Gets the current user and the accounts the user can access, without an account name.
     /// Use it after <see cref="ExchangeAuthorizationCodeAsync"/> to find the account slug; without a refresh token it returns the API user who owns the client credentials.
+    /// Set <see cref="FakturoidContextOptions.OAuthFlow"/> to <see cref="FakturoidOAuthFlow.AuthorizationCode"/> so that options without a refresh token are rejected instead of using the Client Credentials Flow.
     /// </summary>
     /// <param name="options">The settings; the account name is ignored. With <see cref="FakturoidContextOptions.AccessTokenCache"/>, the token obtained here is reused by the contexts with the same credentials.</param>
     /// <param name="httpClient">Optional HTTP client, used for this call only and never changed or disposed; null uses the default transport.</param>
@@ -296,7 +297,7 @@ public class FakturoidContext : IDisposable {
     /// <exception cref="FakturoidException">The server rejected the request.</exception>
     /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
     public static async Task<FakturoidUser> GetCurrentUserAsync(FakturoidContextOptions options, HttpClient httpClient = null, CancellationToken cancellationToken = default) {
-        var pipeline = CreatePipeline(options, httpClient, forContext: false);
+        var pipeline = CreatePipeline(options, httpClient, OptionsUse.CurrentUser);
         if (pipeline.Options.Observer != null) return await pipeline.SendAsync(HttpMethod.Get, "user.json", null, read => FakturoidJson.Deserialize<FakturoidUser>(read.Body), cancellationToken).ConfigureAwait(false);
         var response = await pipeline.SendAsync(HttpMethod.Get, "user.json", null, cancellationToken).ConfigureAwait(false);
         return FakturoidJson.Deserialize<FakturoidUser>(response.Body);
@@ -355,8 +356,8 @@ public class FakturoidContext : IDisposable {
     /// <summary>
     /// Checks the settings and builds the pipeline on the given client, or on the default transport when it is null.
     /// </summary>
-    private static FakturoidPipeline CreatePipeline(FakturoidContextOptions options, HttpClient httpClient, bool forContext) {
-        var checkedOptions = FakturoidContextOptions.Validate(options, forContext);
+    private static FakturoidPipeline CreatePipeline(FakturoidContextOptions options, HttpClient httpClient, OptionsUse use) {
+        var checkedOptions = FakturoidContextOptions.Validate(options, use);
         if (httpClient != null) return new FakturoidPipeline(checkedOptions, FakturoidPipeline.Fixed(httpClient), suppliedClient: true);
 
         FakturoidDefaultTransport.Use(checkedOptions.ConnectionLifetime, checkedOptions.MaxConnectionsPerServer);

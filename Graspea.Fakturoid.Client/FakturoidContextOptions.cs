@@ -31,9 +31,18 @@ public sealed class FakturoidContextOptions {
     public Func<string> ClientSecretProvider { get; set; }
 
     /// <summary>
-    /// Gets or sets the refresh token of the Authorization Code Flow. Null or empty uses the Client Credentials Flow.
+    /// Gets or sets the refresh token of the Authorization Code Flow. Null or empty uses the Client Credentials Flow,
+    /// unless <see cref="OAuthFlow"/> is <see cref="FakturoidOAuthFlow.AuthorizationCode"/>, which makes it an error.
     /// </summary>
     public string RefreshToken { get; set; }
+
+    /// <summary>
+    /// Gets or sets the OAuth 2 flow. The default, <see cref="FakturoidOAuthFlow.Automatic"/>, keeps the choice of earlier versions.
+    /// Set an explicit flow to have the settings checked before any request: <see cref="FakturoidOAuthFlow.AuthorizationCode"/> requires <see cref="RefreshToken"/>
+    /// (null, empty or white space throws <see cref="ArgumentException"/>), and <see cref="FakturoidOAuthFlow.ClientCredentials"/> forbids it.
+    /// A value that is not defined throws <see cref="ArgumentException"/>. The value is copied when a context is created.
+    /// </summary>
+    public FakturoidOAuthFlow OAuthFlow { get; set; }
 
     /// <summary>
     /// Gets or sets the User-Agent header sent with every request. Required: Fakturoid wants the name of your application and a technical contact,
@@ -148,19 +157,20 @@ public sealed class FakturoidContextOptions {
     /// Checks the settings and returns the copy a context or a static call keeps, with the normalized base address.
     /// </summary>
     /// <param name="options">The settings.</param>
-    /// <param name="forContext">True for a context; false for a static method, whose copy has no account name.</param>
+    /// <param name="use">What the copy is for: a context needs an account name, a static call ignores it, and the flow rules differ by use.</param>
     /// <returns>The checked copy.</returns>
     /// <exception cref="ArgumentNullException">options</exception>
     /// <exception cref="ArgumentException">A setting is missing or not valid; the message names it.</exception>
-    internal static FakturoidContextOptions Validate(FakturoidContextOptions options, bool forContext) {
+    internal static FakturoidContextOptions Validate(FakturoidContextOptions options, OptionsUse use) {
         if (options == null) throw new ArgumentNullException(nameof(options));
 
         var copy = (FakturoidContextOptions)options.MemberwiseClone();
-        if (forContext) Require(copy.AccountName, nameof(AccountName)); else copy.AccountName = null;
+        if (use == OptionsUse.Context) Require(copy.AccountName, nameof(AccountName)); else copy.AccountName = null;
         Require(copy.ClientId, nameof(ClientId));
         if ((copy.ClientSecretProvider == null) == string.IsNullOrWhiteSpace(copy.ClientSecret)) throw new ArgumentException("Set either ClientSecret or ClientSecretProvider.", copy.ClientSecretProvider == null ? nameof(ClientSecret) : nameof(ClientSecretProvider));
         Require(copy.UserAgent, nameof(UserAgent));
         if (!IsValidUserAgent(copy.UserAgent)) throw new ArgumentException("UserAgent must name your application and a technical contact in printable ASCII, e.g. \"YourAppName (admin@example.com)\".", nameof(UserAgent));
+        CheckFlow(copy, use);
         copy.BaseAddress = NormalizeBaseAddress(copy.BaseAddress, copy.AllowInsecureBaseAddress);
         CheckTimeout(copy.AttemptTimeout, nameof(AttemptTimeout));
         CheckTimeout(copy.OperationTimeout, nameof(OperationTimeout));
@@ -170,6 +180,26 @@ public sealed class FakturoidContextOptions {
         if (copy.ConnectionLifetime <= TimeSpan.Zero || copy.ConnectionLifetime.TotalMilliseconds > int.MaxValue) throw new ArgumentException("ConnectionLifetime must be greater than zero and at most int.MaxValue milliseconds.", nameof(ConnectionLifetime));
         if (copy.MaxConnectionsPerServer < 1) throw new ArgumentException("MaxConnectionsPerServer must be null or at least 1.", nameof(MaxConnectionsPerServer));
         return copy;
+    }
+
+    // The flow rules. A failure names the setting and never holds its value. Automatic keeps the checks of earlier versions.
+    private static void CheckFlow(FakturoidContextOptions options, OptionsUse use) {
+        var flow = options.OAuthFlow;
+        if (!Enum.IsDefined(typeof(FakturoidOAuthFlow), flow)) throw new ArgumentException("OAuthFlow is not a defined value.", nameof(OAuthFlow));
+        var hasToken = !string.IsNullOrEmpty(options.RefreshToken);
+        switch (use) {
+            case OptionsUse.Exchange:
+                if (flow == FakturoidOAuthFlow.ClientCredentials) throw new ArgumentException("The Client Credentials Flow has no authorization code to exchange.", nameof(OAuthFlow));
+                break;
+            case OptionsUse.Revoke:
+                if (flow == FakturoidOAuthFlow.ClientCredentials) throw new ArgumentException("The Client Credentials Flow has no refresh token to revoke.", nameof(OAuthFlow));
+                Require(options.RefreshToken, nameof(RefreshToken));
+                break;
+            default:
+                if (flow == FakturoidOAuthFlow.AuthorizationCode) Require(options.RefreshToken, nameof(RefreshToken));
+                else if (flow == FakturoidOAuthFlow.ClientCredentials && hasToken) throw new ArgumentException("RefreshToken must be empty for the Client Credentials Flow.", nameof(RefreshToken));
+                break;
+        }
     }
 
     private static void Require(string value, string name) {
@@ -214,4 +244,14 @@ public sealed class FakturoidContextOptions {
         return value.AbsolutePath.EndsWith("/", StringComparison.Ordinal) ? value : new Uri(value.AbsoluteUri + "/");
     }
 
+}
+
+/// <summary>
+/// What a checked copy of <see cref="FakturoidContextOptions"/> is used for.
+/// </summary>
+internal enum OptionsUse {
+    Context,
+    CurrentUser,
+    Exchange,
+    Revoke,
 }
