@@ -114,9 +114,10 @@ public abstract class FakturoidEntityProxy {
         if (string.IsNullOrWhiteSpace(uri)) throw new ArgumentException("Value cannot be empty or whitespace only string.", nameof(uri));
 
         // Get result
-        var r = await this.Context.Pipeline.SendAsync(HttpMethod.Get, uri, null, cancellationToken).ConfigureAwait(false);
-
-        // Parse and return result
+        // Parse and return result; with an observer inside the operation
+        var pipeline = this.Context.Pipeline;
+        if (pipeline.Options.Observer != null) return await pipeline.SendAsync(HttpMethod.Get, uri, null, read => FakturoidJson.Deserialize<T>(read.Body), cancellationToken).ConfigureAwait(false);
+        var r = await pipeline.SendAsync(HttpMethod.Get, uri, null, cancellationToken).ConfigureAwait(false);
         return FakturoidJson.Deserialize<T>(r.Body);
     }
 
@@ -141,9 +142,14 @@ public abstract class FakturoidEntityProxy {
         if (newEntity == null) throw new ArgumentNullException(nameof(newEntity));
 
         // Create new entity
-        var r = await this.Context.Pipeline.SendAsync(HttpMethod.Post, uri, FakturoidExtensionMethods.FakturoidJsonContent(newEntity, FakturoidJson.Options), cancellationToken).ConfigureAwait(false);
+        // Extract ID from URI or body; with an observer inside the operation
+        var pipeline = this.Context.Pipeline;
+        var json = FakturoidExtensionMethods.FakturoidJsonContent(newEntity, FakturoidJson.Options);
+        if (pipeline.Options.Observer != null) return await pipeline.SendAsync(HttpMethod.Post, uri, json, ReadCreatedId, cancellationToken).ConfigureAwait(false);
+        return ReadCreatedId(await pipeline.SendAsync(HttpMethod.Post, uri, json, cancellationToken).ConfigureAwait(false));
+    }
 
-        // Extract ID from URI or body
+    private static int ReadCreatedId(FakturoidResponse r) {
         try {
             if(r.Location is not null) {
                 var idString = r.Location.ToString();
@@ -196,9 +202,11 @@ public abstract class FakturoidEntityProxy {
         if (entity == null) throw new ArgumentNullException(nameof(entity));
 
         // Get result
-        var r = await this.Context.Pipeline.SendAsync(PatchMethod, uri, FakturoidExtensionMethods.FakturoidJsonContent(entity, FakturoidJson.UpdateOptions), cancellationToken).ConfigureAwait(false);
-
-        // Return updated entity
+        // Return updated entity; with an observer read inside the operation
+        var pipeline = this.Context.Pipeline;
+        var json = FakturoidExtensionMethods.FakturoidJsonContent(entity, FakturoidJson.UpdateOptions);
+        if (pipeline.Options.Observer != null) return await pipeline.SendAsync(PatchMethod, uri, json, read => FakturoidJson.Deserialize<T>(read.Body), cancellationToken).ConfigureAwait(false);
+        var r = await pipeline.SendAsync(PatchMethod, uri, json, cancellationToken).ConfigureAwait(false);
         return FakturoidJson.Deserialize<T>(r.Body);
     }
 
@@ -227,7 +235,10 @@ public abstract class FakturoidEntityProxy {
     /// <exception cref="ArgumentException">Value cannot be empty or whitespace only string.;uri</exception>
     protected async Task<T> PostAsync<T>(string uri, object body = null, CancellationToken cancellationToken = default) {
         EnsureUri(uri);
-        var r = await this.Context.Pipeline.SendAsync(HttpMethod.Post, uri, FakturoidExtensionMethods.FakturoidJsonContent(body, FakturoidJson.Options), cancellationToken).ConfigureAwait(false);
+        var pipeline = this.Context.Pipeline;
+        var json = FakturoidExtensionMethods.FakturoidJsonContent(body, FakturoidJson.Options);
+        if (pipeline.Options.Observer != null) return await pipeline.SendAsync(HttpMethod.Post, uri, json, read => FakturoidJson.Deserialize<T>(read.Body), cancellationToken).ConfigureAwait(false);
+        var r = await pipeline.SendAsync(HttpMethod.Post, uri, json, cancellationToken).ConfigureAwait(false);
         return FakturoidJson.Deserialize<T>(r.Body);
     }
 
@@ -243,7 +254,10 @@ public abstract class FakturoidEntityProxy {
     /// <exception cref="ArgumentException">Value cannot be empty or whitespace only string.;uri</exception>
     protected async Task<T> PatchAsync<T>(string uri, object body = null, CancellationToken cancellationToken = default) {
         EnsureUri(uri);
-        var r = await this.Context.Pipeline.SendAsync(PatchMethod, uri, FakturoidExtensionMethods.FakturoidJsonContent(body, FakturoidJson.UpdateOptions), cancellationToken).ConfigureAwait(false);
+        var pipeline = this.Context.Pipeline;
+        var json = FakturoidExtensionMethods.FakturoidJsonContent(body, FakturoidJson.UpdateOptions);
+        if (pipeline.Options.Observer != null) return await pipeline.SendAsync(PatchMethod, uri, json, read => FakturoidJson.Deserialize<T>(read.Body), cancellationToken).ConfigureAwait(false);
+        var r = await pipeline.SendAsync(PatchMethod, uri, json, cancellationToken).ConfigureAwait(false);
         return FakturoidJson.Deserialize<T>(r.Body);
     }
 

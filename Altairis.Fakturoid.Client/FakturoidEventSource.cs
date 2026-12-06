@@ -48,6 +48,11 @@ internal sealed class FakturoidEventSource : EventSource {
         if (this.IsEnabled(EventLevel.Informational, EventKeywords.None)) this.WriteEvent(7, operation, exceptionType);
     }
 
+    [Event(8, Level = EventLevel.Informational)]
+    public void ObserverFailed(string hook, string exceptionType) {
+        if (this.IsEnabled(EventLevel.Informational, EventKeywords.None)) this.WriteEvent(8, hook, exceptionType);
+    }
+
     /// <summary>
     /// The reason of a failed attempt: the status code, or the type name of the exception.
     /// </summary>

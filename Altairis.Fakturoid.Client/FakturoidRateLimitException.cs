@@ -20,8 +20,15 @@ public class FakturoidRateLimitException : FakturoidException {
         : base(statusCode, responseHeaders, responseBody) {
 
         this.RateLimit = FakturoidRateLimit.FromHeaders(this.ResponseHeaders);
-        this.RetryAfter = GetRetryAfter(this.ResponseHeaders, now) ?? (this.RemainingInterval is int seconds ? TimeSpan.FromSeconds(Math.Max(0, seconds)) : null);
+        var header = GetRetryAfter(this.ResponseHeaders, now);
+        this.RetryAfterFromHeader = header != null;
+        this.RetryAfter = header ?? (this.RemainingInterval is int seconds ? TimeSpan.FromSeconds(Math.Max(0, seconds)) : null);
     }
+
+    /// <summary>
+    /// Gets whether <see cref="RetryAfter"/> comes from the Retry-After header (true) or from the reset time of the rate limit (false); for the observer's delay source.
+    /// </summary>
+    internal bool RetryAfterFromHeader { get; }
 
     /// <summary>
     /// Gets the wait the server asked for before the next request: the Retry-After header (seconds or a date), else the reset time of the rate limit.

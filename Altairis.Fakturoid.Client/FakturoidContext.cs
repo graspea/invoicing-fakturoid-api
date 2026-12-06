@@ -297,6 +297,7 @@ public class FakturoidContext : IDisposable {
     /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
     public static async Task<FakturoidUser> GetCurrentUserAsync(FakturoidContextOptions options, HttpClient httpClient = null, CancellationToken cancellationToken = default) {
         var pipeline = CreatePipeline(options, httpClient, forContext: false);
+        if (pipeline.Options.Observer != null) return await pipeline.SendAsync(HttpMethod.Get, "user.json", null, read => FakturoidJson.Deserialize<FakturoidUser>(read.Body), cancellationToken).ConfigureAwait(false);
         var response = await pipeline.SendAsync(HttpMethod.Get, "user.json", null, cancellationToken).ConfigureAwait(false);
         return FakturoidJson.Deserialize<FakturoidUser>(response.Body);
     }
@@ -308,6 +309,7 @@ public class FakturoidContext : IDisposable {
     /// <returns>Instance of <see cref="FakturoidAccount"/> class containing the account information.</returns>
     /// <exception cref="FakturoidException">The server rejected the request.</exception>
     public async Task<FakturoidAccount> GetAccountInfoAsync(CancellationToken cancellationToken = default) {
+        if (this.Pipeline.Options.Observer != null) return await this.Pipeline.SendAsync(HttpMethod.Get, "account.json", null, read => FakturoidJson.Deserialize<FakturoidAccount>(read.Body), cancellationToken).ConfigureAwait(false);
         var response = await this.Pipeline.SendAsync(HttpMethod.Get, "account.json", null, cancellationToken).ConfigureAwait(false);
         return FakturoidJson.Deserialize<FakturoidAccount>(response.Body);
     }

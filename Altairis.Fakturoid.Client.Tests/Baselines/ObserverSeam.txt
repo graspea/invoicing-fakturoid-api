@@ -1,0 +1,34 @@
+type FakturoidObserver : abstract class
+FakturoidObserver ctor protected ()
+FakturoidObserver method public virtual object OperationStarting(FakturoidOperation operation)
+FakturoidObserver method public virtual void RetryScheduled(FakturoidOperation operation, object state, FakturoidRetry retry)
+FakturoidObserver method public virtual void OperationEnded(FakturoidOperation operation, object state)
+FakturoidObserver method public virtual object TokenRequestStarting(FakturoidTokenRequest request)
+FakturoidObserver method public virtual void TokenRequestEnded(FakturoidTokenRequest request, object state)
+FakturoidObserver method public virtual void TokenCacheFailed(FakturoidTokenCacheFailure failure)
+type FakturoidOperation : sealed class
+FakturoidOperation property string Name { get; }
+FakturoidOperation property string Method { get; }
+FakturoidOperation property string Event { get; }
+FakturoidOperation property string AccountName { get; }
+FakturoidOperation property int? StatusCode { get; }
+FakturoidOperation property int Retries { get; }
+FakturoidOperation property bool TokenRefused { get; }
+FakturoidOperation property Exception Error { get; }
+FakturoidOperation property string ErrorType { get; }
+FakturoidOperation property string FailureCause { get; }
+FakturoidOperation property bool Canceled { get; }
+type FakturoidRetry : sealed class
+FakturoidRetry property int Attempt { get; }
+FakturoidRetry property string ErrorType { get; }
+FakturoidRetry property TimeSpan Delay { get; }
+FakturoidRetry property string DelaySource { get; }
+type FakturoidTokenRequest : sealed class
+FakturoidTokenRequest property string GrantType { get; }
+FakturoidTokenRequest property int? StatusCode { get; }
+FakturoidTokenRequest property string ErrorType { get; }
+FakturoidTokenRequest property bool Abandoned { get; }
+type FakturoidTokenCacheFailure : sealed class
+FakturoidTokenCacheFailure property string Operation { get; }
+FakturoidTokenCacheFailure property string ErrorType { get; }
+FakturoidContextOptions property FakturoidObserver Observer { get; set; }

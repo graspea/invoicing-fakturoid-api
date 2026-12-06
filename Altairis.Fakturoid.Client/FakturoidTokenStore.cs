@@ -59,7 +59,7 @@ internal static class FakturoidTokenStore {
         var options = pipeline.Options;
         while (true) {
             operation.ThrowIfCancellationRequested();
-            var cached = options.AccessTokenCache == null ? null : (await CacheGetAsync(options.AccessTokenCache, key, operation).ConfigureAwait(false)).Token;
+            var cached = options.AccessTokenCache == null ? null : (await CacheGetAsync(options.AccessTokenCache, key, options.Observer, operation).ConfigureAwait(false)).Token;
             Entry entry;
             TaskCompletionSource<FakturoidTokenResult> lead = null;
             Task<FakturoidTokenResult> flight;
@@ -95,7 +95,7 @@ internal static class FakturoidTokenStore {
             entry.Refused = accessToken;
             if (entry.Token != null && entry.Token.AccessToken == accessToken) entry.Token = null;
         }
-        if (options.AccessTokenCache != null) await CacheRemoveAsync(options.AccessTokenCache, key, accessToken, operation).ConfigureAwait(false);
+        if (options.AccessTokenCache != null) await CacheRemoveAsync(options.AccessTokenCache, key, accessToken, options.Observer, operation).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -103,12 +103,13 @@ internal static class FakturoidTokenStore {
     /// </summary>
     internal static async Task ForgetAsync(FakturoidPipeline pipeline, string key, CancellationToken cancellationToken) {
         var cache = pipeline.Options.AccessTokenCache;
+        var observer = pipeline.Options.Observer;
         lock (Gate) {
             if (Entries.TryGetValue(key, out var entry)) entry.Token = null;
         }
         if (cache == null) return;
-        var cached = (await CacheGetAsync(cache, key, cancellationToken).ConfigureAwait(false)).Token;
-        if (cached?.AccessToken != null) await CacheRemoveAsync(cache, key, cached.AccessToken, cancellationToken).ConfigureAwait(false);
+        var cached = (await CacheGetAsync(cache, key, observer, cancellationToken).ConfigureAwait(false)).Token;
+        if (cached?.AccessToken != null) await CacheRemoveAsync(cache, key, cached.AccessToken, observer, cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task<FakturoidTokenResult> LeadAsync(FakturoidPipeline pipeline, string key, string secret, string refused, HttpClient client, Entry entry, TaskCompletionSource<FakturoidTokenResult> lead, CancellationToken operation) {
@@ -120,7 +121,7 @@ internal static class FakturoidTokenStore {
             var cacheFailed = false;
             if (cache != null) {
                 // Another process, or a request that ended a moment ago, may have stored a token.
-                var (cached, failed) = await CacheGetAsync(cache, key, operation).ConfigureAwait(false);
+                var (cached, failed) = await CacheGetAsync(cache, key, options.Observer, operation).ConfigureAwait(false);
                 cacheFailed = failed;
                 if (IsUsable(cached, options.UtcNow()) && !IsRefused(cached, entry, refused)) {
                     FakturoidEventSource.Log.TokenAcquired(Flow(options), "cache", (long)(cached.ExpiresAt - options.UtcNow()).TotalSeconds);
@@ -134,7 +135,7 @@ internal static class FakturoidTokenStore {
 
             // Set before the cache is written, so that a token obtained is published even when the leader is cancelled now.
             var copy = result.Token;
-            var setFailed = !await CacheSetAsync(cache, key, new FakturoidCachedAccessToken { AccessToken = copy.AccessToken, TokenType = copy.TokenType, ExpiresAt = copy.ExpiresAt }, operation).ConfigureAwait(false);
+            var setFailed = !await CacheSetAsync(cache, key, new FakturoidCachedAccessToken { AccessToken = copy.AccessToken, TokenType = copy.TokenType, ExpiresAt = copy.ExpiresAt }, options.Observer, operation).ConfigureAwait(false);
             return result = new FakturoidTokenResult(copy, keepCopy: cacheFailed || setFailed);
         } finally {
             lock (Gate) {
@@ -172,33 +173,40 @@ internal static class FakturoidTokenStore {
 
     // The cache fails open: an exception of the implementation is a miss on read and is ignored on write and remove, unless the operation token is cancelled; then it ends the call.
 #pragma warning disable CA1031 // Do not catch general exception types
-    private static async Task<(FakturoidCachedAccessToken Token, bool Failed)> CacheGetAsync(IFakturoidAccessTokenCache cache, string key, CancellationToken cancellationToken) {
+    private static async Task<(FakturoidCachedAccessToken Token, bool Failed)> CacheGetAsync(IFakturoidAccessTokenCache cache, string key, FakturoidObserver observer, CancellationToken cancellationToken) {
         try {
             return (await cache.GetAsync(key, cancellationToken).ConfigureAwait(false), false);
         } catch (Exception ex) when (!cancellationToken.IsCancellationRequested) {
             FakturoidEventSource.Log.TokenCacheFailed("get", ex.GetType().Name);
+            Observe(observer, "get", ex);
             return (null, true);
         }
     }
 
-    private static async Task<bool> CacheSetAsync(IFakturoidAccessTokenCache cache, string key, FakturoidCachedAccessToken token, CancellationToken cancellationToken) {
+    private static async Task<bool> CacheSetAsync(IFakturoidAccessTokenCache cache, string key, FakturoidCachedAccessToken token, FakturoidObserver observer, CancellationToken cancellationToken) {
         try {
             await cache.SetAsync(key, token, cancellationToken).ConfigureAwait(false);
             return true;
         } catch (Exception ex) when (!cancellationToken.IsCancellationRequested) {
             FakturoidEventSource.Log.TokenCacheFailed("set", ex.GetType().Name);
+            Observe(observer, "set", ex);
             return false;
         }
     }
 
-    private static async Task CacheRemoveAsync(IFakturoidAccessTokenCache cache, string key, string accessToken, CancellationToken cancellationToken) {
+    private static async Task CacheRemoveAsync(IFakturoidAccessTokenCache cache, string key, string accessToken, FakturoidObserver observer, CancellationToken cancellationToken) {
         try {
             await cache.RemoveAsync(key, accessToken, cancellationToken).ConfigureAwait(false);
         } catch (Exception ex) when (!cancellationToken.IsCancellationRequested) {
             FakturoidEventSource.Log.TokenCacheFailed("remove", ex.GetType().Name);
+            Observe(observer, "remove", ex);
         }
     }
 #pragma warning restore CA1031 // Do not catch general exception types
+
+    private static void Observe(FakturoidObserver observer, string operation, Exception failure) {
+        if (observer != null) FakturoidObserverGuard.TokenCacheFailed(observer, new FakturoidTokenCacheFailure(operation, failure.GetType().FullName));
+    }
 
     /// <summary>
     /// The state of one credential key; changed under the gate only.

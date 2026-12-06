@@ -117,6 +117,35 @@ internal sealed class FakturoidPipeline {
         => this.RunAsync(method, this.Resolve(uri), json, bearer: true, destination: null, cancellationToken);
 
     /// <summary>
+    /// Sends an API request like <see cref="SendAsync(HttpMethod, string, string, CancellationToken)"/> and reads the result inside the operation,
+    /// so that an observer sees a failure of the reading as the failure of the operation. A caller without an observer sends and reads in its own frame instead
+    /// (<see cref="FakturoidContextOptions.Observer"/> is null): that path has the shape, and the allocations, it had before the observer existed.
+    /// </summary>
+    /// <typeparam name="T">The type of the result.</typeparam>
+    /// <param name="method">The HTTP method.</param>
+    /// <param name="uri">The URI, as for <see cref="SendAsync(HttpMethod, string, string, CancellationToken)"/>.</param>
+    /// <param name="json">The JSON body, as for <see cref="SendAsync(HttpMethod, string, string, CancellationToken)"/>.</param>
+    /// <param name="read">Reads the successful response.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>What <paramref name="read"/> returns.</returns>
+    /// <exception cref="ArgumentException">The URI is outside the base address.</exception>
+    /// <exception cref="FakturoidException">The server rejected the request or the token request.</exception>
+    /// <exception cref="TimeoutException">The request ran out of time.</exception>
+    internal async Task<T> SendAsync<T>(HttpMethod method, string uri, string json, Func<FakturoidResponse, T> read, CancellationToken cancellationToken) {
+        var target = this.Resolve(uri); // A URI outside the base address is a bug of the caller, not an operation
+        cancellationToken.ThrowIfCancellationRequested();
+        var scope = this.OpenScope(method, target, tokenOnly: false, cancellationToken);
+        try {
+            var response = await this.RunCoreAsync(method, target, json, bearer: true, destination: null, cancellationToken, scope).ConfigureAwait(false);
+            return read(response);
+        } catch (Exception ex) when (scope?.Record(ex) == true) {
+            throw; // Never reached: the filter only records
+        } finally {
+            scope?.End();
+        }
+    }
+
+    /// <summary>
     /// Downloads binary content with the access token into the destination, without buffering it.
     /// </summary>
     /// <param name="uri">The URI, as for <see cref="SendAsync"/>.</param>
@@ -138,12 +167,21 @@ internal sealed class FakturoidPipeline {
     /// <exception cref="FakturoidInvalidGrantException">The token endpoint answered <c>invalid_grant</c>.</exception>
     /// <exception cref="FakturoidException">The server rejected the request, or its answer holds no usable token.</exception>
     internal async Task<FakturoidAccessToken> ExchangeAuthorizationCodeAsync(object body, CancellationToken cancellationToken) {
-        var response = await this.RunAsync(HttpMethod.Post, this.tokenUri, JsonSerializer.Serialize(body, FakturoidJson.Options), bearer: false, destination: null, cancellationToken).ConfigureAwait(false);
-        var token = ReadToken(response.Body);
-        if (token != null) return token;
-        var failure = new FakturoidException(response.StatusCode, UnusableTokenMessage);
-        FakturoidEventSource.Log.RequestFailed(HttpMethod.Post.Method, this.tokenUri.AbsolutePath, 1, FakturoidEventSource.Reason(failure));
-        throw failure;
+        var json = JsonSerializer.Serialize(body, FakturoidJson.Options);
+        cancellationToken.ThrowIfCancellationRequested();
+        var scope = this.OpenScope(HttpMethod.Post, this.tokenUri, tokenOnly: false, cancellationToken);
+        try {
+            var response = await this.RunCoreAsync(HttpMethod.Post, this.tokenUri, json, bearer: false, destination: null, cancellationToken, scope).ConfigureAwait(false);
+            var token = ReadToken(response.Body);
+            if (token != null) return token;
+            var failure = new FakturoidException(response.StatusCode, UnusableTokenMessage) { UnusableToken = true };
+            FakturoidEventSource.Log.RequestFailed(HttpMethod.Post.Method, this.tokenUri.AbsolutePath, 1, FakturoidEventSource.Reason(failure));
+            throw failure;
+        } catch (Exception ex) when (scope?.Record(ex) == true) {
+            throw; // Never reached: the filter only records
+        } finally {
+            scope?.End();
+        }
     }
 
     /// <summary>
@@ -153,18 +191,28 @@ internal sealed class FakturoidPipeline {
     /// <returns>A task that completes when the token is revoked.</returns>
     internal async Task RevokeRefreshTokenAsync(CancellationToken cancellationToken) {
         var json = JsonSerializer.Serialize(new { token = this.Options.RefreshToken }, FakturoidJson.Options);
-        await this.RunAsync(HttpMethod.Post, new Uri(this.Options.BaseAddress, RevokePath), json, bearer: false, destination: null, cancellationToken).ConfigureAwait(false);
-
-        // The server deleted the access token together with the refresh token.
-        // It has the time and the cancellation of a call of its own, and ends like one.
-        using var operation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        operation.CancelAfter(this.Options.OperationTimeout);
+        var target = new Uri(this.Options.BaseAddress, RevokePath);
+        cancellationToken.ThrowIfCancellationRequested();
+        var scope = this.OpenScope(HttpMethod.Post, target, tokenOnly: false, cancellationToken);
         try {
-            await FakturoidTokenStore.ForgetAsync(this, this.GetCredential().Key, operation.Token).ConfigureAwait(false);
-        } catch (Exception ex) {
-            var stopped = this.Stopped(ex, operation, cancellationToken);
-            if (stopped == null) throw;
-            throw stopped;
+            await this.RunCoreAsync(HttpMethod.Post, target, json, bearer: false, destination: null, cancellationToken, scope).ConfigureAwait(false);
+
+            // The server deleted the access token together with the refresh token.
+            // It has the time and the cancellation of a call of its own, and ends like one.
+            using var operation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            operation.CancelAfter(this.Options.OperationTimeout);
+            try {
+                await FakturoidTokenStore.ForgetAsync(this, this.GetCredential().Key, operation.Token).ConfigureAwait(false);
+            } catch (Exception ex) {
+                var stopped = this.Stopped(ex, operation, cancellationToken);
+                if (stopped == null) throw;
+                scope?.Stopped(stopped);
+                throw stopped;
+            }
+        } catch (Exception ex) when (scope?.Record(ex) == true) {
+            throw; // Never reached: the filter only records
+        } finally {
+            scope?.End();
         }
     }
 
@@ -194,6 +242,12 @@ internal sealed class FakturoidPipeline {
         var log = FakturoidEventSource.Log;
         using var attempt = CancellationTokenSource.CreateLinkedTokenSource(operation);
         HttpResponseMessage response = null;
+
+        // The observer of the leader's pipeline: the waiters of the same token request see none.
+        var observer = options.Observer;
+        var observed = observer == null ? null : new FakturoidTokenRequest(string.IsNullOrEmpty(refreshToken) ? GrantClientCredentials : GrantRefreshToken);
+        var observedState = observer == null ? null : FakturoidObserverGuard.TokenRequestStarting(observer, observed);
+        var finished = false; // False at the end means the leader was cancelled or ran out of time: the request is abandoned
         try {
             using var request = this.CreateRequest(HttpMethod.Post, this.tokenUri, JsonSerializer.Serialize(body, FakturoidJson.Options), this.Basic(secret));
             log.RequestStart(request.Method.Method, this.tokenUri.AbsolutePath, 1);
@@ -201,24 +255,84 @@ internal sealed class FakturoidPipeline {
             attempt.CancelAfter(options.AttemptTimeout);
             response = await client.SendAsync(request, HttpCompletionOption.ResponseContentRead, attempt.Token).ConfigureAwait(false);
             log.RequestStop(request.Method.Method, this.tokenUri.AbsolutePath, 1, (int)response.StatusCode, watch.ElapsedMilliseconds);
+            if (observed != null) observed.StatusCode = (int)response.StatusCode;
             var text = await ReadBufferedStringAsync(response.Content).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode) return new FakturoidTokenResult(FakturoidException.Create(response.StatusCode, CopyHeaders(response), text, tokenEndpoint: true, options.UtcNow()));
+            if (!response.IsSuccessStatusCode) {
+                var rejected = FakturoidException.Create(response.StatusCode, CopyHeaders(response), text, tokenEndpoint: true, options.UtcNow());
+                if (observed != null) observed.ErrorType = FakturoidOperationScope.ErrorTypeOf(rejected);
+                finished = true;
+                return new FakturoidTokenResult(rejected);
+            }
 
             // A successful answer holds tokens: when it cannot be used, nothing of it goes into the exception.
             var token = ReadToken(text);
-            if (token == null) return new FakturoidTokenResult(new FakturoidException(response.StatusCode, UnusableTokenMessage));
+            if (token == null) {
+                var unusable = new FakturoidException(response.StatusCode, UnusableTokenMessage) { UnusableToken = true };
+                if (observed != null) observed.ErrorType = FakturoidOperationScope.UnusableToken;
+                finished = true;
+                return new FakturoidTokenResult(unusable);
+            }
             log.TokenAcquired(flow, "endpoint", token.ExpiresIn);
+            finished = true;
             return new FakturoidTokenResult(new FakturoidCachedAccessToken { AccessToken = token.AccessToken, TokenType = token.TokenType, ExpiresAt = options.UtcNow().AddSeconds(token.ExpiresIn) });
         } catch (Exception ex) when (!operation.IsCancellationRequested) {
+            // An exception the library does not classify is rethrown: it is a failure of the request, not an abandonment, although the store tells its waiters to lead again.
+            finished = true;
             var failure = this.Classify(ex, attempt);
+            if (observed != null) observed.ErrorType = FakturoidOperationScope.ErrorTypeOf(failure ?? ex);
             if (failure == null) throw;
             return new FakturoidTokenResult(failure);
         } finally {
             response?.Dispose();
+            if (observed != null) {
+                observed.Abandoned = !finished;
+                FakturoidObserverGuard.TokenRequestEnded(observer, observed, observedState);
+            }
         }
     }
 
-    private async Task<FakturoidResponse> RunAsync(HttpMethod method, Uri target, string json, bool bearer, Stream destination, CancellationToken cancellationToken, bool tokenOnly = false) {
+    /// <summary>
+    /// Runs one operation: with an observer in a scope of its own, which is opened after the pre-cancel check and ended on every exit; without one, as it always did.
+    /// </summary>
+    private Task<FakturoidResponse> RunAsync(HttpMethod method, Uri target, string json, bool bearer, Stream destination, CancellationToken cancellationToken, bool tokenOnly = false)
+        => this.Options.Observer == null
+            ? this.RunCoreAsync(method, target, json, bearer, destination, cancellationToken, scope: null, tokenOnly)
+            : this.RunObservedAsync(method, target, json, bearer, destination, cancellationToken, tokenOnly);
+
+    // The hooks are called here, in an async method of their own: an ambient value they set (Activity.Current) is in effect for the awaits below and gone when this method returns.
+    private async Task<FakturoidResponse> RunObservedAsync(HttpMethod method, Uri target, string json, bool bearer, Stream destination, CancellationToken cancellationToken, bool tokenOnly = false) {
+        cancellationToken.ThrowIfCancellationRequested();
+        var scope = this.OpenScope(method, target, tokenOnly, cancellationToken);
+        try {
+            return await this.RunCoreAsync(method, target, json, bearer, destination, cancellationToken, scope, tokenOnly).ConfigureAwait(false);
+        } catch (Exception ex) when (scope?.Record(ex) == true) {
+            throw; // Never reached: the filter only records
+        } finally {
+            scope?.End();
+        }
+    }
+
+    private FakturoidOperationScope OpenScope(HttpMethod method, Uri target, bool tokenOnly, CancellationToken cancellationToken) {
+        var observer = this.Options.Observer;
+        if (observer == null) return null;
+        var operation = new FakturoidOperation { AccountName = this.Options.AccountName };
+        if (tokenOnly) {
+            operation.NameFactory = static () => FakturoidOperationName.TokenOnly;
+        } else {
+            var verb = method.Method;
+            var baseAddress = this.Options.BaseAddress;
+            var requestBase = this.requestBase;
+            operation.Method = verb;
+            operation.Event = FakturoidOperationName.Event(target);
+            operation.NameFactory = NameFactoryOf(verb, target, baseAddress, requestBase);
+        }
+        return FakturoidOperationScope.Open(observer, operation, cancellationToken);
+    }
+
+    // A method of its own, so the closure exists only on the observed path
+    private static Func<string> NameFactoryOf(string verb, Uri target, Uri baseAddress, Uri requestBase) => () => FakturoidOperationName.Create(verb, target, baseAddress, requestBase);
+
+    private async Task<FakturoidResponse> RunCoreAsync(HttpMethod method, Uri target, string json, bool bearer, Stream destination, CancellationToken cancellationToken, FakturoidOperationScope scope = null, bool tokenOnly = false) {
         cancellationToken.ThrowIfCancellationRequested();
         var options = this.Options;
         var log = FakturoidEventSource.Log;
@@ -233,6 +347,7 @@ internal sealed class FakturoidPipeline {
             string refused = null; // The access token the API refused in this operation
             var retries = 0;
             for (var attempt = 1; ; attempt++) {
+                scope?.AttemptStarting();
                 var credential = this.GetCredential();
                 Exception failure = null;
                 ExceptionDispatchInfo tokenFailure = null; // Shared by every caller that waited for the same token request
@@ -255,6 +370,7 @@ internal sealed class FakturoidPipeline {
                             attemptSource.CancelAfter(options.AttemptTimeout);
                             response = await client.SendAsync(request, destination == null ? HttpCompletionOption.ResponseContentRead : HttpCompletionOption.ResponseHeadersRead, attemptSource.Token).ConfigureAwait(false);
                             log.RequestStop(method.Method, path, attempt, (int)response.StatusCode, watch.ElapsedMilliseconds);
+                            scope?.Responded((int)response.StatusCode);
                             this.rateLimit = FakturoidRateLimit.FromHeaders(response.Headers) ?? this.rateLimit;
 
                             if (response.IsSuccessStatusCode) {
@@ -272,6 +388,7 @@ internal sealed class FakturoidPipeline {
                             if (bearer && response.StatusCode == HttpStatusCode.Unauthorized && refused == null) {
                                 // The API refused the token: drop it, get a new one and send once more (not counted as a retry)
                                 refused = token.AccessToken;
+                                scope?.TokenRefused();
                                 log.TokenRefused(path);
                                 await FakturoidTokenStore.InvalidateAsync(this, credential.Key, token.AccessToken, operation.Token).ConfigureAwait(false);
                                 continue;
@@ -282,6 +399,7 @@ internal sealed class FakturoidPipeline {
                         var stopped = this.Stopped(ex, operation, cancellationToken);
                         if (stopped != null) {
                             if (!cancellationToken.IsCancellationRequested) log.RequestFailed(verb, path, attempt, nameof(TimeoutException));
+                            scope?.Stopped(stopped);
                             throw stopped;
                         }
 
@@ -295,20 +413,29 @@ internal sealed class FakturoidPipeline {
                 }
 
                 var reason = FakturoidEventSource.Reason(failure);
-                var wait = retryable && retries < options.MaxRetries && IsRetryable(failure, method, options.AllowWriteRetries) ? this.GetWait(failure, retries) : (TimeSpan?)null;
+                string cause = null; // Why the call gives up, when it does
+                string source = null;
+                TimeSpan? wait = null;
+                if (!retryable || !IsRetryable(failure, method, options.AllowWriteRetries)) cause = FakturoidOperationScope.NotRetryable;
+                else if (retries >= options.MaxRetries) cause = FakturoidOperationScope.RetriesExhausted;
+                else wait = this.GetWait(failure, retries, out source);
                 var left = options.OperationTimeout == Timeout.InfiniteTimeSpan ? TimeSpan.MaxValue : options.OperationTimeout - (options.UtcNow() - started);
-                if (wait == null || wait > options.MaxRetryDelay || wait > left) {
+                if (cause == null) cause = wait > options.MaxRetryDelay ? FakturoidOperationScope.DelayTooLong : wait > left ? FakturoidOperationScope.NoTimeLeft : null;
+                if (cause != null) {
                     log.RequestFailed(verb, path, attempt, reason);
+                    scope?.GiveUp(cause);
                     (tokenFailure ?? ExceptionDispatchInfo.Capture(failure)).Throw();
                 }
                 retries++;
                 log.RequestRetry(verb, path, attempt, reason, (long)wait.Value.TotalMilliseconds);
+                scope?.Retrying(attempt, failure, wait.Value, source, retries);
                 try {
                     await options.Delay(wait.Value, operation.Token).ConfigureAwait(false);
                 } catch (Exception ex) {
                     var stopped = this.Stopped(ex, operation, cancellationToken);
                     if (stopped == null) throw;
                     if (!cancellationToken.IsCancellationRequested) log.RequestFailed(verb, path, attempt, nameof(TimeoutException));
+                    scope?.Stopped(stopped);
                     throw stopped;
                 }
             }
@@ -407,12 +534,16 @@ internal sealed class FakturoidPipeline {
     /// <summary>
     /// The wait before a retry: what the server signalled (Retry-After; on 429 also the reset time of X-RateLimit), else the back-off with jitter.
     /// </summary>
-    private TimeSpan GetWait(Exception failure, int retries) {
+    private TimeSpan GetWait(Exception failure, int retries, out string source) {
         var options = this.Options;
         var signalled = failure is FakturoidRateLimitException limit ? limit.RetryAfter
             : failure is FakturoidException { StatusCode: not null } error ? FakturoidRateLimitException.GetRetryAfter(error.ResponseHeaders, options.UtcNow())
             : null;
-        if (signalled > TimeSpan.Zero) return signalled.Value;
+        if (signalled > TimeSpan.Zero) {
+            source = failure is FakturoidRateLimitException { RetryAfterFromHeader: false } ? "rate_limit_reset" : "retry_after";
+            return signalled.Value;
+        }
+        source = "back_off";
         var backOff = Math.Min(options.MaxRetryDelay.TotalMilliseconds, options.RetryBaseDelay.TotalMilliseconds * Math.Pow(2, retries));
         return TimeSpan.FromMilliseconds(backOff * (0.5 + (0.5 * options.Jitter())));
     }

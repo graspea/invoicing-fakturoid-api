@@ -103,6 +103,11 @@ public class FakturoidException : Exception {
     public HttpStatusCode? StatusCode { get; }
 
     /// <summary>
+    /// Gets or sets whether this is a 200 answer of the token endpoint without a usable token; the observer classifies it as <c>unusable_token</c>.
+    /// </summary>
+    internal bool UnusableToken { get; set; }
+
+    /// <summary>
     /// Gets a copy of the response and content headers, keyed case-insensitively.
     /// </summary>
     /// <value>

@@ -117,6 +117,12 @@ public sealed class FakturoidContextOptions {
     public int? MaxConnectionsPerServer { get; set; }
 
     /// <summary>
+    /// Gets or sets the observer of the operations of the contexts and static calls created with these options; null (the default) observes nothing.
+    /// It is called on the flow of every call, so it must be thread-safe and quick. The context copies the reference when it is created.
+    /// </summary>
+    public FakturoidObserver Observer { get; set; }
+
+    /// <summary>
     /// Lets the tests use http on a loopback IP address. Any other http address is still refused.
     /// </summary>
     internal bool AllowInsecureBaseAddress { get; set; }

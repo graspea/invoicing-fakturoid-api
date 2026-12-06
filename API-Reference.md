@@ -8,30 +8,32 @@
 | [FakturoidContext Class](#fakturoidcontext-class) | [FakturoidContextOptions Class](#fakturoidcontextoptions-class) | [FakturoidCreateOnlyAttribute Class](#fakturoidcreateonlyattribute-class) |
 | [FakturoidDateConverter Class](#fakturoiddateconverter-class) | [FakturoidDefaultTransport Class](#fakturoiddefaulttransport-class) | [FakturoidEventSource Class](#fakturoideventsource-class) |
 | [FakturoidException Class](#fakturoidexception-class) | [FakturoidExtensionMethods Class](#fakturoidextensionmethods-class) | [FakturoidInvalidGrantException Class](#fakturoidinvalidgrantexception-class) |
-| [FakturoidJson Class](#fakturoidjson-class) | [FakturoidPipeline Class](#fakturoidpipeline-class) | [FakturoidRateLimit Class](#fakturoidratelimit-class) |
-| [FakturoidRateLimitException Class](#fakturoidratelimitexception-class) | [FakturoidReadOnlyAttribute Class](#fakturoidreadonlyattribute-class) | [FakturoidResponse Struct](#fakturoidresponse-struct) |
-| [FakturoidTokenResult Class](#fakturoidtokenresult-class) | [FakturoidTokenStore Class](#fakturoidtokenstore-class) | [FakturoidTransport Class](#fakturoidtransport-class) |
-| [IFakturoidAccessTokenCache Interface](#ifakturoidaccesstokencache-interface) | [Lease Class](#lease-class) | [FakturoidAccessToken Class](#fakturoidaccesstoken-class) |
-| [FakturoidAccount Class](#fakturoidaccount-class) | [FakturoidAttachment Class](#fakturoidattachment-class) | [FakturoidBankAccount Class](#fakturoidbankaccount-class) |
-| [FakturoidCachedAccessToken Class](#fakturoidcachedaccesstoken-class) | [FakturoidEetRecord Class](#fakturoideetrecord-class) | [FakturoidEetWarning Class](#fakturoideetwarning-class) |
-| [FakturoidEvent Class](#fakturoidevent-class) | [FakturoidEventUser Class](#fakturoideventuser-class) | [FakturoidExpense Class](#fakturoidexpense-class) |
-| [FakturoidExpensePayment Class](#fakturoidexpensepayment-class) | [FakturoidGenerator Class](#fakturoidgenerator-class) | [FakturoidInboxFile Class](#fakturoidinboxfile-class) |
-| [FakturoidInventory Class](#fakturoidinventory-class) | [FakturoidInventoryItem Class](#fakturoidinventoryitem-class) | [FakturoidInventoryMove Class](#fakturoidinventorymove-class) |
-| [FakturoidInventoryMoveDocument Class](#fakturoidinventorymovedocument-class) | [FakturoidInvoice Class](#fakturoidinvoice-class) | [FakturoidInvoiceMessage Class](#fakturoidinvoicemessage-class) |
-| [FakturoidInvoicePaidAdvance Class](#fakturoidinvoicepaidadvance-class) | [FakturoidInvoicePayment Class](#fakturoidinvoicepayment-class) | [FakturoidLegacyBankDetails Class](#fakturoidlegacybankdetails-class) |
-| [FakturoidLine Class](#fakturoidline-class) | [FakturoidNumberFormat Class](#fakturoidnumberformat-class) | [FakturoidRecurringGenerator Class](#fakturoidrecurringgenerator-class) |
-| [FakturoidRelatedObject Class](#fakturoidrelatedobject-class) | [FakturoidRetailPrice Class](#fakturoidretailprice-class) | [FakturoidSubject Class](#fakturoidsubject-class) |
-| [FakturoidTodo Class](#fakturoidtodo-class) | [FakturoidUser Class](#fakturoiduser-class) | [FakturoidUserAccount Class](#fakturoiduseraccount-class) |
-| [FakturoidVatRateSummary Class](#fakturoidvatratesummary-class) | [FakturoidWebhook Class](#fakturoidwebhook-class) | [FakturoidWebhookDeliveryAttempt Class](#fakturoidwebhookdeliveryattempt-class) |
-| [FakturoidWebhookEvents Class](#fakturoidwebhookevents-class) | [FakturoidWebhookFailedDelivery Class](#fakturoidwebhookfaileddelivery-class) | [FakturoidWebhookPayload Class](#fakturoidwebhookpayload-class) |
-| [ExpenseStatusCondition Enum](#expensestatuscondition-enum) | [ExpenseTypeCondition Enum](#expensetypecondition-enum) | [FakturoidBankAccountsProxy Class](#fakturoidbankaccountsproxy-class) |
-| [FakturoidEntityProxy Class](#fakturoidentityproxy-class) | [FakturoidEventsProxy Class](#fakturoideventsproxy-class) | [FakturoidExpensePaymentsProxy Class](#fakturoidexpensepaymentsproxy-class) |
-| [FakturoidExpensesProxy Class](#fakturoidexpensesproxy-class) | [FakturoidGeneratorsProxy Class](#fakturoidgeneratorsproxy-class) | [FakturoidInboxFilesProxy Class](#fakturoidinboxfilesproxy-class) |
-| [FakturoidInventoryItemsProxy Class](#fakturoidinventoryitemsproxy-class) | [FakturoidInventoryMovesProxy Class](#fakturoidinventorymovesproxy-class) | [FakturoidInvoiceMessageProxy Class](#fakturoidinvoicemessageproxy-class) |
-| [FakturoidInvoicePaymentsProxy Class](#fakturoidinvoicepaymentsproxy-class) | [FakturoidInvoicesProxy Class](#fakturoidinvoicesproxy-class) | [FakturoidNumberFormatsProxy Class](#fakturoidnumberformatsproxy-class) |
-| [FakturoidRecurringGeneratorsProxy Class](#fakturoidrecurringgeneratorsproxy-class) | [FakturoidSubjectsProxy Class](#fakturoidsubjectsproxy-class) | [FakturoidTodosProxy Class](#fakturoidtodosproxy-class) |
-| [FakturoidUsersProxy Class](#fakturoidusersproxy-class) | [FakturoidWebhooksProxy Class](#fakturoidwebhooksproxy-class) | [InvoiceStatusCondition Enum](#invoicestatuscondition-enum) |
-| [InvoiceTypeCondition Enum](#invoicetypecondition-enum) |   |   |
+| [FakturoidJson Class](#fakturoidjson-class) | [FakturoidObserver Class](#fakturoidobserver-class) | [FakturoidObserverGuard Class](#fakturoidobserverguard-class) |
+| [FakturoidOperation Class](#fakturoidoperation-class) | [FakturoidOperationName Class](#fakturoidoperationname-class) | [FakturoidOperationScope Class](#fakturoidoperationscope-class) |
+| [FakturoidPipeline Class](#fakturoidpipeline-class) | [FakturoidRateLimit Class](#fakturoidratelimit-class) | [FakturoidRateLimitException Class](#fakturoidratelimitexception-class) |
+| [FakturoidReadOnlyAttribute Class](#fakturoidreadonlyattribute-class) | [FakturoidResponse Struct](#fakturoidresponse-struct) | [FakturoidRetry Class](#fakturoidretry-class) |
+| [FakturoidTokenCacheFailure Class](#fakturoidtokencachefailure-class) | [FakturoidTokenRequest Class](#fakturoidtokenrequest-class) | [FakturoidTokenResult Class](#fakturoidtokenresult-class) |
+| [FakturoidTokenStore Class](#fakturoidtokenstore-class) | [FakturoidTransport Class](#fakturoidtransport-class) | [IFakturoidAccessTokenCache Interface](#ifakturoidaccesstokencache-interface) |
+| [Lease Class](#lease-class) | [FakturoidAccessToken Class](#fakturoidaccesstoken-class) | [FakturoidAccount Class](#fakturoidaccount-class) |
+| [FakturoidAttachment Class](#fakturoidattachment-class) | [FakturoidBankAccount Class](#fakturoidbankaccount-class) | [FakturoidCachedAccessToken Class](#fakturoidcachedaccesstoken-class) |
+| [FakturoidEetRecord Class](#fakturoideetrecord-class) | [FakturoidEetWarning Class](#fakturoideetwarning-class) | [FakturoidEvent Class](#fakturoidevent-class) |
+| [FakturoidEventUser Class](#fakturoideventuser-class) | [FakturoidExpense Class](#fakturoidexpense-class) | [FakturoidExpensePayment Class](#fakturoidexpensepayment-class) |
+| [FakturoidGenerator Class](#fakturoidgenerator-class) | [FakturoidInboxFile Class](#fakturoidinboxfile-class) | [FakturoidInventory Class](#fakturoidinventory-class) |
+| [FakturoidInventoryItem Class](#fakturoidinventoryitem-class) | [FakturoidInventoryMove Class](#fakturoidinventorymove-class) | [FakturoidInventoryMoveDocument Class](#fakturoidinventorymovedocument-class) |
+| [FakturoidInvoice Class](#fakturoidinvoice-class) | [FakturoidInvoiceMessage Class](#fakturoidinvoicemessage-class) | [FakturoidInvoicePaidAdvance Class](#fakturoidinvoicepaidadvance-class) |
+| [FakturoidInvoicePayment Class](#fakturoidinvoicepayment-class) | [FakturoidLegacyBankDetails Class](#fakturoidlegacybankdetails-class) | [FakturoidLine Class](#fakturoidline-class) |
+| [FakturoidNumberFormat Class](#fakturoidnumberformat-class) | [FakturoidRecurringGenerator Class](#fakturoidrecurringgenerator-class) | [FakturoidRelatedObject Class](#fakturoidrelatedobject-class) |
+| [FakturoidRetailPrice Class](#fakturoidretailprice-class) | [FakturoidSubject Class](#fakturoidsubject-class) | [FakturoidTodo Class](#fakturoidtodo-class) |
+| [FakturoidUser Class](#fakturoiduser-class) | [FakturoidUserAccount Class](#fakturoiduseraccount-class) | [FakturoidVatRateSummary Class](#fakturoidvatratesummary-class) |
+| [FakturoidWebhook Class](#fakturoidwebhook-class) | [FakturoidWebhookDeliveryAttempt Class](#fakturoidwebhookdeliveryattempt-class) | [FakturoidWebhookEvents Class](#fakturoidwebhookevents-class) |
+| [FakturoidWebhookFailedDelivery Class](#fakturoidwebhookfaileddelivery-class) | [FakturoidWebhookPayload Class](#fakturoidwebhookpayload-class) | [ExpenseStatusCondition Enum](#expensestatuscondition-enum) |
+| [ExpenseTypeCondition Enum](#expensetypecondition-enum) | [FakturoidBankAccountsProxy Class](#fakturoidbankaccountsproxy-class) | [FakturoidEntityProxy Class](#fakturoidentityproxy-class) |
+| [FakturoidEventsProxy Class](#fakturoideventsproxy-class) | [FakturoidExpensePaymentsProxy Class](#fakturoidexpensepaymentsproxy-class) | [FakturoidExpensesProxy Class](#fakturoidexpensesproxy-class) |
+| [FakturoidGeneratorsProxy Class](#fakturoidgeneratorsproxy-class) | [FakturoidInboxFilesProxy Class](#fakturoidinboxfilesproxy-class) | [FakturoidInventoryItemsProxy Class](#fakturoidinventoryitemsproxy-class) |
+| [FakturoidInventoryMovesProxy Class](#fakturoidinventorymovesproxy-class) | [FakturoidInvoiceMessageProxy Class](#fakturoidinvoicemessageproxy-class) | [FakturoidInvoicePaymentsProxy Class](#fakturoidinvoicepaymentsproxy-class) |
+| [FakturoidInvoicesProxy Class](#fakturoidinvoicesproxy-class) | [FakturoidNumberFormatsProxy Class](#fakturoidnumberformatsproxy-class) | [FakturoidRecurringGeneratorsProxy Class](#fakturoidrecurringgeneratorsproxy-class) |
+| [FakturoidSubjectsProxy Class](#fakturoidsubjectsproxy-class) | [FakturoidTodosProxy Class](#fakturoidtodosproxy-class) | [FakturoidUsersProxy Class](#fakturoidusersproxy-class) |
+| [FakturoidWebhooksProxy Class](#fakturoidwebhooksproxy-class) | [InvoiceStatusCondition Enum](#invoicestatuscondition-enum) | [InvoiceTypeCondition Enum](#invoicetypecondition-enum) |
 ## Credential Class
 
 Namespace: Altairis.Fakturoid.Client
@@ -352,6 +354,7 @@ Settings of a **Altairis.Fakturoid.Client.FakturoidContext** and of its static m
 | **MaxRetryDelay** | TimeSpan | Gets or sets the longest wait before a retry. When the server asks for a longer wait (Retry-After, or the reset time of the rate limit on HTTP 429),<br>or the wait would outlast **Altairis.Fakturoid.Client.FakturoidContextOptions.OperationTimeout**, the call fails at once. The default is 60 seconds. |
 | **ConnectionLifetime** | TimeSpan | Gets or sets how long the default transport keeps a connection before it opens a new one, which resolves DNS again. The default is 5 minutes.<br>Only the default transport uses it, and it is one per process: the first context or static call that uses it sets the value, and one with another value throws **System.ArgumentException**. |
 | **MaxConnectionsPerServer** | int? | Gets or sets the maximum number of concurrent connections of the default transport to the API host. Null means 20 on modern .NET and sets no limit on .NET Framework,<br>where a value set here is written to the API host's ServicePoint and so applies to all code of the process that calls the API host. In an app that targets .NET Framework 4.6.1 to 4.7.1,<br>the System.Net.Http 4.2.0.0 that the build adds for .NET Standard libraries writes the limit of every handler (\<c\>ServicePointManager.DefaultConnectionLimit\</c\> unless set)<br>on each request, so there the latest request to the API host sets the limit. Process-wide like **Altairis.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**.<br>On .NET Framework the limit is the one of the API host and covers all connections. On .NET 8 and 9 (the .NET Standard 2.0 build) it applies to each handler: when the library<br>replaces its handler after **Altairis.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, the old handler keeps its connections until its running requests finish, so for that time the connections to the API host<br>can exceed the value by up to this value for each handler still finishing. |
+| **Observer** | [FakturoidObserver](#fakturoidobserver-class) | Gets or sets the observer of the operations of the contexts and static calls created with these options; null (the default) observes nothing.<br>It is called on the flow of every call, so it must be thread-safe and quick. The context copies the reference when it is created. |
 | **AllowInsecureBaseAddress** | bool | Lets the tests use http on a loopback IP address. Any other http address is still refused. |
 | **UtcNow** | Func<DateTimeOffset> | The clock of token expiry, of Retry-After dates and of the remaining operation time; the tests replace it. |
 | **Delay** | Func<TimeSpan, CancellationToken, Task> | The wait before a retry; the tests replace it. |
@@ -463,6 +466,7 @@ A retry is Informational; Warning is reserved for a call that finally failed, on
 
 | Name | Returns | Summary |
 |---|---|---|
+| [ObserverFailed(string hook, string exceptionType)](#observerfailedstring-hook-string-exceptiontype) | void |  |
 | [RequestFailed(string method, string path, int attempts, string reason)](#requestfailedstring-method-string-path-int-attempts-string-reason) | void |  |
 | [RequestRetry(string method, string path, int attempt, string reason, long delayMilliseconds)](#requestretrystring-method-string-path-int-attempt-string-reason-long-delaymilliseconds) | void |  |
 | [RequestStart(string method, string path, int attempt)](#requeststartstring-method-string-path-int-attempt) | void |  |
@@ -471,6 +475,12 @@ A retry is Informational; Warning is reserved for a call that finally failed, on
 | [TokenCacheFailed(string operation, string exceptionType)](#tokencachefailedstring-operation-string-exceptiontype) | void |  |
 | [TokenRefused(string path)](#tokenrefusedstring-path) | void |  |
 ### Methods
+
+#### ObserverFailed(string hook, string exceptionType)
+
+
+
+
 
 #### RequestFailed(string method, string path, int attempts, string reason)
 
@@ -527,6 +537,7 @@ The exception representing error returned by Fakturoid API.
 | Name | Type | Summary |
 |---|---|---|
 | **StatusCode** | HttpStatusCode? | Gets the HTTP status code of the response. |
+| **UnusableToken** | bool | Gets or sets whether this is a 200 answer of the token endpoint without a usable token; the observer classifies it as \<c\>unusable_token\</c\>. |
 | **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively. |
 | **ResponseBody** | string | Gets the HTTP response body as string. |
 | **Errors** | IEnumerable<KeyValuePair<string, string>> | Gets the errors returned by Fakturoid API. |
@@ -636,6 +647,7 @@ The connection cannot recover by retrying; the user has to authorize the applica
 | Name | Type | Summary |
 |---|---|---|
 | **StatusCode** | HttpStatusCode? | Gets the HTTP status code of the response. |
+| **UnusableToken** | bool | Gets or sets whether this is a 200 answer of the token endpoint without a usable token; the observer classifies it as \<c\>unusable_token\</c\>. |
 | **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively. |
 | **ResponseBody** | string | Gets the HTTP response body as string. |
 | **Errors** | IEnumerable<KeyValuePair<string, string>> | Gets the errors returned by Fakturoid API. |
@@ -655,6 +667,150 @@ Namespace: Altairis.Fakturoid.Client
 
 Serializer options shared by the whole library.
 
+## FakturoidObserver Class
+
+Namespace: Altairis.Fakturoid.Client
+
+Receives the operations of the calls made with the options that carry it (**Altairis.Fakturoid.Client.FakturoidContextOptions.Observer**). Every hook is called synchronously,
+inside an async method of the library, on the flow of the call: an ambient value set in a *Starting hook (such as <c>Activity.Current</c>) is in effect for the requests
+that follow and is gone when the library method returns. The base methods do nothing. Within 3.x this class and its payload types change only by additions:
+new hooks are virtual methods that do nothing, new information is new get-only properties. A hook that throws is caught and reported on the event source;
+it never changes the outcome of a call. The string properties of the payloads hold no secret, header, body, entity ID or query value (**Altairis.Fakturoid.Client.FakturoidOperation.AccountName** is the account slug), and the payloads are valid during the hook only. **Altairis.Fakturoid.Client.FakturoidOperation.Error** is the exception the caller gets, with the server's message, response headers and body.
+
+### Methods
+
+| Name | Returns | Summary |
+|---|---|---|
+| [OperationEnded(FakturoidOperation operation, Object state)](#operationendedfakturoidoperation-operation-object-state) | void | Called exactly once for every operation that started, also when **Altairis.Fakturoid.Client.FakturoidObserver.OperationStarting(Altairis.Fakturoid.Client.FakturoidOperation)** threw (**state** is then null). |
+| [OperationStarting(FakturoidOperation operation)](#operationstartingfakturoidoperation-operation) | Object | Called when an operation starts: one API request with its token, retries, waits and the reading of its result, or one token-only call. |
+| [RetryScheduled(FakturoidOperation operation, Object state, FakturoidRetry retry)](#retryscheduledfakturoidoperation-operation-object-state-fakturoidretry-retry) | void | Called when a failed attempt is going to be retried, before the wait. |
+| [TokenCacheFailed(FakturoidTokenCacheFailure failure)](#tokencachefailedfakturoidtokencachefailure-failure) | void | Called when the access-token cache threw and the call went on without it (the cache fails open). |
+| [TokenRequestEnded(FakturoidTokenRequest request, Object state)](#tokenrequestendedfakturoidtokenrequest-request-object-state) | void | Called when a token request that started has ended, whatever the outcome. |
+| [TokenRequestStarting(FakturoidTokenRequest request)](#tokenrequeststartingfakturoidtokenrequest-request) | Object | Called when a token request starts. Only the call that leads the token request for the token store sees it; callers that wait for it see none. |
+### Methods
+
+#### OperationEnded(FakturoidOperation operation, Object state)
+
+Called exactly once for every operation that started, also when **Altairis.Fakturoid.Client.FakturoidObserver.OperationStarting(Altairis.Fakturoid.Client.FakturoidOperation)** threw (**state** is then null).
+
+| Parameter | Type | Description |
+|---|---|---|
+| operation | [FakturoidOperation](#fakturoidoperation-class) | The operation, with its outcome. |
+| state | Object | What **Altairis.Fakturoid.Client.FakturoidObserver.OperationStarting(Altairis.Fakturoid.Client.FakturoidOperation)** returned. |
+
+
+#### OperationStarting(FakturoidOperation operation)
+
+Called when an operation starts: one API request with its token, retries, waits and the reading of its result, or one token-only call.
+
+| Parameter | Type | Description |
+|---|---|---|
+| operation | [FakturoidOperation](#fakturoidoperation-class) | The operation; only its name, method, event and account are known yet. |
+
+
+#### Returns
+
+Object
+
+A state object that the other hooks of this operation receive, or null.
+
+#### RetryScheduled(FakturoidOperation operation, Object state, FakturoidRetry retry)
+
+Called when a failed attempt is going to be retried, before the wait.
+
+| Parameter | Type | Description |
+|---|---|---|
+| operation | [FakturoidOperation](#fakturoidoperation-class) | The operation. |
+| state | Object | What **Altairis.Fakturoid.Client.FakturoidObserver.OperationStarting(Altairis.Fakturoid.Client.FakturoidOperation)** returned. |
+| retry | [FakturoidRetry](#fakturoidretry-class) | The retry. |
+
+
+#### TokenCacheFailed(FakturoidTokenCacheFailure failure)
+
+Called when the access-token cache threw and the call went on without it (the cache fails open).
+
+| Parameter | Type | Description |
+|---|---|---|
+| failure | [FakturoidTokenCacheFailure](#fakturoidtokencachefailure-class) | The failure. |
+
+
+#### TokenRequestEnded(FakturoidTokenRequest request, Object state)
+
+Called when a token request that started has ended, whatever the outcome.
+
+| Parameter | Type | Description |
+|---|---|---|
+| request | [FakturoidTokenRequest](#fakturoidtokenrequest-class) | The token request, with its outcome. |
+| state | Object | What **Altairis.Fakturoid.Client.FakturoidObserver.TokenRequestStarting(Altairis.Fakturoid.Client.FakturoidTokenRequest)** returned. |
+
+
+#### TokenRequestStarting(FakturoidTokenRequest request)
+
+Called when a token request starts. Only the call that leads the token request for the token store sees it; callers that wait for it see none.
+
+| Parameter | Type | Description |
+|---|---|---|
+| request | [FakturoidTokenRequest](#fakturoidtokenrequest-class) | The token request. |
+
+
+#### Returns
+
+Object
+
+A state object that **Altairis.Fakturoid.Client.FakturoidObserver.TokenRequestEnded(Altairis.Fakturoid.Client.FakturoidTokenRequest,System.Object)** receives, or null.
+
+## FakturoidObserverGuard Class
+
+Namespace: Altairis.Fakturoid.Client
+
+Calls the hooks of a **Altairis.Fakturoid.Client.FakturoidObserver** so that none of them can change the outcome of a call: an exception is caught and written to the event source.
+Every method does nothing for a null observer.
+
+## FakturoidOperation Class
+
+Namespace: Altairis.Fakturoid.Client
+
+One operation: one API request with its token, retries, waits and the reading of its result, or one token-only call.
+Its strings hold no secret, header, body, entity ID or query value other than a known event action. The library sets the outcome before it calls the hook that reads it.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **Name** | string | Gets the name of the operation: the method and the path template, for example \<c\>GET invoices/{id}.json\</c\> or \<c\>POST invoices/{id}/fire.json\</c\>, or \<c\>GetAccessToken\</c\>. |
+| **Method** | string | Gets the HTTP method (\<c\>GET\</c\>, \<c\>POST\</c\>, \<c\>PUT\</c\>, \<c\>PATCH\</c\> or \<c\>DELETE\</c\>); null for \<c\>GetAccessToken\</c\>. |
+| **Event** | string | Gets the event action of a \<c\>fire.json\</c\> request (\<c\>{value}\</c\> when it is not a known one); null for any other request. |
+| **AccountName** | string | Gets the account name of the context; null for the static calls. |
+| **StatusCode** | int? | Gets the status code of the final attempt's API response; null when it got none. |
+| **Retries** | int | Gets the number of retries, which **Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetries** limits; the resend after HTTP 401 is not one. |
+| **TokenRefused** | bool | Gets whether the API refused the access token and the call was resent once with a new one. |
+| **Error** | Exception | Gets the exception the caller gets; null on success. It carries the server's message, response headers and body, which can repeat submitted values and identifiers:<br>an observer that records it must keep those out of its output (record **Altairis.Fakturoid.Client.FakturoidOperation.ErrorType** instead). |
+| **ErrorType** | string | Gets the classification of **Altairis.Fakturoid.Client.FakturoidOperation.Error**: \<c\>invalid_grant\</c\>, \<c\>unusable_token\</c\>, the status code as a string when it is 400 or above (for example \<c\>503\</c\>), or the full name of the exception type;<br>null on success and when the caller cancelled. |
+| **FailureCause** | string | Gets why the call gave up: \<c\>not_retryable\</c\>, \<c\>retries_exhausted\</c\>, \<c\>delay_too_long\</c\>, \<c\>no_time_left\</c\> or \<c\>operation_timeout\</c\>; null on success and when the caller cancelled. |
+| **Canceled** | bool | Gets whether the call ended because the caller's token was cancelled. |
+| **NameFactory** | Func<string> | Computes **Altairis.Fakturoid.Client.FakturoidOperation.Name** on first read, so an observer that does not read it costs nothing. |
+## FakturoidOperationName Class
+
+Namespace: Altairis.Fakturoid.Client
+
+Derives the low-cardinality name of an operation from its method and URI: <c>GET invoices/{id}.json</c>. Only the literal segments the library itself sends
+are kept; any other segment is a placeholder, so no entity ID, slug or free value reaches a name, and the query string never does.
+
+## FakturoidOperationScope Class
+
+Namespace: Altairis.Fakturoid.Client
+
+One observed operation: the payload the observer sees, the state it returned, and the guarantee that **Altairis.Fakturoid.Client.FakturoidObserver.OperationEnded(Altairis.Fakturoid.Client.FakturoidOperation,System.Object)** is called once.
+Whoever opens a scope ends it, in a <c>finally</c>, and records the exception in an exception filter (<c>when (scope?.Record(ex) == true)</c>, which is never true,
+so no stack is touched). A scope belongs to one flow and is not thread-safe. Without an observer there is no scope (null), and the pipeline allocates nothing.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **Observer** | [FakturoidObserver](#fakturoidobserver-class) |  |
+| **Operation** | [FakturoidOperation](#fakturoidoperation-class) |  |
+| **State** | Object | Gets what **Altairis.Fakturoid.Client.FakturoidObserver.OperationStarting(Altairis.Fakturoid.Client.FakturoidOperation)** returned, or null. |
 ## FakturoidPipeline Class
 
 Namespace: Altairis.Fakturoid.Client
@@ -698,6 +854,7 @@ The quota and window come from the rate-limit headers (e.g. 400 requests per 60 
 
 | Name | Type | Summary |
 |---|---|---|
+| **RetryAfterFromHeader** | bool | Gets whether **Altairis.Fakturoid.Client.FakturoidRateLimitException.RetryAfter** comes from the Retry-After header (true) or from the reset time of the rate limit (false); for the observer's delay source. |
 | **RetryAfter** | TimeSpan? | Gets the wait the server asked for before the next request: the Retry-After header (seconds or a date), else the reset time of the rate limit. |
 | **RateLimit** | [FakturoidRateLimit](#fakturoidratelimit-class) | Gets the rate-limit state reported with the response. |
 | **PolicyQuantity** | int? | Gets the maximum number of requests per window. |
@@ -705,6 +862,7 @@ The quota and window come from the rate-limit headers (e.g. 400 requests per 60 
 | **RemainingQuantity** | int? | Gets the number of requests left in the current window. |
 | **RemainingInterval** | int? | Gets the number of seconds until the window resets. |
 | **StatusCode** | HttpStatusCode? | Gets the HTTP status code of the response. |
+| **UnusableToken** | bool | Gets or sets whether this is a 200 answer of the token endpoint without a usable token; the observer classifies it as \<c\>unusable_token\</c\>. |
 | **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively. |
 | **ResponseBody** | string | Gets the HTTP response body as string. |
 | **Errors** | IEnumerable<KeyValuePair<string, string>> | Gets the errors returned by Fakturoid API. |
@@ -745,6 +903,46 @@ A successful response, already read and disposed.
 | **Location** | Uri |  |
 | **Body** | string |  |
 | **Token** | [FakturoidCachedAccessToken](#fakturoidcachedaccesstoken-class) | Gets the access token of a call that only gets a token; null for a request. |
+## FakturoidRetry Class
+
+Namespace: Altairis.Fakturoid.Client
+
+One retry of an operation, going to happen after the wait.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **Attempt** | int | Gets the number of the attempt that failed, starting at 1. |
+| **ErrorType** | string | Gets the classification of the failure that is retried, as **Altairis.Fakturoid.Client.FakturoidOperation.ErrorType**. |
+| **Delay** | TimeSpan | Gets the wait before the retry. |
+| **DelaySource** | string | Gets where the wait comes from: \<c\>retry_after\</c\>, \<c\>rate_limit_reset\</c\> or \<c\>back_off\</c\>. |
+## FakturoidTokenCacheFailure Class
+
+Namespace: Altairis.Fakturoid.Client
+
+A failure of the access-token cache that the call survived (the cache fails open).
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **Operation** | string | Gets the cache operation that threw: \<c\>get\</c\>, \<c\>set\</c\> or \<c\>remove\</c\>. |
+| **ErrorType** | string | Gets the full name of the exception type the cache threw. |
+## FakturoidTokenRequest Class
+
+Namespace: Altairis.Fakturoid.Client
+
+One request for an access token, led by the call that needs it.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **GrantType** | string | Gets the OAuth 2 grant: \<c\>client_credentials\</c\> or \<c\>refresh_token\</c\>. |
+| **StatusCode** | int? | Gets the status code of the token endpoint; null when it did not answer. |
+| **ErrorType** | string | Gets the classification of the failure, as **Altairis.Fakturoid.Client.FakturoidOperation.ErrorType**; null on success and when the request was abandoned. |
+| **Abandoned** | bool | Gets whether the call that led the request was cancelled or ran out of time, so another call has to lead a new one. A failure of any other kind is not an abandonment. |
 ## FakturoidTokenResult Class
 
 Namespace: Altairis.Fakturoid.Client
