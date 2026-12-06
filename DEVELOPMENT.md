@@ -1,10 +1,10 @@
 # Development
 
-Notes for contributors. The library is `Altairis.Fakturoid.Client` (package `Graspea.Fakturoid.Client`); the demo and purge tools are in the other two projects of the solution.
+Notes for contributors. The library is `Altairis.Fakturoid.Client` (package `Graspea.Fakturoid.Client`), its tests are `Altairis.Fakturoid.Client.Tests`, and the demo and purge tools are in the other two projects of the solution.
 
 ## Requirements
 
-- .NET 10 SDK. The library targets .NET Standard 2.0, so the SDK is the only requirement; Visual Studio is optional.
+- .NET 10 SDK. The library targets .NET 10 and .NET Standard 2.0, so the SDK is the only requirement; Visual Studio is optional. Running the .NET Framework tests needs Windows.
 
 ## Build
 
@@ -14,13 +14,38 @@ dotnet build Altairis.Fakturoid.sln -c Release
 
 The version is never set in the project: it is `0.0.0-local` for local builds, and the release passes `-p:Version=<tag version>`.
 
+The analyzers check the asynchronous code of the library for both target frameworks at build time: CA2007 (every `await` has `ConfigureAwait(false)`) and the banned blocking calls of `BannedSymbols.txt` (RS0030) are errors in the library, CA2016 (a cancellation token is passed on) and CA1068 (it is the last parameter) everywhere.
+
 ## Checks
 
-`Checks/serialization-check.cs` is an offline self-check of request serialization, error parsing and webhook parsing. It never calls the API. Run it from the repository root:
+`Checks/serialization-check.cs` is an offline self-check of request serialization, error parsing, webhook parsing and the OAuth token handling (account discovery, rejected grants, the access-token cache), the last against a fake HTTP handler. It never calls the API. Run it from the repository root:
 
 ```
 dotnet run Checks/serialization-check.cs
 ```
+
+## Tests
+
+`Altairis.Fakturoid.Client.Tests` holds the acceptance tests of the HTTP, authentication, retry, timeout, cancellation and logging rules of issue #1 (MSTest). Each test carries the ID of its rule as `TestCategory`, for example `LIFE-05`. They talk only to servers they start on 127.0.0.1 and to fake handlers; while they run, every other HTTPS request goes to a local recording proxy, and a request through it to any host but the test's own fails the run. They never call the API.
+
+The library is tested in four runs, one per assembly and runtime. `FAKTUROID_TEST_LIBRARY_TFM` names the library assembly a run must load; the first test fails when another one is loaded (on CI also when the variable is missing) and is skipped locally without it.
+
+```
+# 1. The net10.0 assembly on .NET 10
+FAKTUROID_TEST_LIBRARY_TFM=net10.0 dotnet test Altairis.Fakturoid.Client.Tests -c Release -f net10.0
+
+# 2. The netstandard2.0 assembly on .NET 10, built into its own folder
+FAKTUROID_TEST_LIBRARY_TFM=netstandard2.0 dotnet test Altairis.Fakturoid.Client.Tests -c Release -f net10.0 -p:LibraryTargetFramework=netstandard2.0 --artifacts-path artifacts/netstandard
+
+# 3. and 4. The netstandard2.0 assembly on .NET Framework 4.6.2 and 4.8, on Windows (PowerShell)
+$env:FAKTUROID_TEST_LIBRARY_TFM = "netstandard2.0"
+dotnet test Altairis.Fakturoid.Client.Tests -c Release -f net462
+dotnet test Altairis.Fakturoid.Client.Tests -c Release -f net48
+```
+
+The .NET Framework targets of the test project are built on Windows only; elsewhere `-p:CompileNetFx=true` adds them to a build, which checks that they compile. One rule's tests run with `--filter TestCategory=RETRY-03`. A few tests depend on one runtime and report themselves skipped (inconclusive) on the others. The tests run one after another and take about a quarter of a minute per run; they wait on events, not on long sleeps.
+
+CI runs 1 and 2 in the job `build` (Ubuntu) and runs 3 and 4 in the job `netfx` (Windows); both jobs are required checks of `master`. A pull request that touches HTTP, authentication or asynchronous code names the rule IDs it affects.
 
 ## API reference
 
@@ -56,7 +81,7 @@ The shared release checks and the general checklist for a library repository are
 
 1. Add a `## [x.y.z] - YYYY-MM-DD` entry to `CHANGELOG.md` (Keep a Changelog); the release fails when the entry for the tag is missing or empty. The major version is the Fakturoid API version; breaking library changes can land in a minor and are listed in the entry.
 2. Merge it into `master`.
-3. Create a signed annotated tag `vX.Y.Z` on that commit and push it: `git tag -s vX.Y.Z -m "vX.Y.Z"`.
+3. Create an SSH-signed annotated tag `vX.Y.Z` on that commit and push it: `git -c gpg.format=ssh tag -s vX.Y.Z -m "vX.Y.Z"`. The signing key and the tagger e-mail must match a line of `.github/allowed_signers`; an OpenPGP signature fails the release check.
 4. A maintainer checks the tag from an up-to-date clone of this repository with the shared check, `node <path to graspea/.github>/actions/verify-release-tag/main.mjs --tag=vX.Y.Z --default-branch=master`, and only then approves the `nuget` environment deployment; the workflow then packs, records build provenance, publishes to nuget.org and creates the GitHub release from the changelog entry.
 
 ## History

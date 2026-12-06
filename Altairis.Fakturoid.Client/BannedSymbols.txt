@@ -1,0 +1,31 @@
+P:System.Threading.Tasks.Task`1.Result;Blocks on a task. Await it.
+M:System.Threading.Tasks.Task.Wait;Blocks on a task. Await it.
+M:System.Threading.Tasks.Task.Wait(System.Int32);Blocks on a task. Await it.
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan);Blocks on a task. Await it.
+M:System.Threading.Tasks.Task.Wait(System.Threading.CancellationToken);Blocks on a task. Await it.
+M:System.Threading.Tasks.Task.Wait(System.Int32,System.Threading.CancellationToken);Blocks on a task. Await it.
+M:System.Runtime.CompilerServices.TaskAwaiter.GetResult;Blocks on a task. Await it.
+M:System.Runtime.CompilerServices.TaskAwaiter`1.GetResult;Blocks on a task. Await it.
+M:System.Runtime.CompilerServices.ConfiguredTaskAwaitable.ConfiguredTaskAwaiter.GetResult;Blocks on a task. Await it.
+M:System.Runtime.CompilerServices.ConfiguredTaskAwaitable`1.ConfiguredTaskAwaiter.GetResult;Blocks on a task. Await it.
+M:System.Runtime.CompilerServices.ValueTaskAwaiter.GetResult;Blocks on a task. Await it.
+M:System.Runtime.CompilerServices.ValueTaskAwaiter`1.GetResult;Blocks on a task. Await it.
+P:System.Threading.Tasks.ValueTask`1.Result;Blocks on a task. Await it.
+M:System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable.ConfiguredValueTaskAwaiter.GetResult;Blocks on a task. Await it.
+M:System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable`1.ConfiguredValueTaskAwaiter.GetResult;Blocks on a task. Await it.
+M:System.Threading.Tasks.Task.Wait(System.TimeSpan,System.Threading.CancellationToken);Blocks on a task. Await it.
+M:System.Net.Http.HttpClient.#ctor;Only FakturoidDefaultTransport creates a primary handler.
+M:System.Net.Http.HttpClient.#ctor(System.Net.Http.HttpMessageHandler);Only FakturoidDefaultTransport creates a primary handler.
+M:System.Net.Http.HttpClientHandler.#ctor;Only FakturoidDefaultTransport creates a primary handler.
+M:System.Net.Http.SocketsHttpHandler.#ctor;Only FakturoidDefaultTransport creates a primary handler.
+T:System.Net.ServicePointManager;No process-wide networking setting is written.
+T:System.Net.ServicePoint;No process-wide networking setting is written.
+P:System.Net.WebRequest.DefaultWebProxy;No process-wide networking setting is written.
+P:System.Net.Http.HttpClient.DefaultProxy;No process-wide networking setting is written.
+P:System.Net.Http.HttpClientHandler.SslProtocols;No TLS version is pinned.
+P:System.Net.Http.SocketsHttpHandler.SslOptions;No TLS version is pinned.
+P:System.Net.Http.Headers.HttpRequestHeaders.ExpectContinue;Expect: 100-continue is left to the host.
+P:System.Net.Http.HttpRequestMessage.Version;The HTTP version is left to the host.
+P:System.Net.Http.HttpRequestMessage.VersionPolicy;The HTTP version is left to the host.
+M:System.Threading.Tasks.Task.WaitAll(System.Threading.Tasks.Task[]);Blocks on a task. Await it.
+M:System.Threading.Tasks.Task.WaitAny(System.Threading.Tasks.Task[]);Blocks on a task. Await it.

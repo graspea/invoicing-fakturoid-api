@@ -10,7 +10,8 @@ public class FakturoidNumberFormatsProxy : FakturoidEntityProxy {
     /// <summary>
     /// Gets asynchronously list of all number formats.
     /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>List of <see cref="FakturoidNumberFormat"/> instances.</returns>
-    public Task<IEnumerable<FakturoidNumberFormat>> SelectAsync() => this.GetUnpagedEntitiesAsync<FakturoidNumberFormat>("number_formats/invoices.json");
+    public Task<IEnumerable<FakturoidNumberFormat>> SelectAsync(CancellationToken cancellationToken = default) => this.GetUnpagedEntitiesAsync<FakturoidNumberFormat>("number_formats/invoices.json", cancellationToken: cancellationToken);
 
 }

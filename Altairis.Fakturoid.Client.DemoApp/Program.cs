@@ -33,7 +33,12 @@ namespace Altairis.Fakturoid.Client.DemoApp {
             }
 
             // Create context
-            context = new FakturoidContext(accountName, clientId, clientSecret, userAgent);
+            context = new FakturoidContext(new FakturoidContextOptions {
+                AccountName = accountName,
+                ClientId = clientId,
+                ClientSecret = clientSecret,
+                UserAgent = userAgent,
+            });
 
             // Do some magic
             await ShowAccountInfo();

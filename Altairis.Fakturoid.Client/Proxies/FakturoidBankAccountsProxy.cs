@@ -10,7 +10,8 @@ public class FakturoidBankAccountsProxy : FakturoidEntityProxy {
     /// <summary>
     /// Gets asynchronously list of all bank accounts.
     /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>List of <see cref="FakturoidBankAccount"/> instances.</returns>
-    public Task<IEnumerable<FakturoidBankAccount>> SelectAsync() => this.GetUnpagedEntitiesAsync<FakturoidBankAccount>("bank_accounts.json");
+    public Task<IEnumerable<FakturoidBankAccount>> SelectAsync(CancellationToken cancellationToken = default) => this.GetUnpagedEntitiesAsync<FakturoidBankAccount>("bank_accounts.json", cancellationToken: cancellationToken);
 
 }

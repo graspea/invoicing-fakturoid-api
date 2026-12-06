@@ -47,16 +47,28 @@ public sealed class FakturoidRateLimit {
     /// <returns>The rate-limit state, or null when neither header is present.</returns>
     internal static FakturoidRateLimit FromHeaders(HttpResponseHeaders headers) {
         if (headers == null) return null;
-        var hasPolicy = headers.TryGetValues("X-RateLimit-Policy", out var policy);
-        var hasRemaining = headers.TryGetValues("X-RateLimit", out var remaining);
-        if (!hasPolicy && !hasRemaining) return null;
+        return FromValues(headers.TryGetValues("X-RateLimit-Policy", out var policy) ? policy : null, headers.TryGetValues("X-RateLimit", out var remaining) ? remaining : null);
+    }
+
+    /// <summary>
+    /// Reads the rate-limit headers from a copy of the response headers.
+    /// </summary>
+    /// <param name="headers">The headers, keyed case-insensitively.</param>
+    /// <returns>The rate-limit state, or null when neither header is present.</returns>
+    internal static FakturoidRateLimit FromHeaders(IReadOnlyDictionary<string, IReadOnlyList<string>> headers) {
+        if (headers == null) return null;
+        return FromValues(headers.TryGetValue("X-RateLimit-Policy", out var policy) ? policy : null, headers.TryGetValue("X-RateLimit", out var remaining) ? remaining : null);
+    }
+
+    private static FakturoidRateLimit FromValues(IEnumerable<string> policy, IEnumerable<string> remaining) {
+        if (policy == null && remaining == null) return null;
 
         var result = new FakturoidRateLimit();
-        if (hasPolicy) {
+        if (policy != null) {
             result.PolicyQuantity = ReadValue(policy, "q");
             result.PolicyInterval = ReadValue(policy, "w");
         }
-        if (hasRemaining) {
+        if (remaining != null) {
             result.RemainingQuantity = ReadValue(remaining, "r");
             result.RemainingInterval = ReadValue(remaining, "t");
         }

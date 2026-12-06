@@ -4,29 +4,52 @@
 
 |   |   |   |
 |---|---|---|
-| [FakturoidBlankAsNullInt32Converter Class](#fakturoidblankasnullint32converter-class) | [FakturoidContext Class](#fakturoidcontext-class) | [FakturoidCreateOnlyAttribute Class](#fakturoidcreateonlyattribute-class) |
-| [FakturoidDateConverter Class](#fakturoiddateconverter-class) | [FakturoidException Class](#fakturoidexception-class) | [FakturoidExtensionMethods Class](#fakturoidextensionmethods-class) |
-| [FakturoidJson Class](#fakturoidjson-class) | [FakturoidRateLimit Class](#fakturoidratelimit-class) | [FakturoidRateLimitException Class](#fakturoidratelimitexception-class) |
-| [FakturoidReadOnlyAttribute Class](#fakturoidreadonlyattribute-class) | [FakturoidAccessToken Class](#fakturoidaccesstoken-class) | [FakturoidAccount Class](#fakturoidaccount-class) |
-| [FakturoidAttachment Class](#fakturoidattachment-class) | [FakturoidBankAccount Class](#fakturoidbankaccount-class) | [FakturoidEetRecord Class](#fakturoideetrecord-class) |
-| [FakturoidEetWarning Class](#fakturoideetwarning-class) | [FakturoidEvent Class](#fakturoidevent-class) | [FakturoidEventUser Class](#fakturoideventuser-class) |
-| [FakturoidExpense Class](#fakturoidexpense-class) | [FakturoidExpensePayment Class](#fakturoidexpensepayment-class) | [FakturoidGenerator Class](#fakturoidgenerator-class) |
-| [FakturoidInboxFile Class](#fakturoidinboxfile-class) | [FakturoidInventory Class](#fakturoidinventory-class) | [FakturoidInventoryItem Class](#fakturoidinventoryitem-class) |
-| [FakturoidInventoryMove Class](#fakturoidinventorymove-class) | [FakturoidInventoryMoveDocument Class](#fakturoidinventorymovedocument-class) | [FakturoidInvoice Class](#fakturoidinvoice-class) |
-| [FakturoidInvoiceMessage Class](#fakturoidinvoicemessage-class) | [FakturoidInvoicePaidAdvance Class](#fakturoidinvoicepaidadvance-class) | [FakturoidInvoicePayment Class](#fakturoidinvoicepayment-class) |
-| [FakturoidLegacyBankDetails Class](#fakturoidlegacybankdetails-class) | [FakturoidLine Class](#fakturoidline-class) | [FakturoidNumberFormat Class](#fakturoidnumberformat-class) |
-| [FakturoidRecurringGenerator Class](#fakturoidrecurringgenerator-class) | [FakturoidRelatedObject Class](#fakturoidrelatedobject-class) | [FakturoidRetailPrice Class](#fakturoidretailprice-class) |
-| [FakturoidSubject Class](#fakturoidsubject-class) | [FakturoidTodo Class](#fakturoidtodo-class) | [FakturoidUser Class](#fakturoiduser-class) |
-| [FakturoidUserAccount Class](#fakturoiduseraccount-class) | [FakturoidVatRateSummary Class](#fakturoidvatratesummary-class) | [FakturoidWebhook Class](#fakturoidwebhook-class) |
-| [FakturoidWebhookDeliveryAttempt Class](#fakturoidwebhookdeliveryattempt-class) | [FakturoidWebhookEvents Class](#fakturoidwebhookevents-class) | [FakturoidWebhookFailedDelivery Class](#fakturoidwebhookfaileddelivery-class) |
-| [FakturoidWebhookPayload Class](#fakturoidwebhookpayload-class) | [ExpenseStatusCondition Enum](#expensestatuscondition-enum) | [ExpenseTypeCondition Enum](#expensetypecondition-enum) |
-| [FakturoidBankAccountsProxy Class](#fakturoidbankaccountsproxy-class) | [FakturoidEntityProxy Class](#fakturoidentityproxy-class) | [FakturoidEventsProxy Class](#fakturoideventsproxy-class) |
-| [FakturoidExpensePaymentsProxy Class](#fakturoidexpensepaymentsproxy-class) | [FakturoidExpensesProxy Class](#fakturoidexpensesproxy-class) | [FakturoidGeneratorsProxy Class](#fakturoidgeneratorsproxy-class) |
-| [FakturoidInboxFilesProxy Class](#fakturoidinboxfilesproxy-class) | [FakturoidInventoryItemsProxy Class](#fakturoidinventoryitemsproxy-class) | [FakturoidInventoryMovesProxy Class](#fakturoidinventorymovesproxy-class) |
-| [FakturoidInvoiceMessageProxy Class](#fakturoidinvoicemessageproxy-class) | [FakturoidInvoicePaymentsProxy Class](#fakturoidinvoicepaymentsproxy-class) | [FakturoidInvoicesProxy Class](#fakturoidinvoicesproxy-class) |
-| [FakturoidNumberFormatsProxy Class](#fakturoidnumberformatsproxy-class) | [FakturoidRecurringGeneratorsProxy Class](#fakturoidrecurringgeneratorsproxy-class) | [FakturoidSubjectsProxy Class](#fakturoidsubjectsproxy-class) |
-| [FakturoidTodosProxy Class](#fakturoidtodosproxy-class) | [FakturoidUsersProxy Class](#fakturoidusersproxy-class) | [FakturoidWebhooksProxy Class](#fakturoidwebhooksproxy-class) |
-| [InvoiceStatusCondition Enum](#invoicestatuscondition-enum) | [InvoiceTypeCondition Enum](#invoicetypecondition-enum) |   |
+| [Credential Class](#credential-class) | [Entry Class](#entry-class) | [FakturoidBlankAsNullInt32Converter Class](#fakturoidblankasnullint32converter-class) |
+| [FakturoidContext Class](#fakturoidcontext-class) | [FakturoidContextOptions Class](#fakturoidcontextoptions-class) | [FakturoidCreateOnlyAttribute Class](#fakturoidcreateonlyattribute-class) |
+| [FakturoidDateConverter Class](#fakturoiddateconverter-class) | [FakturoidDefaultTransport Class](#fakturoiddefaulttransport-class) | [FakturoidEventSource Class](#fakturoideventsource-class) |
+| [FakturoidException Class](#fakturoidexception-class) | [FakturoidExtensionMethods Class](#fakturoidextensionmethods-class) | [FakturoidInvalidGrantException Class](#fakturoidinvalidgrantexception-class) |
+| [FakturoidJson Class](#fakturoidjson-class) | [FakturoidPipeline Class](#fakturoidpipeline-class) | [FakturoidRateLimit Class](#fakturoidratelimit-class) |
+| [FakturoidRateLimitException Class](#fakturoidratelimitexception-class) | [FakturoidReadOnlyAttribute Class](#fakturoidreadonlyattribute-class) | [FakturoidResponse Struct](#fakturoidresponse-struct) |
+| [FakturoidTokenResult Class](#fakturoidtokenresult-class) | [FakturoidTokenStore Class](#fakturoidtokenstore-class) | [FakturoidTransport Class](#fakturoidtransport-class) |
+| [IFakturoidAccessTokenCache Interface](#ifakturoidaccesstokencache-interface) | [Lease Class](#lease-class) | [FakturoidAccessToken Class](#fakturoidaccesstoken-class) |
+| [FakturoidAccount Class](#fakturoidaccount-class) | [FakturoidAttachment Class](#fakturoidattachment-class) | [FakturoidBankAccount Class](#fakturoidbankaccount-class) |
+| [FakturoidCachedAccessToken Class](#fakturoidcachedaccesstoken-class) | [FakturoidEetRecord Class](#fakturoideetrecord-class) | [FakturoidEetWarning Class](#fakturoideetwarning-class) |
+| [FakturoidEvent Class](#fakturoidevent-class) | [FakturoidEventUser Class](#fakturoideventuser-class) | [FakturoidExpense Class](#fakturoidexpense-class) |
+| [FakturoidExpensePayment Class](#fakturoidexpensepayment-class) | [FakturoidGenerator Class](#fakturoidgenerator-class) | [FakturoidInboxFile Class](#fakturoidinboxfile-class) |
+| [FakturoidInventory Class](#fakturoidinventory-class) | [FakturoidInventoryItem Class](#fakturoidinventoryitem-class) | [FakturoidInventoryMove Class](#fakturoidinventorymove-class) |
+| [FakturoidInventoryMoveDocument Class](#fakturoidinventorymovedocument-class) | [FakturoidInvoice Class](#fakturoidinvoice-class) | [FakturoidInvoiceMessage Class](#fakturoidinvoicemessage-class) |
+| [FakturoidInvoicePaidAdvance Class](#fakturoidinvoicepaidadvance-class) | [FakturoidInvoicePayment Class](#fakturoidinvoicepayment-class) | [FakturoidLegacyBankDetails Class](#fakturoidlegacybankdetails-class) |
+| [FakturoidLine Class](#fakturoidline-class) | [FakturoidNumberFormat Class](#fakturoidnumberformat-class) | [FakturoidRecurringGenerator Class](#fakturoidrecurringgenerator-class) |
+| [FakturoidRelatedObject Class](#fakturoidrelatedobject-class) | [FakturoidRetailPrice Class](#fakturoidretailprice-class) | [FakturoidSubject Class](#fakturoidsubject-class) |
+| [FakturoidTodo Class](#fakturoidtodo-class) | [FakturoidUser Class](#fakturoiduser-class) | [FakturoidUserAccount Class](#fakturoiduseraccount-class) |
+| [FakturoidVatRateSummary Class](#fakturoidvatratesummary-class) | [FakturoidWebhook Class](#fakturoidwebhook-class) | [FakturoidWebhookDeliveryAttempt Class](#fakturoidwebhookdeliveryattempt-class) |
+| [FakturoidWebhookEvents Class](#fakturoidwebhookevents-class) | [FakturoidWebhookFailedDelivery Class](#fakturoidwebhookfaileddelivery-class) | [FakturoidWebhookPayload Class](#fakturoidwebhookpayload-class) |
+| [ExpenseStatusCondition Enum](#expensestatuscondition-enum) | [ExpenseTypeCondition Enum](#expensetypecondition-enum) | [FakturoidBankAccountsProxy Class](#fakturoidbankaccountsproxy-class) |
+| [FakturoidEntityProxy Class](#fakturoidentityproxy-class) | [FakturoidEventsProxy Class](#fakturoideventsproxy-class) | [FakturoidExpensePaymentsProxy Class](#fakturoidexpensepaymentsproxy-class) |
+| [FakturoidExpensesProxy Class](#fakturoidexpensesproxy-class) | [FakturoidGeneratorsProxy Class](#fakturoidgeneratorsproxy-class) | [FakturoidInboxFilesProxy Class](#fakturoidinboxfilesproxy-class) |
+| [FakturoidInventoryItemsProxy Class](#fakturoidinventoryitemsproxy-class) | [FakturoidInventoryMovesProxy Class](#fakturoidinventorymovesproxy-class) | [FakturoidInvoiceMessageProxy Class](#fakturoidinvoicemessageproxy-class) |
+| [FakturoidInvoicePaymentsProxy Class](#fakturoidinvoicepaymentsproxy-class) | [FakturoidInvoicesProxy Class](#fakturoidinvoicesproxy-class) | [FakturoidNumberFormatsProxy Class](#fakturoidnumberformatsproxy-class) |
+| [FakturoidRecurringGeneratorsProxy Class](#fakturoidrecurringgeneratorsproxy-class) | [FakturoidSubjectsProxy Class](#fakturoidsubjectsproxy-class) | [FakturoidTodosProxy Class](#fakturoidtodosproxy-class) |
+| [FakturoidUsersProxy Class](#fakturoidusersproxy-class) | [FakturoidWebhooksProxy Class](#fakturoidwebhooksproxy-class) | [InvoiceStatusCondition Enum](#invoicestatuscondition-enum) |
+| [InvoiceTypeCondition Enum](#invoicetypecondition-enum) |   |   |
+## Credential Class
+
+Namespace: Altairis.Fakturoid.Client
+
+A client secret and its cache key; replaced as a whole.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **Secret** | string |  |
+| **Key** | string |  |
+## Entry Class
+
+Namespace: Altairis.Fakturoid.Client
+
+The state of one credential key; changed under the gate only.
+
 ## FakturoidBlankAsNullInt32Converter Class
 
 Namespace: Altairis.Fakturoid.Client
@@ -93,15 +116,14 @@ Writes a number, or null.
 Namespace: Altairis.Fakturoid.Client
 
 Class representing connection to Fakturoid API, holds authentication information etc.
+Immutable and safe for concurrent use; requests carry their own headers, so the HTTP client it uses is never changed.
 
 ### Properties
 
 | Name | Type | Summary |
 |---|---|---|
-| **IsAccessTokenValid** | bool |  |
 | **AccountName** | string | Gets the Fakturoid account name. |
-| **ClientId** | string | Gets the Fakturoid account email address. |
-| **ClientSecret** | string | Gets the Fakturoid authentication token. |
+| **ClientId** | string | Gets the client ID of the OAuth 2 application. |
 | **UserAgent** | string | Gets the User-Agent header used for HTTP requests. |
 | **RateLimit** | [FakturoidRateLimit](#fakturoidratelimit-class) | Gets the rate-limit state from the most recent API response that carried the rate-limit headers; null until then.<br>Last writer wins when requests run concurrently. |
 | **BankAccounts** | [FakturoidBankAccountsProxy](#fakturoidbankaccountsproxy-class) | Gets the bank accounts. |
@@ -121,20 +143,26 @@ Class representing connection to Fakturoid API, holds authentication information
 | **Todos** | [FakturoidTodosProxy](#fakturoidtodosproxy-class) | Gets the todos. |
 | **Users** | [FakturoidUsersProxy](#fakturoidusersproxy-class) | Gets the users. |
 | **Webhooks** | [FakturoidWebhooksProxy](#fakturoidwebhooksproxy-class) | Gets the webhooks. |
+| **Pipeline** | [FakturoidPipeline](#fakturoidpipeline-class) | Gets the pipeline that sends the requests of this context. |
 ### Constructors
 
 | Name | Summary |
 |---|---|
-| [FakturoidContext(string accountName, string clientId, string clientSecret, string userAgent, HttpClient httpClient, string refreshToken)](#fakturoidcontextstring-accountname-string-clientid-string-clientsecret-string-useragent-httpclient-httpclient-string-refreshtoken) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class. |
+| [FakturoidContext(FakturoidContextOptions options)](#fakturoidcontextfakturoidcontextoptions-options) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class on the default transport: one HTTP client and handler per process,<br>shared by all contexts and static calls without a transport of their own, never disposed by a context.<br>It retires its connections after **Altairis.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, does not keep cookies and does not follow redirects. |
+| [FakturoidContext(HttpClient httpClient, FakturoidContextOptions options)](#fakturoidcontexthttpclient-httpclient-fakturoidcontextoptions-options) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class that sends through the given client, for example a typed client of IHttpClientFactory.<br>The client is never changed or disposed and may be shared: every request carries its own headers and an absolute URI.<br>A client from IHttpClientFactory keeps its handler, so keep such a context no longer than the factory's handler lifetime, or use the constructor with a factory. |
+| [FakturoidContext(HttpMessageHandler handler, FakturoidContextOptions options)](#fakturoidcontexthttpmessagehandler-handler-fakturoidcontextoptions-options) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class that sends through the given handler. The handler is never disposed;<br>**Altairis.Fakturoid.Client.FakturoidContext.Dispose** disposes only the client the context made around it. |
+| [FakturoidContext(Func<HttpClient> httpClientFactory, FakturoidContextOptions options)](#fakturoidcontextfunchttpclient-httpclientfactory-fakturoidcontextoptions-options) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class that asks the factory for a client for every operation and never keeps it,<br>for example \<c\>() => factory.CreateClient("fakturoid")\</c\> of IHttpClientFactory; such a context may live as long as the application. |
 ### Methods
 
 | Name | Returns | Summary |
 |---|---|---|
-| [ExchangeAuthorizationCodeAsync(string clientId, string clientSecret, string code, string redirectUri, string userAgent, HttpClient httpClient)](#exchangeauthorizationcodeasyncstring-clientid-string-clientsecret-string-code-string-redirecturi-string-useragent-httpclient-httpclient) | Task<[FakturoidAccessToken](#fakturoidaccesstoken-class)> | Exchanges the authorization code for tokens (OAuth 2 Authorization Code Flow). |
-| [GetAccessTokenAsync()](#getaccesstokenasync) | ValueTask<(string accessToken, DateTime accessTokenValidity, string accessTokenType)> | Get the access token for the Fakturoid API. If not valid, it will obtaint a new one. |
-| [GetAccountInfoAsync()](#getaccountinfoasync) | Task<[FakturoidAccount](#fakturoidaccount-class)> | Gets the account information. |
+| [Dispose()](#dispose) | void | Disposes the HTTP client the context made around a supplied handler, if any. A supplied client, handler or factory and the default transport are never disposed.<br>Calling it again does nothing. |
+| [ExchangeAuthorizationCodeAsync(FakturoidContextOptions options, string code, string redirectUri, HttpClient httpClient, CancellationToken cancellationToken)](#exchangeauthorizationcodeasyncfakturoidcontextoptions-options-string-code-string-redirecturi-httpclient-httpclient-cancellationtoken-cancellationtoken) | Task<[FakturoidAccessToken](#fakturoidaccesstoken-class)> | Exchanges the authorization code for tokens (OAuth 2 Authorization Code Flow). |
+| [GetAccessTokenAsync(CancellationToken cancellationToken)](#getaccesstokenasynccancellationtoken-cancellationtoken) | ValueTask<(string accessToken, DateTime accessTokenValidity, string accessTokenType)> | Gets an access token for the Fakturoid API: the one an API call would use now, from the access-token cache or the built-in store, or a new one when there is none<br>or it expires within five minutes. The token request is retried like a GET (**Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetries**). |
+| [GetAccountInfoAsync(CancellationToken cancellationToken)](#getaccountinfoasynccancellationtoken-cancellationtoken) | Task<[FakturoidAccount](#fakturoidaccount-class)> | Gets the account information. |
 | [GetAuthorizationUrl(string clientId, string redirectUri, string state)](#getauthorizationurlstring-clientid-string-redirecturi-string-state) | string | Builds the URL to which the user is sent to authorize the application (OAuth 2 Authorization Code Flow). |
-| [RevokeRefreshTokenAsync()](#revokerefreshtokenasync) | Task | Revokes the refresh token of this context (Authorization Code Flow). |
+| [GetCurrentUserAsync(FakturoidContextOptions options, HttpClient httpClient, CancellationToken cancellationToken)](#getcurrentuserasyncfakturoidcontextoptions-options-httpclient-httpclient-cancellationtoken-cancellationtoken) | Task<[FakturoidUser](#fakturoiduser-class)> | Gets the current user and the accounts the user can access, without an account name.<br>Use it after **Altairis.Fakturoid.Client.FakturoidContext.ExchangeAuthorizationCodeAsync(Altairis.Fakturoid.Client.FakturoidContextOptions,System.String,System.String,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the account slug; without a refresh token it returns the API user who owns the client credentials. |
+| [RevokeRefreshTokenAsync(CancellationToken cancellationToken)](#revokerefreshtokenasynccancellationtoken-cancellationtoken) | Task | Revokes the refresh token of this context (Authorization Code Flow) and removes its access token from the built-in store and from the access-token cache. |
 ### Fields
 
 | Name | Type | Summary |
@@ -144,58 +172,102 @@ Class representing connection to Fakturoid API, holds authentication information
 | **REVOKE_TOKEN_URL** | string | URL for revoking a refresh token |
 ### Constructors
 
-#### FakturoidContext(string accountName, string clientId, string clientSecret, string userAgent, HttpClient httpClient, string refreshToken)
+#### FakturoidContext(FakturoidContextOptions options)
 
-Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class.
+Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class on the default transport: one HTTP client and handler per process,
+shared by all contexts and static calls without a transport of their own, never disposed by a context.
+It retires its connections after **Altairis.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, does not keep cookies and does not follow redirects.
 
 | Parameter | Type | Description |
 |---|---|---|
-| accountName | string | Account name (accountName). |
-| clientId | string | The client ID for OAuth 2 Client Credentials Flow. |
-| clientSecret | string | The client secret for OAuth 2 Client Credentials Flow. |
-| userAgent | string | The User-Agent HTTP header value. Fakturoid requires it to identify your application and a technical contact, \<c\>"YourAppName (admin@contact.com)"\</c\>; requests without it are rejected. The default is a neutral library identifier without a contact, so pass your own. |
-| httpClient | HttpClient | Optional HTTP client to use for requests. <br>If not provided, a new instance will be created and shared between request for the lifetime of this context. <br>The client must be used by this context only: the constructor sets its BaseAddress and default User-Agent and Accept headers,<br>so do not share one instance between contexts or reuse a client that has already sent a request; create one per context.<br>For proper HttpClient lifetime management (.NET Core 2.1.+) use IHttpClientFactory<br>and pass created instance  [](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-9.0) |
-| refreshToken | string | Optional refresh token for OAuth 2 Authorization Code Flow. If provided, the client will use this token to authenticate (authorization code flow). |
+| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings; the context keeps a copy. |
+
+
+#### FakturoidContext(HttpClient httpClient, FakturoidContextOptions options)
+
+Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class that sends through the given client, for example a typed client of IHttpClientFactory.
+The client is never changed or disposed and may be shared: every request carries its own headers and an absolute URI.
+A client from IHttpClientFactory keeps its handler, so keep such a context no longer than the factory's handler lifetime, or use the constructor with a factory.
+
+| Parameter | Type | Description |
+|---|---|---|
+| httpClient | HttpClient | The HTTP client. |
+| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings; the context keeps a copy. |
+
+
+#### FakturoidContext(HttpMessageHandler handler, FakturoidContextOptions options)
+
+Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class that sends through the given handler. The handler is never disposed;
+**Altairis.Fakturoid.Client.FakturoidContext.Dispose** disposes only the client the context made around it.
+
+| Parameter | Type | Description |
+|---|---|---|
+| handler | HttpMessageHandler | The HTTP message handler. |
+| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings; the context keeps a copy. |
+
+
+#### FakturoidContext(Func\<HttpClient\> httpClientFactory, FakturoidContextOptions options)
+
+Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidContext** class that asks the factory for a client for every operation and never keeps it,
+for example <c>() =&gt; factory.CreateClient("fakturoid")</c> of IHttpClientFactory; such a context may live as long as the application.
+
+| Parameter | Type | Description |
+|---|---|---|
+| httpClientFactory | Func<HttpClient> | The factory; called once per operation. Its clients are never changed or disposed. |
+| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings; the context keeps a copy. |
 
 
 ### Methods
 
-#### ExchangeAuthorizationCodeAsync(string clientId, string clientSecret, string code, string redirectUri, string userAgent, HttpClient httpClient)
+#### Dispose()
+
+Disposes the HTTP client the context made around a supplied handler, if any. A supplied client, handler or factory and the default transport are never disposed.
+Calling it again does nothing.
+
+
+
+#### ExchangeAuthorizationCodeAsync(FakturoidContextOptions options, string code, string redirectUri, HttpClient httpClient, CancellationToken cancellationToken)
 
 Exchanges the authorization code for tokens (OAuth 2 Authorization Code Flow).
 
 | Parameter | Type | Description |
 |---|---|---|
-| clientId | string | The client ID. |
-| clientSecret | string | The client secret. |
+| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings: **Altairis.Fakturoid.Client.FakturoidContextOptions.ClientId**, **Altairis.Fakturoid.Client.FakturoidContextOptions.ClientSecret**, **Altairis.Fakturoid.Client.FakturoidContextOptions.UserAgent** and **Altairis.Fakturoid.Client.FakturoidContextOptions.BaseAddress**; the account name and the refresh token are ignored. |
 | code | string | The authorization code received on the redirect URI. |
 | redirectUri | string | The redirect URI used when requesting the code. |
-| userAgent | string | The User-Agent HTTP header value. Fakturoid requires it to identify your application and a technical contact, \<c\>"YourAppName (admin@contact.com)"\</c\>; requests without it are rejected. The default is a neutral library identifier without a contact, so pass your own. |
-| httpClient | HttpClient | Optional HTTP client. If not provided, a temporary one is created and disposed. |
+| httpClient | HttpClient | Optional HTTP client, used for this call only and never changed or disposed; null uses the default transport. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
 
 Task<[FakturoidAccessToken](#fakturoidaccesstoken-class)>
 
-The tokens. Pass **Altairis.Fakturoid.Client.Models.FakturoidAccessToken.RefreshToken** to the constructor as the refresh token.
+The tokens. Set **Altairis.Fakturoid.Client.Models.FakturoidAccessToken.RefreshToken** as **Altairis.Fakturoid.Client.FakturoidContextOptions.RefreshToken**, and pass it to **Altairis.Fakturoid.Client.FakturoidContext.GetCurrentUserAsync(Altairis.Fakturoid.Client.FakturoidContextOptions,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the accounts.
 
-#### GetAccessTokenAsync()
+#### GetAccessTokenAsync(CancellationToken cancellationToken)
 
-Get the access token for the Fakturoid API. If not valid, it will obtaint a new one.
+Gets an access token for the Fakturoid API: the one an API call would use now, from the access-token cache or the built-in store, or a new one when there is none
+or it expires within five minutes. The token request is retried like a GET (**Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetries**).
 
+| Parameter | Type | Description |
+|---|---|---|
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
 
 ValueTask<(string accessToken, DateTime accessTokenValidity, string accessTokenType)>
 
-Tuple of access token and its validity
+The access token, its expiry as the server reported it (local time) and its type.
 
-#### GetAccountInfoAsync()
+#### GetAccountInfoAsync(CancellationToken cancellationToken)
 
 Gets the account information.
 
+| Parameter | Type | Description |
+|---|---|---|
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -221,18 +293,69 @@ string
 
 The authorization URL.
 
-#### RevokeRefreshTokenAsync()
+#### GetCurrentUserAsync(FakturoidContextOptions options, HttpClient httpClient, CancellationToken cancellationToken)
 
-Revokes the refresh token of this context (Authorization Code Flow).
+Gets the current user and the accounts the user can access, without an account name.
+Use it after **Altairis.Fakturoid.Client.FakturoidContext.ExchangeAuthorizationCodeAsync(Altairis.Fakturoid.Client.FakturoidContextOptions,System.String,System.String,System.Net.Http.HttpClient,System.Threading.CancellationToken)** to find the account slug; without a refresh token it returns the API user who owns the client credentials.
 
+| Parameter | Type | Description |
+|---|---|---|
+| options | [FakturoidContextOptions](#fakturoidcontextoptions-class) | The settings; the account name is ignored. With **Altairis.Fakturoid.Client.FakturoidContextOptions.AccessTokenCache**, the token obtained here is reused by the contexts with the same credentials. |
+| httpClient | HttpClient | Optional HTTP client, used for this call only and never changed or disposed; null uses the default transport. |
+| cancellationToken | CancellationToken | The cancellation token. |
+
+
+#### Returns
+
+Task<[FakturoidUser](#fakturoiduser-class)>
+
+The current **Altairis.Fakturoid.Client.Models.FakturoidUser**; **Altairis.Fakturoid.Client.Models.FakturoidUser.Accounts** lists the accounts and **Altairis.Fakturoid.Client.Models.FakturoidUser.DefaultAccount** the default slug.
+
+#### RevokeRefreshTokenAsync(CancellationToken cancellationToken)
+
+Revokes the refresh token of this context (Authorization Code Flow) and removes its access token from the built-in store and from the access-token cache.
+
+| Parameter | Type | Description |
+|---|---|---|
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
 
 Task
 
+A task that completes when the token is revoked.
 
+## FakturoidContextOptions Class
 
+Namespace: Altairis.Fakturoid.Client
+
+Settings of a **Altairis.Fakturoid.Client.FakturoidContext** and of its static methods. A context copies them when it is created, so changing the object afterwards has no effect on it.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **AccountName** | string | Gets or sets the account name, the slug in the API URL. Required by the constructors; the static methods ignore it. |
+| **ClientId** | string | Gets or sets the client ID of the OAuth 2 application. Required. |
+| **ClientSecret** | string | Gets or sets the client secret of the OAuth 2 application. Required unless **Altairis.Fakturoid.Client.FakturoidContextOptions.ClientSecretProvider** is set; setting both is an error. |
+| **ClientSecretProvider** | Func<string> | Gets or sets a function that returns the client secret. It is called before every attempt, so a rotated secret is used by the next request<br>without a new context. Use it instead of **Altairis.Fakturoid.Client.FakturoidContextOptions.ClientSecret**; a null or empty result throws **System.InvalidOperationException** before any request. |
+| **RefreshToken** | string | Gets or sets the refresh token of the Authorization Code Flow. Null or empty uses the Client Credentials Flow. |
+| **UserAgent** | string | Gets or sets the User-Agent header sent with every request. Required: Fakturoid wants the name of your application and a technical contact,<br>\<c\>"YourAppName (admin@example.com)"\</c\>, in printable ASCII, and rejects requests without it. |
+| **AccessTokenCache** | [IFakturoidAccessTokenCache](#ifakturoidaccesstokencache-interface) | Gets or sets where the access tokens are kept. Set, the library reads it before every attempt and keeps no token of its own in front of it.<br>Null uses the built-in store: in memory, shared by all contexts of the process. |
+| **BaseAddress** | Uri | Gets or sets the root of the API: an absolute https URI without user info, query or fragment; a missing trailing slash is added.<br>The default is \<c\>https://app.fakturoid.cz/api/v3/\</c\>. |
+| **AttemptTimeout** | TimeSpan | Gets or sets the time one request may take: a token request or one attempt of an API request, including its body; for a download,<br>the time to the response headers and the longest pause of the body. The default is 30 seconds; **System.Threading.Timeout.InfiniteTimeSpan** turns it off.<br>When it runs out the attempt fails with **System.TimeoutException**, and the retry rules decide whether another one follows. |
+| **OperationTimeout** | TimeSpan | Gets or sets the time one call may take, with its token request, retries and waits. The default is 100 seconds; **System.Threading.Timeout.InfiniteTimeSpan** turns it off.<br>A download is covered as a whole, including the copy into the caller's stream: the writes to the stream get the operation token, and a single stalled read<br>is still bounded by **Altairis.Fakturoid.Client.FakturoidContextOptions.AttemptTimeout**. When it runs out the call throws **System.TimeoutException**. |
+| **MaxRetries** | int | Gets or sets how many times a failed request is sent again. The default is 3; 0 sends each request once.<br>HTTP 429 is retried for every method; 408, 500, 502, 503, 504, a failure without a response and an **Altairis.Fakturoid.Client.FakturoidContextOptions.AttemptTimeout** only for GET, PUT and DELETE,<br>or for POST and PATCH when **Altairis.Fakturoid.Client.FakturoidContextOptions.AllowWriteRetries** is set. The single resend after HTTP 401 with a new access token is not counted. |
+| **AllowWriteRetries** | bool | Gets or sets whether POST and PATCH requests are retried like GET, PUT and DELETE (after HTTP 408, 500, 502, 503, 504, a failure without a response or **Altairis.Fakturoid.Client.FakturoidContextOptions.AttemptTimeout**).<br>The default is false, and the value is copied when the context is created. Set it only for a context whose writes are safe to repeat: a retried write the server had already<br>applied is applied twice, for example as a second invoice. A host that wants retried writes for some calls uses a second context, which shares the transport and the access tokens.<br>Without it, POST and PATCH are retried only after HTTP 429 and resent once after HTTP 401 with a new access token; both mean the server did not apply the request. |
+| **RetryBaseDelay** | TimeSpan | Gets or sets the wait before the first retry when the server signals none; it doubles with every retry, with random jitter. The default is 1 second. |
+| **MaxRetryDelay** | TimeSpan | Gets or sets the longest wait before a retry. When the server asks for a longer wait (Retry-After, or the reset time of the rate limit on HTTP 429),<br>or the wait would outlast **Altairis.Fakturoid.Client.FakturoidContextOptions.OperationTimeout**, the call fails at once. The default is 60 seconds. |
+| **ConnectionLifetime** | TimeSpan | Gets or sets how long the default transport keeps a connection before it opens a new one, which resolves DNS again. The default is 5 minutes.<br>Only the default transport uses it, and it is one per process: the first context or static call that uses it sets the value, and one with another value throws **System.ArgumentException**. |
+| **MaxConnectionsPerServer** | int? | Gets or sets the maximum number of concurrent connections of the default transport to the API host. Null means 20 on modern .NET and leaves the limit of the host alone on .NET Framework,<br>where a value set here applies to all code of the process that calls the API host. Process-wide like **Altairis.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**.<br>On .NET Framework the limit is the one of the API host and covers all connections. On .NET 8 and 9 (the .NET Standard 2.0 build) it applies to each handler: when the library<br>replaces its handler after **Altairis.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, the old handler keeps its connections until its running requests finish, so for that time the connections to the API host<br>can exceed the value by up to this value for each handler still finishing. |
+| **AllowInsecureBaseAddress** | bool | Lets the tests use http on a loopback IP address. Any other http address is still refused. |
+| **UtcNow** | Func<DateTimeOffset> | The clock of token expiry, of Retry-After dates and of the remaining operation time; the tests replace it. |
+| **Delay** | Func<TimeSpan, CancellationToken, Task> | The wait before a retry; the tests replace it. |
+| **Jitter** | Func<double> | The jitter of the back-off, a number from 0 to 1; the tests replace it. |
 ## FakturoidCreateOnlyAttribute Class
 
 Namespace: Altairis.Fakturoid.Client
@@ -307,6 +430,89 @@ Writes the date part as yyyy-MM-dd.
 
 
 
+## FakturoidDefaultTransport Class
+
+Namespace: Altairis.Fakturoid.Client
+
+The HTTP transport of the contexts and static calls that get none of their own: one per process, created on first use and never disposed.
+Its connections are retired after **Altairis.Fakturoid.Client.FakturoidContextOptions.ConnectionLifetime**, so a new connection resolves DNS again; the first user
+sets that and **Altairis.Fakturoid.Client.FakturoidContextOptions.MaxConnectionsPerServer** for the whole process.
+Cookies and automatic redirects are off; proxy, TLS and decompression stay as the host has them, and no process-wide networking setting is written.
+
+## FakturoidEventSource Class
+
+Namespace: Altairis.Fakturoid.Client
+
+Base class: EventSource
+
+The events of the library, under the name <c>Graspea-Fakturoid-Client</c>: listen with an **System.Diagnostics.Tracing.EventListener**, dotnet-trace or PerfView.
+Payloads are fixed: methods, paths without the query string, counts, status codes and type names; never a header, a body, a token, a secret or a cache key.
+A retry is Informational; Warning is reserved for a call that finally failed, once per call. A call the caller cancelled logs no failure.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **Name** | string |  |
+| **Guid** | Guid |  |
+| **Settings** | EventSourceSettings |  |
+| **ConstructionException** | Exception |  |
+| **ProviderMetadata** | ReadOnlySpan<byte> |  |
+### Methods
+
+| Name | Returns | Summary |
+|---|---|---|
+| [RequestFailed(string method, string path, int attempts, string reason)](#requestfailedstring-method-string-path-int-attempts-string-reason) | void |  |
+| [RequestRetry(string method, string path, int attempt, string reason, long delayMilliseconds)](#requestretrystring-method-string-path-int-attempt-string-reason-long-delaymilliseconds) | void |  |
+| [RequestStart(string method, string path, int attempt)](#requeststartstring-method-string-path-int-attempt) | void |  |
+| [RequestStop(string method, string path, int attempt, int status, long elapsedMilliseconds)](#requeststopstring-method-string-path-int-attempt-int-status-long-elapsedmilliseconds) | void |  |
+| [TokenAcquired(string flow, string source, long secondsToExpiry)](#tokenacquiredstring-flow-string-source-long-secondstoexpiry) | void |  |
+| [TokenCacheFailed(string operation, string exceptionType)](#tokencachefailedstring-operation-string-exceptiontype) | void |  |
+| [TokenRefused(string path)](#tokenrefusedstring-path) | void |  |
+### Methods
+
+#### RequestFailed(string method, string path, int attempts, string reason)
+
+
+
+
+
+#### RequestRetry(string method, string path, int attempt, string reason, long delayMilliseconds)
+
+
+
+
+
+#### RequestStart(string method, string path, int attempt)
+
+
+
+
+
+#### RequestStop(string method, string path, int attempt, int status, long elapsedMilliseconds)
+
+
+
+
+
+#### TokenAcquired(string flow, string source, long secondsToExpiry)
+
+
+
+
+
+#### TokenCacheFailed(string operation, string exceptionType)
+
+
+
+
+
+#### TokenRefused(string path)
+
+
+
+
+
 ## FakturoidException Class
 
 Namespace: Altairis.Fakturoid.Client
@@ -319,7 +525,8 @@ The exception representing error returned by Fakturoid API.
 
 | Name | Type | Summary |
 |---|---|---|
-| **Response** | HttpResponseMessage | Gets or sets the related HTTP response object. |
+| **StatusCode** | HttpStatusCode? | Gets the HTTP status code of the response. |
+| **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively. |
 | **ResponseBody** | string | Gets the HTTP response body as string. |
 | **Errors** | IEnumerable<KeyValuePair<string, string>> | Gets the errors returned by Fakturoid API. |
 | **ErrorCode** | string | Gets the error code from an \<c\>{ "error": ..., "error_description": ... }\</c\> response body, e.g. \<c\>document_locked\</c\>. |
@@ -338,15 +545,9 @@ The exception representing error returned by Fakturoid API.
 |---|---|
 | [FakturoidException()](#fakturoidexception) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class. |
 | [FakturoidException(string message)](#fakturoidexceptionstring-message) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class. |
-| [FakturoidException(HttpResponseMessage response)](#fakturoidexceptionhttpresponsemessage-response) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class. |
 | [FakturoidException(string format, Object[] args)](#fakturoidexceptionstring-format-object-args) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class. |
 | [FakturoidException(string message, Exception innerException)](#fakturoidexceptionstring-message-exception-innerexception) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class. |
 | [FakturoidException(string format, Exception innerException, Object[] args)](#fakturoidexceptionstring-format-exception-innerexception-object-args) | Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class. |
-### Methods
-
-| Name | Returns | Summary |
-|---|---|---|
-| [GetObjectData(SerializationInfo info, StreamingContext context)](#getobjectdataserializationinfo-info-streamingcontext-context) | void | Sets the **System.Runtime.Serialization.SerializationInfo** with information about the exception. |
 ### Constructors
 
 #### FakturoidException()
@@ -362,15 +563,6 @@ Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException
 | Parameter | Type | Description |
 |---|---|---|
 | message | string | The message that describes the error. |
-
-
-#### FakturoidException(HttpResponseMessage response)
-
-Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException** class.
-
-| Parameter | Type | Description |
-|---|---|---|
-| response | HttpResponseMessage | The HTTP response to get exception information from. |
 
 
 #### FakturoidException(string format, Object[] args)
@@ -404,18 +596,6 @@ Initializes a new instance of the **Altairis.Fakturoid.Client.FakturoidException
 | args | Object[] | The args. |
 
 
-### Methods
-
-#### GetObjectData(SerializationInfo info, StreamingContext context)
-
-Sets the **System.Runtime.Serialization.SerializationInfo** with information about the exception.
-
-| Parameter | Type | Description |
-|---|---|---|
-| info | SerializationInfo | The **System.Runtime.Serialization.SerializationInfo** that holds the serialized object data about the exception being thrown. |
-| context | StreamingContext | The **System.Runtime.Serialization.StreamingContext** that contains contextual information about the source or destination. |
-
-
 ## FakturoidExtensionMethods Class
 
 Namespace: Altairis.Fakturoid.Client
@@ -426,53 +606,69 @@ Namespace: Altairis.Fakturoid.Client
 
 | Name | Returns | Summary |
 |---|---|---|
-| [EnsureFakturoidSuccessAsync(HttpResponseMessage r)](#ensurefakturoidsuccessasynchttpresponsemessage-r) | Task | Throws **Altairis.Fakturoid.Client.FakturoidException** (or **Altairis.Fakturoid.Client.FakturoidRateLimitException**) when the response is not successful. |
-| [FakturoidJsonContent(Object value, JsonSerializerOptions options)](#fakturoidjsoncontentobject-value-jsonserializeroptions-options) | HttpContent | Creates JSON request content. A null value gives empty content. |
-| [FakturoidReadAsAsync(HttpContent content)](#fakturoidreadasasynchttpcontent-content) | Task<T> | Reads and deserializes the response body using **Altairis.Fakturoid.Client.FakturoidJson.Options**. |
+| [FakturoidJsonContent(Object value, JsonSerializerOptions options)](#fakturoidjsoncontentobject-value-jsonserializeroptions-options) | string | Serializes a request body to JSON. A null value gives an empty string, which is sent as empty content. |
 ### Methods
-
-#### EnsureFakturoidSuccessAsync(HttpResponseMessage r)
-
-Throws **Altairis.Fakturoid.Client.FakturoidException** (or **Altairis.Fakturoid.Client.FakturoidRateLimitException**) when the response is not successful.
-
-
-
-#### Returns
-
-Task
-
-
 
 #### FakturoidJsonContent(Object value, JsonSerializerOptions options)
 
-Creates JSON request content. A null value gives empty content.
+Serializes a request body to JSON. A null value gives an empty string, which is sent as empty content.
 
 
 
 #### Returns
 
-HttpContent
+string
 
 
 
-#### FakturoidReadAsAsync(HttpContent content)
+## FakturoidInvalidGrantException Class
 
-Reads and deserializes the response body using **Altairis.Fakturoid.Client.FakturoidJson.Options**.
+Namespace: Altairis.Fakturoid.Client
 
+Base class: [FakturoidException](#fakturoidexception-class)
 
+Thrown when the OAuth token endpoint rejects the grant with the error code <c>invalid_grant</c>: the refresh token was revoked or is not valid, or the authorization code expired or was already used.
+The connection cannot recover by retrying; the user has to authorize the application again.
 
-#### Returns
+### Properties
 
-Task<T>
-
-
-
+| Name | Type | Summary |
+|---|---|---|
+| **StatusCode** | HttpStatusCode? | Gets the HTTP status code of the response. |
+| **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively. |
+| **ResponseBody** | string | Gets the HTTP response body as string. |
+| **Errors** | IEnumerable<KeyValuePair<string, string>> | Gets the errors returned by Fakturoid API. |
+| **ErrorCode** | string | Gets the error code from an \<c\>{ "error": ..., "error_description": ... }\</c\> response body, e.g. \<c\>document_locked\</c\>. |
+| **ErrorDescription** | string | Gets the error description from an \<c\>{ "error": ..., "error_description": ... }\</c\> response body. |
+| **Message** | string | Gets a message that describes the current exception, including the error description returned by the API when there is one. |
+| **TargetSite** | MethodBase |  |
+| **Data** | IDictionary |  |
+| **InnerException** | Exception |  |
+| **HelpLink** | string |  |
+| **Source** | string |  |
+| **HResult** | int |  |
+| **StackTrace** | string |  |
 ## FakturoidJson Class
 
 Namespace: Altairis.Fakturoid.Client
 
 Serializer options shared by the whole library.
 
+## FakturoidPipeline Class
+
+Namespace: Altairis.Fakturoid.Client
+
+Sends the requests of one context or one static call. Every attempt builds a new request from the settings: an absolute URI under the base address,
+and Authorization, Accept and User-Agent on the message, with the access token read right before it. The client it gets is never changed,
+and no **System.Net.Http.HttpResponseMessage** leaves it. Timeouts use linked token sources, never HttpClient.Timeout; failed attempts are retried
+by the rules of **Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetries**, and an HTTP 401 is resent once with a new access token.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **Options** | [FakturoidContextOptions](#fakturoidcontextoptions-class) | Gets the checked settings. |
+| **RateLimit** | [FakturoidRateLimit](#fakturoidratelimit-class) | Gets the rate-limit state of the most recent response that carried it; last writer wins. |
 ## FakturoidRateLimit Class
 
 Namespace: Altairis.Fakturoid.Client
@@ -493,18 +689,22 @@ Namespace: Altairis.Fakturoid.Client
 
 Base class: [FakturoidException](#fakturoidexception-class)
 
-Thrown when the API answers 429 Too Many Requests. The quota and window come from the rate-limit headers (e.g. 400 requests per 60 s); wait **Altairis.Fakturoid.Client.FakturoidRateLimitException.RemainingInterval** seconds before retrying.
+Thrown when the API answers 429 Too Many Requests and the library does not retry: **Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetries** is used up,
+or the wait the server asks for (**Altairis.Fakturoid.Client.FakturoidRateLimitException.RetryAfter**) is longer than **Altairis.Fakturoid.Client.FakturoidContextOptions.MaxRetryDelay** or the time left of the call.
+The quota and window come from the rate-limit headers (e.g. 400 requests per 60 s).
 
 ### Properties
 
 | Name | Type | Summary |
 |---|---|---|
+| **RetryAfter** | TimeSpan? | Gets the wait the server asked for before the next request: the Retry-After header (seconds or a date), else the reset time of the rate limit. |
 | **RateLimit** | [FakturoidRateLimit](#fakturoidratelimit-class) | Gets the rate-limit state reported with the response. |
 | **PolicyQuantity** | int? | Gets the maximum number of requests per window. |
 | **PolicyInterval** | int? | Gets the length of the window in seconds. |
 | **RemainingQuantity** | int? | Gets the number of requests left in the current window. |
-| **RemainingInterval** | int? | Gets the number of seconds until the window resets; wait this long before retrying. |
-| **Response** | HttpResponseMessage | Gets or sets the related HTTP response object. |
+| **RemainingInterval** | int? | Gets the number of seconds until the window resets. |
+| **StatusCode** | HttpStatusCode? | Gets the HTTP status code of the response. |
+| **ResponseHeaders** | IReadOnlyDictionary<string, IReadOnlyList<string>> | Gets a copy of the response and content headers, keyed case-insensitively. |
 | **ResponseBody** | string | Gets the HTTP response body as string. |
 | **Errors** | IEnumerable<KeyValuePair<string, string>> | Gets the errors returned by Fakturoid API. |
 | **ErrorCode** | string | Gets the error code from an \<c\>{ "error": ..., "error_description": ... }\</c\> response body, e.g. \<c\>document_locked\</c\>. |
@@ -530,6 +730,210 @@ Marks a member the API returns but never accepts; it is read, never written.
 | Name | Type | Summary |
 |---|---|---|
 | **TypeId** | Object |  |
+## FakturoidResponse Struct
+
+Namespace: Altairis.Fakturoid.Client
+
+A successful response, already read and disposed.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **StatusCode** | HttpStatusCode |  |
+| **Location** | Uri |  |
+| **Body** | string |  |
+| **Token** | [FakturoidCachedAccessToken](#fakturoidcachedaccesstoken-class) | Gets the access token of a call that only gets a token; null for a request. |
+## FakturoidTokenResult Class
+
+Namespace: Altairis.Fakturoid.Client
+
+The outcome of getting an access token for one attempt: a token, a failure of the token request (an error status, no response or the attempt timeout),
+or, between a leader and its waiters only, **Altairis.Fakturoid.Client.FakturoidTokenResult.Abandoned**.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **Token** | [FakturoidCachedAccessToken](#fakturoidcachedaccesstoken-class) |  |
+| **Failure** | Exception |  |
+| **FailureInfo** | ExceptionDispatchInfo | Gets the failure captured once, so that every caller that waited for it throws it with its original stack trace and adds only its own frames. |
+| **KeepCopy** | bool | Whether the store keeps the token: always without a cache; with a cache only after one of its calls threw, as the fail-open copy. |
+## FakturoidTokenStore Class
+
+Namespace: Altairis.Fakturoid.Client
+
+The access tokens of the process, one entry per credential key, never per account, context or client. Without a supplied cache the entries hold the tokens;
+with one they hold only the token request in flight, the refused token and, after a cache call threw, a fail-open copy that is read after the cache, never before it.
+One token request at a time per key: the first caller leads it and the others wait for its result.
+
+## FakturoidTransport Class
+
+Namespace: Altairis.Fakturoid.Client
+
+Base class: MulticastDelegate
+
+Gives the HTTP client for one operation; the lease, when there is one, is disposed when the operation ends.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **HasSingleTarget** | bool |  |
+| **Target** | Object |  |
+| **Method** | MethodInfo |  |
+### Constructors
+
+| Name | Summary |
+|---|---|
+| [FakturoidTransport(Object object, IntPtr method)](#fakturoidtransportobject-object-intptr-method) |  |
+### Methods
+
+| Name | Returns | Summary |
+|---|---|---|
+| [BeginInvoke(out IDisposable lease, AsyncCallback callback, Object object)](#begininvokeout-idisposable-lease-asynccallback-callback-object-object) | IAsyncResult |  |
+| [EndInvoke(out IDisposable lease, IAsyncResult result)](#endinvokeout-idisposable-lease-iasyncresult-result) | HttpClient |  |
+| [Invoke(out IDisposable lease)](#invokeout-idisposable-lease) | HttpClient |  |
+### Constructors
+
+#### FakturoidTransport(Object object, IntPtr method)
+
+
+
+
+
+### Methods
+
+#### BeginInvoke(out IDisposable lease, AsyncCallback callback, Object object)
+
+
+
+
+
+#### Returns
+
+IAsyncResult
+
+
+
+#### EndInvoke(out IDisposable lease, IAsyncResult result)
+
+
+
+
+
+#### Returns
+
+HttpClient
+
+
+
+#### Invoke(out IDisposable lease)
+
+
+
+
+
+#### Returns
+
+HttpClient
+
+
+
+## IFakturoidAccessTokenCache Interface
+
+Namespace: Altairis.Fakturoid.Client
+
+Stores OAuth access tokens outside a **Altairis.Fakturoid.Client.FakturoidContext**, so that contexts and processes share them instead of each requesting its own.
+Implement it over your store (memory, a database, Redis, or memory in front of one of them) and set it as **Altairis.Fakturoid.Client.FakturoidContextOptions.AccessTokenCache**.
+Implementations must be safe for concurrent calls.
+
+### Remarks
+
+**Altairis.Fakturoid.Client.IFakturoidAccessTokenCache.GetAsync(System.String,System.Threading.CancellationToken)** runs before every attempt, and the library keeps no token of its own in front of it; keep a memory layer in front of a store across the network.
+The keys are opaque and contain no secret in clear. The values are bearer tokens: protect the store accordingly.
+The cache is an optimization: when a method throws, the library works as without a cache, unless the cancellation token it passed is cancelled; then the exception ends the call.
+Failures are reported on the event source <c>Graspea-Fakturoid-Client</c> by their type only; log the details in your implementation.
+
+### Methods
+
+| Name | Returns | Summary |
+|---|---|---|
+| [GetAsync(string key, CancellationToken cancellationToken)](#getasyncstring-key-cancellationtoken-cancellationtoken) | Task<[FakturoidCachedAccessToken](#fakturoidcachedaccesstoken-class)> | Gets the token stored under the key. |
+| [RemoveAsync(string key, string accessToken, CancellationToken cancellationToken)](#removeasyncstring-key-string-accesstoken-cancellationtoken-cancellationtoken) | Task | Removes the entry under the key, but only while it still holds the given access token, so that a newer token stored by another context or process stays.<br>Called after the API refuses the token (HTTP 401) and after the refresh token is revoked. |
+| [SetAsync(string key, FakturoidCachedAccessToken token, CancellationToken cancellationToken)](#setasyncstring-key-fakturoidcachedaccesstoken-token-cancellationtoken-cancellationtoken) | Task | Stores the token under the key, replacing any previous one. Keep it no longer than until **Altairis.Fakturoid.Client.Models.FakturoidCachedAccessToken.ExpiresAt**. |
+### Methods
+
+#### GetAsync(string key, CancellationToken cancellationToken)
+
+Gets the token stored under the key.
+
+| Parameter | Type | Description |
+|---|---|---|
+| key | string | The cache key. |
+| cancellationToken | CancellationToken | The cancellation token of the caller's operation. |
+
+
+#### Returns
+
+Task<[FakturoidCachedAccessToken](#fakturoidcachedaccesstoken-class)>
+
+The stored token, or null when there is none.
+
+#### RemoveAsync(string key, string accessToken, CancellationToken cancellationToken)
+
+Removes the entry under the key, but only while it still holds the given access token, so that a newer token stored by another context or process stays.
+Called after the API refuses the token (HTTP 401) and after the refresh token is revoked.
+
+| Parameter | Type | Description |
+|---|---|---|
+| key | string | The cache key. |
+| accessToken | string | The access token to remove. |
+| cancellationToken | CancellationToken | The cancellation token of the caller's operation. |
+
+
+#### Returns
+
+Task
+
+A task that completes when the token is removed.
+
+#### SetAsync(string key, FakturoidCachedAccessToken token, CancellationToken cancellationToken)
+
+Stores the token under the key, replacing any previous one. Keep it no longer than until **Altairis.Fakturoid.Client.Models.FakturoidCachedAccessToken.ExpiresAt**.
+
+| Parameter | Type | Description |
+|---|---|---|
+| key | string | The cache key. |
+| token | [FakturoidCachedAccessToken](#fakturoidcachedaccesstoken-class) | The token to store. |
+| cancellationToken | CancellationToken | The cancellation token of the caller's operation. |
+
+
+#### Returns
+
+Task
+
+A task that completes when the token is stored.
+
+## Lease Class
+
+Namespace: Altairis.Fakturoid.Client
+
+One handler of the recycling. Each counts the operations that rented it, so an operation that outlives any number of recycles returns to its own.
+
+### Methods
+
+| Name | Returns | Summary |
+|---|---|---|
+| [Dispose()](#dispose) | void | Returns one rent; the last return of a retired lease disposes its handler. |
+### Methods
+
+#### Dispose()
+
+Returns one rent; the last return of a retired lease disposes its handler.
+
+
+
 ## FakturoidAccessToken Class
 
 Namespace: Altairis.Fakturoid.Client.Models
@@ -642,6 +1046,19 @@ Bank account data.
 | **Default** | bool | Default bank account. |
 | **CreatedAt** | DateTimeOffset | Date and time of bank account creation. |
 | **UpdatedAt** | DateTimeOffset | Date and time of last bank account update. |
+## FakturoidCachedAccessToken Class
+
+Namespace: Altairis.Fakturoid.Client.Models
+
+Access token as kept in an **Altairis.Fakturoid.Client.IFakturoidAccessTokenCache**. A plain data class: serialize it with any serializer.
+
+### Properties
+
+| Name | Type | Summary |
+|---|---|---|
+| **AccessToken** | string | Gets or sets the access token. |
+| **TokenType** | string | Gets or sets the type of the token (\<c\>Bearer\</c\>). |
+| **ExpiresAt** | DateTimeOffset | Gets or sets the time (UTC) when the token expires, as the server reported it. Use it as the absolute expiration of the cache entry;<br>the library asks for a new token five minutes before it. |
 ## FakturoidEetRecord Class
 
 Namespace: Altairis.Fakturoid.Client.Models
@@ -784,7 +1201,7 @@ Expense data.
 | **Lines** | List<[FakturoidLine](#fakturoidline-class)> | List of lines to expense. |
 | **VatRatesSummary** | List<[FakturoidVatRateSummary](#fakturoidvatratesummary-class)> | VAT rates summary. |
 | **Payments** | List<[FakturoidExpensePayment](#fakturoidexpensepayment-class)> | List of payments. |
-| **Attachments** | List<[FakturoidAttachment](#fakturoidattachment-class)> | List of attachments.<br>Only attachments with **Altairis.Fakturoid.Client.Models.FakturoidAttachment.DataUrl** are uploaded. To add files to an existing document, assign a new list holding only the new attachments; do not append to the list read from the API. |
+| **Attachments** | List<[FakturoidAttachment](#fakturoidattachment-class)> | List of attachments.<br>Only the entries with **Altairis.Fakturoid.Client.Models.FakturoidAttachment.DataUrl** are sent, as uploads; entries read from the API are never sent, and the list is not sent when no entry has DataUrl. |
 | **HtmlUrl** | string | Expense HTML web address. |
 | **Url** | string | Expense API address. |
 | **SubjectUrl** | string | Subject API address. |
@@ -1071,7 +1488,7 @@ Once an EET sale exists, number, currency, exchange_rate, vat_price_mode, round_
 | **VatRatesSummary** | List<[FakturoidVatRateSummary](#fakturoidvatratesummary-class)> | VAT rates summary. |
 | **PaidAdvances** | List<[FakturoidInvoicePaidAdvance](#fakturoidinvoicepaidadvance-class)> | List of paid advances (if final invoice). |
 | **Payments** | List<[FakturoidInvoicePayment](#fakturoidinvoicepayment-class)> | List of payments. |
-| **Attachments** | List<[FakturoidAttachment](#fakturoidattachment-class)> | List of attachments.<br>Only attachments with **Altairis.Fakturoid.Client.Models.FakturoidAttachment.DataUrl** are uploaded. To add files to an existing document, assign a new list holding only the new attachments; do not append to the list read from the API. |
+| **Attachments** | List<[FakturoidAttachment](#fakturoidattachment-class)> | List of attachments.<br>Only the entries with **Altairis.Fakturoid.Client.Models.FakturoidAttachment.DataUrl** are sent, as uploads; entries read from the API are never sent, and the list is not sent when no entry has DataUrl. |
 | **HtmlUrl** | string | Document HTML web address. |
 | **PublicHtmlUrl** | string | Webinvoice web address. |
 | **Url** | string | Document API address. |
@@ -1373,7 +1790,7 @@ User
 | **FullName** | string | User full name |
 | **Email** | string | User email |
 | **AvatarUrl** | string | User avatar URL |
-| **DefaultAccount** | string | Default account slug (Only on the /user.json endpoint) |
+| **DefaultAccount** | string | Default account slug (Only on the /user.json endpoint); can be null |
 | **Permission** | string | User permission for the current account |
 | **AllowedScope** | List<string> | List of allowed scopes. Values: reports, expenses, invoices |
 | **Accounts** | List<[FakturoidUserAccount](#fakturoiduseraccount-class)> | List of accounts the user has access to (Only on the /user.json endpoint) |
@@ -1537,7 +1954,7 @@ Body of a webhook delivery.
 
 ### Remarks
 
-Deliveries carry an Idempotency-Key header; deduplicate by it. Verify the Authorization header equals the webhook's **Altairis.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader**.
+Deliveries carry an Idempotency-Key header; deduplicate by it. Verify the Authorization header against the webhook's **Altairis.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader** with **Altairis.Fakturoid.Client.Models.FakturoidWebhookPayload.VerifyAuthorizationHeader(System.String,System.String)**.
 
 ### Properties
 
@@ -1553,6 +1970,7 @@ Deliveries carry an Idempotency-Key header; deduplicate by it. Verify the Author
 |---|---|---|
 | [GetBodyObject(string key)](#getbodyobjectstring-key) | T | Deserializes one resource object from **Altairis.Fakturoid.Client.Models.FakturoidWebhookPayload.Body**, e.g. \<c\>GetBodyObject<FakturoidInvoice>("invoice")\</c\>. |
 | [Parse(string json)](#parsestring-json) | [FakturoidWebhookPayload](#fakturoidwebhookpayload-class) | Parses the JSON body of a webhook delivery. |
+| [VerifyAuthorizationHeader(string authorizationHeader, string expectedAuthHeader)](#verifyauthorizationheaderstring-authorizationheader-string-expectedauthheader) | bool | Checks the Authorization header of a webhook delivery against the webhook's **Altairis.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader** in constant time. |
 ### Methods
 
 #### GetBodyObject(string key)
@@ -1584,6 +2002,22 @@ Parses the JSON body of a webhook delivery.
 [FakturoidWebhookPayload](#fakturoidwebhookpayload-class)
 
 The parsed **Altairis.Fakturoid.Client.Models.FakturoidWebhookPayload**.
+
+#### VerifyAuthorizationHeader(string authorizationHeader, string expectedAuthHeader)
+
+Checks the Authorization header of a webhook delivery against the webhook's **Altairis.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader** in constant time.
+
+| Parameter | Type | Description |
+|---|---|---|
+| authorizationHeader | string | The value of the Authorization header received; null or empty gives false. |
+| expectedAuthHeader | string | The **Altairis.Fakturoid.Client.Models.FakturoidWebhook.AuthHeader** the webhook was registered with, the whole value including any scheme such as \<c\>Bearer\</c\>. |
+
+
+#### Returns
+
+bool
+
+True when both values are equal, character for character.
 
 ## ExpenseStatusCondition Enum
 
@@ -1630,13 +2064,16 @@ Proxy class form working with bank accounts
 
 | Name | Returns | Summary |
 |---|---|---|
-| [SelectAsync()](#selectasync) | Task<IEnumerable<[FakturoidBankAccount](#fakturoidbankaccount-class)>> | Gets asynchronously list of all bank accounts. |
+| [SelectAsync(CancellationToken cancellationToken)](#selectasynccancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidBankAccount](#fakturoidbankaccount-class)>> | Gets asynchronously list of all bank accounts. |
 ### Methods
 
-#### SelectAsync()
+#### SelectAsync(CancellationToken cancellationToken)
 
 Gets asynchronously list of all bank accounts.
 
+| Parameter | Type | Description |
+|---|---|---|
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1673,13 +2110,13 @@ Proxy class for working with events
 
 | Name | Returns | Summary |
 |---|---|---|
-| [SelectAsync(DateTimeOffset? since, int? subjectId)](#selectasyncdatetimeoffset--since-int--subjectid) | Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>> | Gets asynchronously list of all current events. |
-| [SelectAsync(int page, DateTimeOffset? since, int? subjectId)](#selectasyncint-page-datetimeoffset--since-int--subjectid) | Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>> | Gets asynchronously list of current events, paged by 40. |
-| [SelectPaidAsync(DateTimeOffset? since, int? subjectId)](#selectpaidasyncdatetimeoffset--since-int--subjectid) | Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>> | Gets asynchronously list of all current events about paid invoices. |
-| [SelectPaidAsync(int page, DateTimeOffset? since, int? subjectId)](#selectpaidasyncint-page-datetimeoffset--since-int--subjectid) | Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>> | Gets asynchronously list of current events about paid invoices, paged by 40. |
+| [SelectAsync(DateTimeOffset? since, int? subjectId, CancellationToken cancellationToken)](#selectasyncdatetimeoffset--since-int--subjectid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>> | Gets asynchronously list of all current events. |
+| [SelectAsync(int page, DateTimeOffset? since, int? subjectId, CancellationToken cancellationToken)](#selectasyncint-page-datetimeoffset--since-int--subjectid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>> | Gets asynchronously list of current events, paged by 40. |
+| [SelectPaidAsync(DateTimeOffset? since, int? subjectId, CancellationToken cancellationToken)](#selectpaidasyncdatetimeoffset--since-int--subjectid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>> | Gets asynchronously list of all current events about paid invoices. |
+| [SelectPaidAsync(int page, DateTimeOffset? since, int? subjectId, CancellationToken cancellationToken)](#selectpaidasyncint-page-datetimeoffset--since-int--subjectid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>> | Gets asynchronously list of current events about paid invoices, paged by 40. |
 ### Methods
 
-#### SelectAsync(DateTimeOffset? since, int? subjectId)
+#### SelectAsync(DateTimeOffset? since, int? subjectId, CancellationToken cancellationToken)
 
 Gets asynchronously list of all current events.
 
@@ -1687,6 +2124,7 @@ Gets asynchronously list of all current events.
 |---|---|---|
 | since | DateTimeOffset? | The date since when events are to be selected. |
 | subjectId | int? | The ID of the subject to filter events by. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1695,7 +2133,7 @@ Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidEvent** instances.
 
-#### SelectAsync(int page, DateTimeOffset? since, int? subjectId)
+#### SelectAsync(int page, DateTimeOffset? since, int? subjectId, CancellationToken cancellationToken)
 
 Gets asynchronously list of current events, paged by 40.
 
@@ -1704,6 +2142,7 @@ Gets asynchronously list of current events, paged by 40.
 | page | int | The page number. |
 | since | DateTimeOffset? | The date since when events are to be selected. |
 | subjectId | int? | The ID of the subject to filter events by. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1712,7 +2151,7 @@ Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidEvent** instances.
 
-#### SelectPaidAsync(DateTimeOffset? since, int? subjectId)
+#### SelectPaidAsync(DateTimeOffset? since, int? subjectId, CancellationToken cancellationToken)
 
 Gets asynchronously list of all current events about paid invoices.
 
@@ -1720,6 +2159,7 @@ Gets asynchronously list of all current events about paid invoices.
 |---|---|---|
 | since | DateTimeOffset? | The date since when events are to be selected. |
 | subjectId | int? | The ID of the subject to filter events by. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1728,7 +2168,7 @@ Task<IEnumerable<[FakturoidEvent](#fakturoidevent-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidEvent** instances.
 
-#### SelectPaidAsync(int page, DateTimeOffset? since, int? subjectId)
+#### SelectPaidAsync(int page, DateTimeOffset? since, int? subjectId, CancellationToken cancellationToken)
 
 Gets asynchronously list of current events about paid invoices, paged by 40.
 
@@ -1737,6 +2177,7 @@ Gets asynchronously list of current events about paid invoices, paged by 40.
 | page | int | The page number. |
 | since | DateTimeOffset? | The date since when events are to be selected. |
 | subjectId | int? | The ID of the subject to filter events by. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1762,11 +2203,11 @@ Proxy class for working with expense payments.
 
 | Name | Returns | Summary |
 |---|---|---|
-| [CreateAsync(int expenseId, FakturoidExpensePayment payment)](#createasyncint-expenseid-fakturoidexpensepayment-payment) | Task<int> | Creates asynchronously a payment of the expense. |
-| [DeleteAsync(int expenseId, int paymentId)](#deleteasyncint-expenseid-int-paymentid) | Task | Deletes asynchronously a payment of the expense. |
+| [CreateAsync(int expenseId, FakturoidExpensePayment payment, CancellationToken cancellationToken)](#createasyncint-expenseid-fakturoidexpensepayment-payment-cancellationtoken-cancellationtoken) | Task<int> | Creates asynchronously a payment of the expense. |
+| [DeleteAsync(int expenseId, int paymentId, CancellationToken cancellationToken)](#deleteasyncint-expenseid-int-paymentid-cancellationtoken-cancellationtoken) | Task | Deletes asynchronously a payment of the expense. |
 ### Methods
 
-#### CreateAsync(int expenseId, FakturoidExpensePayment payment)
+#### CreateAsync(int expenseId, FakturoidExpensePayment payment, CancellationToken cancellationToken)
 
 Creates asynchronously a payment of the expense.
 
@@ -1774,6 +2215,7 @@ Creates asynchronously a payment of the expense.
 |---|---|---|
 | expenseId | int | The expense id. |
 | payment | [FakturoidExpensePayment](#fakturoidexpensepayment-class) | The new payment. If omitted, Fakturoid applies its defaults (the remaining amount to pay). |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1782,7 +2224,7 @@ Task<int>
 
 ID of newly created payment.
 
-#### DeleteAsync(int expenseId, int paymentId)
+#### DeleteAsync(int expenseId, int paymentId, CancellationToken cancellationToken)
 
 Deletes asynchronously a payment of the expense.
 
@@ -1790,6 +2232,7 @@ Deletes asynchronously a payment of the expense.
 |---|---|---|
 | expenseId | int | The expense id. |
 | paymentId | int | The payment id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1815,26 +2258,28 @@ Proxy class for working with expenses.
 
 | Name | Returns | Summary |
 |---|---|---|
-| [CreateAsync(FakturoidExpense entity)](#createasyncfakturoidexpense-entity) | Task<int> | Creates asynchronously the specified new expense. |
-| [DeleteAsync(int id)](#deleteasyncint-id) | Task | Deletes asynchronously the expense with specified id. |
-| [DownloadAttachmentAsync(int expenseId, int attachmentId)](#downloadattachmentasyncint-expenseid-int-attachmentid) | Task<byte[]> | Downloads asynchronously an attachment of the expense. |
-| [LockAsync(int id)](#lockasyncint-id) | Task | Locks asynchronously the expense. |
-| [SearchAsync(string query, IEnumerable<string> tags)](#searchasyncstring-query-ienumerablestring-tags) | Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>> | Searches asynchronously all expenses by query and/or tags. |
-| [SearchAsync(int page, string query, IEnumerable<string> tags)](#searchasyncint-page-string-query-ienumerablestring-tags) | Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>> | Searches asynchronously expenses by query and/or tags with pagination. |
-| [SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, string variableSymbol, ExpenseStatusCondition status, ExpenseTypeCondition documentType)](#selectasyncdatetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-int--subjectid-string-customid-string-number-string-variablesymbol-expensestatuscondition-status-expensetypecondition-documenttype) | Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>> | Gets asynchronously list of all expenses. |
-| [SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, string variableSymbol, ExpenseStatusCondition status, ExpenseTypeCondition documentType)](#selectasyncint-page-datetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-int--subjectid-string-customid-string-number-string-variablesymbol-expensestatuscondition-status-expensetypecondition-documenttype) | Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>> | Gets asynchronously paged list of expenses. |
-| [SelectSingleAsync(int id)](#selectsingleasyncint-id) | Task<[FakturoidExpense](#fakturoidexpense-class)> | Selects asynchronously single expense with specified ID. |
-| [UnlockAsync(int id)](#unlockasyncint-id) | Task | Unlocks asynchronously the expense. |
-| [UpdateAsync(FakturoidExpense entity)](#updateasyncfakturoidexpense-entity) | Task<[FakturoidExpense](#fakturoidexpense-class)> | Updates asynchronously the specified expense. |
+| [CreateAsync(FakturoidExpense entity, CancellationToken cancellationToken)](#createasyncfakturoidexpense-entity-cancellationtoken-cancellationtoken) | Task<int> | Creates asynchronously the specified new expense. |
+| [DeleteAsync(int id, CancellationToken cancellationToken)](#deleteasyncint-id-cancellationtoken-cancellationtoken) | Task | Deletes asynchronously the expense with specified id. |
+| [DownloadAttachmentAsync(int expenseId, int attachmentId, CancellationToken cancellationToken)](#downloadattachmentasyncint-expenseid-int-attachmentid-cancellationtoken-cancellationtoken) | Task<byte[]> | Downloads asynchronously an attachment of the expense. |
+| [DownloadAttachmentAsync(int expenseId, int attachmentId, Stream destination, CancellationToken cancellationToken)](#downloadattachmentasyncint-expenseid-int-attachmentid-stream-destination-cancellationtoken-cancellationtoken) | Task<bool> | Downloads asynchronously an attachment of the expense into the destination stream, without holding it in memory. |
+| [LockAsync(int id, CancellationToken cancellationToken)](#lockasyncint-id-cancellationtoken-cancellationtoken) | Task | Locks asynchronously the expense. |
+| [SearchAsync(string query, IEnumerable<string> tags, CancellationToken cancellationToken)](#searchasyncstring-query-ienumerablestring-tags-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>> | Searches asynchronously all expenses by query and/or tags. |
+| [SearchAsync(int page, string query, IEnumerable<string> tags, CancellationToken cancellationToken)](#searchasyncint-page-string-query-ienumerablestring-tags-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>> | Searches asynchronously expenses by query and/or tags with pagination. |
+| [SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, string variableSymbol, ExpenseStatusCondition status, ExpenseTypeCondition documentType, CancellationToken cancellationToken)](#selectasyncdatetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-int--subjectid-string-customid-string-number-string-variablesymbol-expensestatuscondition-status-expensetypecondition-documenttype-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>> | Gets asynchronously list of all expenses. |
+| [SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, string variableSymbol, ExpenseStatusCondition status, ExpenseTypeCondition documentType, CancellationToken cancellationToken)](#selectasyncint-page-datetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-int--subjectid-string-customid-string-number-string-variablesymbol-expensestatuscondition-status-expensetypecondition-documenttype-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>> | Gets asynchronously paged list of expenses. |
+| [SelectSingleAsync(int id, CancellationToken cancellationToken)](#selectsingleasyncint-id-cancellationtoken-cancellationtoken) | Task<[FakturoidExpense](#fakturoidexpense-class)> | Selects asynchronously single expense with specified ID. |
+| [UnlockAsync(int id, CancellationToken cancellationToken)](#unlockasyncint-id-cancellationtoken-cancellationtoken) | Task | Unlocks asynchronously the expense. |
+| [UpdateAsync(FakturoidExpense entity, CancellationToken cancellationToken)](#updateasyncfakturoidexpense-entity-cancellationtoken-cancellationtoken) | Task<[FakturoidExpense](#fakturoidexpense-class)> | Updates asynchronously the specified expense. |
 ### Methods
 
-#### CreateAsync(FakturoidExpense entity)
+#### CreateAsync(FakturoidExpense entity, CancellationToken cancellationToken)
 
 Creates asynchronously the specified new expense.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidExpense](#fakturoidexpense-class) | The new expense. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1843,13 +2288,14 @@ Task<int>
 
 ID of newly created expense.
 
-#### DeleteAsync(int id)
+#### DeleteAsync(int id, CancellationToken cancellationToken)
 
 Deletes asynchronously the expense with specified id.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The expense id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1858,7 +2304,7 @@ Task
 
 
 
-#### DownloadAttachmentAsync(int expenseId, int attachmentId)
+#### DownloadAttachmentAsync(int expenseId, int attachmentId, CancellationToken cancellationToken)
 
 Downloads asynchronously an attachment of the expense.
 
@@ -1866,6 +2312,7 @@ Downloads asynchronously an attachment of the expense.
 |---|---|---|
 | expenseId | int | The expense id. |
 | attachmentId | int | The attachment id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1874,13 +2321,32 @@ Task<byte[]>
 
 The file as a byte array, or <c>null</c> if the API answers with no content.
 
-#### LockAsync(int id)
+#### DownloadAttachmentAsync(int expenseId, int attachmentId, Stream destination, CancellationToken cancellationToken)
+
+Downloads asynchronously an attachment of the expense into the destination stream, without holding it in memory.
+
+| Parameter | Type | Description |
+|---|---|---|
+| expenseId | int | The expense id. |
+| attachmentId | int | The attachment id. |
+| destination | Stream | The stream that receives the file; it is written to, never disposed. |
+| cancellationToken | CancellationToken | The cancellation token. |
+
+
+#### Returns
+
+Task<bool>
+
+True when the file was written; false, with nothing written, when the API answers with no content.
+
+#### LockAsync(int id, CancellationToken cancellationToken)
 
 Locks asynchronously the expense.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The expense id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1889,7 +2355,7 @@ Task
 
 
 
-#### SearchAsync(string query, IEnumerable\<string\> tags)
+#### SearchAsync(string query, IEnumerable\<string\> tags, CancellationToken cancellationToken)
 
 Searches asynchronously all expenses by query and/or tags.
 
@@ -1897,6 +2363,7 @@ Searches asynchronously all expenses by query and/or tags.
 |---|---|---|
 | query | string | Search string. |
 | tags | IEnumerable<string> | List only expenses having these tags. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1905,7 +2372,7 @@ Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>>
 
 Collection of search results.
 
-#### SearchAsync(int page, string query, IEnumerable\<string\> tags)
+#### SearchAsync(int page, string query, IEnumerable\<string\> tags, CancellationToken cancellationToken)
 
 Searches asynchronously expenses by query and/or tags with pagination.
 
@@ -1914,6 +2381,7 @@ Searches asynchronously expenses by query and/or tags with pagination.
 | page | int | The page number. |
 | query | string | Search string. |
 | tags | IEnumerable<string> | List only expenses having these tags. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1922,7 +2390,7 @@ Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>>
 
 Collection of search results.
 
-#### SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, string variableSymbol, ExpenseStatusCondition status, ExpenseTypeCondition documentType)
+#### SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, string variableSymbol, ExpenseStatusCondition status, ExpenseTypeCondition documentType, CancellationToken cancellationToken)
 
 Gets asynchronously list of all expenses.
 
@@ -1938,6 +2406,7 @@ Gets asynchronously list of all expenses.
 | variableSymbol | string | The variable symbol used for filtering. |
 | status | [ExpenseStatusCondition](#expensestatuscondition-enum) | List only expenses with this status. |
 | documentType | [ExpenseTypeCondition](#expensetypecondition-enum) | List only expenses of this document type. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1946,7 +2415,7 @@ Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidExpense** instances.
 
-#### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, string variableSymbol, ExpenseStatusCondition status, ExpenseTypeCondition documentType)
+#### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, string variableSymbol, ExpenseStatusCondition status, ExpenseTypeCondition documentType, CancellationToken cancellationToken)
 
 Gets asynchronously paged list of expenses.
 
@@ -1963,6 +2432,7 @@ Gets asynchronously paged list of expenses.
 | variableSymbol | string | The variable symbol used for filtering. |
 | status | [ExpenseStatusCondition](#expensestatuscondition-enum) | List only expenses with this status. |
 | documentType | [ExpenseTypeCondition](#expensetypecondition-enum) | List only expenses of this document type. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1971,13 +2441,14 @@ Task<IEnumerable<[FakturoidExpense](#fakturoidexpense-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidExpense** instances.
 
-#### SelectSingleAsync(int id)
+#### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
 Selects asynchronously single expense with specified ID.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The expense id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -1986,13 +2457,14 @@ Task<[FakturoidExpense](#fakturoidexpense-class)>
 
 Instance of **Altairis.Fakturoid.Client.Models.FakturoidExpense** class.
 
-#### UnlockAsync(int id)
+#### UnlockAsync(int id, CancellationToken cancellationToken)
 
 Unlocks asynchronously the expense.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The expense id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2001,13 +2473,14 @@ Task
 
 
 
-#### UpdateAsync(FakturoidExpense entity)
+#### UpdateAsync(FakturoidExpense entity, CancellationToken cancellationToken)
 
 Updates asynchronously the specified expense.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidExpense](#fakturoidexpense-class) | The expense to update. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2033,21 +2506,22 @@ Proxy class for working with invoice generators (templates).
 
 | Name | Returns | Summary |
 |---|---|---|
-| [CreateAsync(FakturoidGenerator entity)](#createasyncfakturoidgenerator-entity) | Task<int> | Creates asynchronously the specified new generator template. |
-| [DeleteAsync(int id)](#deleteasyncint-id) | Task | Deletes asynchronously the generator template with specified id. |
-| [SelectAsync(DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId)](#selectasyncdatetimeoffset--since-datetimeoffset--updatedsince-int--subjectid) | Task<IEnumerable<[FakturoidGenerator](#fakturoidgenerator-class)>> | Gets asynchronously list of all generator templates. |
-| [SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId)](#selectasyncint-page-datetimeoffset--since-datetimeoffset--updatedsince-int--subjectid) | Task<IEnumerable<[FakturoidGenerator](#fakturoidgenerator-class)>> | Gets asynchronously paged list of generator templates. |
-| [SelectSingleAsync(int id)](#selectsingleasyncint-id) | Task<[FakturoidGenerator](#fakturoidgenerator-class)> | Selects asynchronously single generator template with specified ID. |
-| [UpdateAsync(FakturoidGenerator entity)](#updateasyncfakturoidgenerator-entity) | Task<[FakturoidGenerator](#fakturoidgenerator-class)> | Updates asynchronously the specified generator template. Only the members that are not null are sent. |
+| [CreateAsync(FakturoidGenerator entity, CancellationToken cancellationToken)](#createasyncfakturoidgenerator-entity-cancellationtoken-cancellationtoken) | Task<int> | Creates asynchronously the specified new generator template. |
+| [DeleteAsync(int id, CancellationToken cancellationToken)](#deleteasyncint-id-cancellationtoken-cancellationtoken) | Task | Deletes asynchronously the generator template with specified id. |
+| [SelectAsync(DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId, CancellationToken cancellationToken)](#selectasyncdatetimeoffset--since-datetimeoffset--updatedsince-int--subjectid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidGenerator](#fakturoidgenerator-class)>> | Gets asynchronously list of all generator templates. |
+| [SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId, CancellationToken cancellationToken)](#selectasyncint-page-datetimeoffset--since-datetimeoffset--updatedsince-int--subjectid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidGenerator](#fakturoidgenerator-class)>> | Gets asynchronously paged list of generator templates. |
+| [SelectSingleAsync(int id, CancellationToken cancellationToken)](#selectsingleasyncint-id-cancellationtoken-cancellationtoken) | Task<[FakturoidGenerator](#fakturoidgenerator-class)> | Selects asynchronously single generator template with specified ID. |
+| [UpdateAsync(FakturoidGenerator entity, CancellationToken cancellationToken)](#updateasyncfakturoidgenerator-entity-cancellationtoken-cancellationtoken) | Task<[FakturoidGenerator](#fakturoidgenerator-class)> | Updates asynchronously the specified generator template. Only the members that are not null are sent. |
 ### Methods
 
-#### CreateAsync(FakturoidGenerator entity)
+#### CreateAsync(FakturoidGenerator entity, CancellationToken cancellationToken)
 
 Creates asynchronously the specified new generator template.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidGenerator](#fakturoidgenerator-class) | The new generator template. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2056,13 +2530,14 @@ Task<int>
 
 ID of newly created generator template.
 
-#### DeleteAsync(int id)
+#### DeleteAsync(int id, CancellationToken cancellationToken)
 
 Deletes asynchronously the generator template with specified id.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The generator template id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2071,7 +2546,7 @@ Task
 
 A task that completes when the deletion is done.
 
-#### SelectAsync(DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId)
+#### SelectAsync(DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId, CancellationToken cancellationToken)
 
 Gets asynchronously list of all generator templates.
 
@@ -2080,6 +2555,7 @@ Gets asynchronously list of all generator templates.
 | since | DateTimeOffset? | List only records created since certain date. |
 | updatedSince | DateTimeOffset? | List only records updated since certain date. |
 | subjectId | int? | List only records of the subject with this ID. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2088,7 +2564,7 @@ Task<IEnumerable<[FakturoidGenerator](#fakturoidgenerator-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidGenerator** instances.
 
-#### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId)
+#### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId, CancellationToken cancellationToken)
 
 Gets asynchronously paged list of generator templates.
 
@@ -2098,6 +2574,7 @@ Gets asynchronously paged list of generator templates.
 | since | DateTimeOffset? | List only records created since certain date. |
 | updatedSince | DateTimeOffset? | List only records updated since certain date. |
 | subjectId | int? | List only records of the subject with this ID. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2106,13 +2583,14 @@ Task<IEnumerable<[FakturoidGenerator](#fakturoidgenerator-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidGenerator** instances.
 
-#### SelectSingleAsync(int id)
+#### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
 Selects asynchronously single generator template with specified ID.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The generator template id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2121,13 +2599,14 @@ Task<[FakturoidGenerator](#fakturoidgenerator-class)>
 
 Instance of **Altairis.Fakturoid.Client.Models.FakturoidGenerator** class.
 
-#### UpdateAsync(FakturoidGenerator entity)
+#### UpdateAsync(FakturoidGenerator entity, CancellationToken cancellationToken)
 
 Updates asynchronously the specified generator template. Only the members that are not null are sent.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidGenerator](#fakturoidgenerator-class) | The generator template to update; its \<c\>Id\</c\> selects the record. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2153,21 +2632,23 @@ Proxy class for working with inbox files.
 
 | Name | Returns | Summary |
 |---|---|---|
-| [CreateAsync(FakturoidInboxFile file)](#createasyncfakturoidinboxfile-file) | Task<int> | Creates asynchronously the specified new inbox file. |
-| [DeleteAsync(int id)](#deleteasyncint-id) | Task | Deletes asynchronously the inbox file with specified id. |
-| [DownloadAsync(int id)](#downloadasyncint-id) | Task<byte[]> | Downloads asynchronously the inbox file. |
-| [SelectAsync()](#selectasync) | Task<IEnumerable<[FakturoidInboxFile](#fakturoidinboxfile-class)>> | Gets asynchronously list of all inbox files. |
-| [SelectAsync(int page)](#selectasyncint-page) | Task<IEnumerable<[FakturoidInboxFile](#fakturoidinboxfile-class)>> | Gets asynchronously paged list of inbox files. |
-| [SendToOcrAsync(int id)](#sendtoocrasyncint-id) | Task | Sends asynchronously the inbox file to OCR. |
+| [CreateAsync(FakturoidInboxFile file, CancellationToken cancellationToken)](#createasyncfakturoidinboxfile-file-cancellationtoken-cancellationtoken) | Task<int> | Creates asynchronously the specified new inbox file. |
+| [DeleteAsync(int id, CancellationToken cancellationToken)](#deleteasyncint-id-cancellationtoken-cancellationtoken) | Task | Deletes asynchronously the inbox file with specified id. |
+| [DownloadAsync(int id, CancellationToken cancellationToken)](#downloadasyncint-id-cancellationtoken-cancellationtoken) | Task<byte[]> | Downloads asynchronously the inbox file. |
+| [DownloadAsync(int id, Stream destination, CancellationToken cancellationToken)](#downloadasyncint-id-stream-destination-cancellationtoken-cancellationtoken) | Task<bool> | Downloads asynchronously the inbox file into the destination stream, without holding it in memory. |
+| [SelectAsync(CancellationToken cancellationToken)](#selectasynccancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInboxFile](#fakturoidinboxfile-class)>> | Gets asynchronously list of all inbox files. |
+| [SelectAsync(int page, CancellationToken cancellationToken)](#selectasyncint-page-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInboxFile](#fakturoidinboxfile-class)>> | Gets asynchronously paged list of inbox files. |
+| [SendToOcrAsync(int id, CancellationToken cancellationToken)](#sendtoocrasyncint-id-cancellationtoken-cancellationtoken) | Task | Sends asynchronously the inbox file to OCR. |
 ### Methods
 
-#### CreateAsync(FakturoidInboxFile file)
+#### CreateAsync(FakturoidInboxFile file, CancellationToken cancellationToken)
 
 Creates asynchronously the specified new inbox file.
 
 | Parameter | Type | Description |
 |---|---|---|
 | file | [FakturoidInboxFile](#fakturoidinboxfile-class) | The new inbox file. **Altairis.Fakturoid.Client.Models.FakturoidInboxFile.Attachment** is required. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2176,13 +2657,14 @@ Task<int>
 
 ID of newly created inbox file.
 
-#### DeleteAsync(int id)
+#### DeleteAsync(int id, CancellationToken cancellationToken)
 
 Deletes asynchronously the inbox file with specified id.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The inbox file id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2191,13 +2673,14 @@ Task
 
 
 
-#### DownloadAsync(int id)
+#### DownloadAsync(int id, CancellationToken cancellationToken)
 
 Downloads asynchronously the inbox file.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The inbox file id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2206,10 +2689,30 @@ Task<byte[]>
 
 The file as a byte array, or <c>null</c> if the API answers with no content.
 
-#### SelectAsync()
+#### DownloadAsync(int id, Stream destination, CancellationToken cancellationToken)
+
+Downloads asynchronously the inbox file into the destination stream, without holding it in memory.
+
+| Parameter | Type | Description |
+|---|---|---|
+| id | int | The inbox file id. |
+| destination | Stream | The stream that receives the file; it is written to, never disposed. |
+| cancellationToken | CancellationToken | The cancellation token. |
+
+
+#### Returns
+
+Task<bool>
+
+True when the file was written; false, with nothing written, when the API answers with no content.
+
+#### SelectAsync(CancellationToken cancellationToken)
 
 Gets asynchronously list of all inbox files.
 
+| Parameter | Type | Description |
+|---|---|---|
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2218,13 +2721,14 @@ Task<IEnumerable<[FakturoidInboxFile](#fakturoidinboxfile-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidInboxFile** instances.
 
-#### SelectAsync(int page)
+#### SelectAsync(int page, CancellationToken cancellationToken)
 
 Gets asynchronously paged list of inbox files.
 
 | Parameter | Type | Description |
 |---|---|---|
 | page | int | The page number. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2233,13 +2737,14 @@ Task<IEnumerable<[FakturoidInboxFile](#fakturoidinboxfile-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidInboxFile** instances.
 
-#### SendToOcrAsync(int id)
+#### SendToOcrAsync(int id, CancellationToken cancellationToken)
 
 Sends asynchronously the inbox file to OCR.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The inbox file id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2265,29 +2770,30 @@ Proxy class for working with inventory items.
 
 | Name | Returns | Summary |
 |---|---|---|
-| [ArchiveAsync(int id)](#archiveasyncint-id) | Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)> | Archives asynchronously the inventory item. |
-| [CreateAsync(FakturoidInventoryItem entity)](#createasyncfakturoidinventoryitem-entity) | Task<int> | Creates asynchronously the specified new inventory item. |
-| [DeleteAsync(int id)](#deleteasyncint-id) | Task | Deletes asynchronously the inventory item with specified id. |
-| [SearchAsync(string query)](#searchasyncstring-query) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Searches asynchronously all inventory items. |
-| [SearchAsync(int page, string query)](#searchasyncint-page-string-query) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Searches asynchronously all inventory items with pagination. |
-| [SelectArchivedAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku)](#selectarchivedasyncdatetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-string-articlenumber-string-sku) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Gets asynchronously list of all archived inventory items. |
-| [SelectArchivedAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku)](#selectarchivedasyncint-page-datetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-string-articlenumber-string-sku) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Gets asynchronously paged list of archived inventory items. |
-| [SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku)](#selectasyncdatetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-string-articlenumber-string-sku) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Gets asynchronously list of all inventory items. |
-| [SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku)](#selectasyncint-page-datetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-string-articlenumber-string-sku) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Gets asynchronously paged list of inventory items. |
-| [SelectLowQuantityAsync()](#selectlowquantityasync) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Gets asynchronously all inventory items whose quantity is below the minimum quantity. |
-| [SelectLowQuantityAsync(int page)](#selectlowquantityasyncint-page) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Gets asynchronously one page of inventory items whose quantity is below the minimum quantity. |
-| [SelectSingleAsync(int id)](#selectsingleasyncint-id) | Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)> | Selects asynchronously single inventory item with specified ID. |
-| [UnarchiveAsync(int id)](#unarchiveasyncint-id) | Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)> | Unarchives asynchronously the inventory item. |
-| [UpdateAsync(FakturoidInventoryItem entity)](#updateasyncfakturoidinventoryitem-entity) | Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)> | Updates asynchronously the specified inventory item. Only the members that are not null are sent. |
+| [ArchiveAsync(int id, CancellationToken cancellationToken)](#archiveasyncint-id-cancellationtoken-cancellationtoken) | Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)> | Archives asynchronously the inventory item. |
+| [CreateAsync(FakturoidInventoryItem entity, CancellationToken cancellationToken)](#createasyncfakturoidinventoryitem-entity-cancellationtoken-cancellationtoken) | Task<int> | Creates asynchronously the specified new inventory item. |
+| [DeleteAsync(int id, CancellationToken cancellationToken)](#deleteasyncint-id-cancellationtoken-cancellationtoken) | Task | Deletes asynchronously the inventory item with specified id. |
+| [SearchAsync(string query, CancellationToken cancellationToken)](#searchasyncstring-query-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Searches asynchronously all inventory items. |
+| [SearchAsync(int page, string query, CancellationToken cancellationToken)](#searchasyncint-page-string-query-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Searches asynchronously all inventory items with pagination. |
+| [SelectArchivedAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku, CancellationToken cancellationToken)](#selectarchivedasyncdatetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-string-articlenumber-string-sku-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Gets asynchronously list of all archived inventory items. |
+| [SelectArchivedAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku, CancellationToken cancellationToken)](#selectarchivedasyncint-page-datetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-string-articlenumber-string-sku-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Gets asynchronously paged list of archived inventory items. |
+| [SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku, CancellationToken cancellationToken)](#selectasyncdatetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-string-articlenumber-string-sku-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Gets asynchronously list of all inventory items. |
+| [SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku, CancellationToken cancellationToken)](#selectasyncint-page-datetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-string-articlenumber-string-sku-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Gets asynchronously paged list of inventory items. |
+| [SelectLowQuantityAsync(CancellationToken cancellationToken)](#selectlowquantityasynccancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Gets asynchronously all inventory items whose quantity is below the minimum quantity. |
+| [SelectLowQuantityAsync(int page, CancellationToken cancellationToken)](#selectlowquantityasyncint-page-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>> | Gets asynchronously one page of inventory items whose quantity is below the minimum quantity. |
+| [SelectSingleAsync(int id, CancellationToken cancellationToken)](#selectsingleasyncint-id-cancellationtoken-cancellationtoken) | Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)> | Selects asynchronously single inventory item with specified ID. |
+| [UnarchiveAsync(int id, CancellationToken cancellationToken)](#unarchiveasyncint-id-cancellationtoken-cancellationtoken) | Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)> | Unarchives asynchronously the inventory item. |
+| [UpdateAsync(FakturoidInventoryItem entity, CancellationToken cancellationToken)](#updateasyncfakturoidinventoryitem-entity-cancellationtoken-cancellationtoken) | Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)> | Updates asynchronously the specified inventory item. Only the members that are not null are sent. |
 ### Methods
 
-#### ArchiveAsync(int id)
+#### ArchiveAsync(int id, CancellationToken cancellationToken)
 
 Archives asynchronously the inventory item.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The inventory item id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2296,13 +2802,14 @@ Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>
 
 Instance of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** class with modified entity.
 
-#### CreateAsync(FakturoidInventoryItem entity)
+#### CreateAsync(FakturoidInventoryItem entity, CancellationToken cancellationToken)
 
 Creates asynchronously the specified new inventory item.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidInventoryItem](#fakturoidinventoryitem-class) | The new inventory item. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2311,13 +2818,14 @@ Task<int>
 
 ID of newly created inventory item.
 
-#### DeleteAsync(int id)
+#### DeleteAsync(int id, CancellationToken cancellationToken)
 
 Deletes asynchronously the inventory item with specified id.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The inventory item id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2326,13 +2834,14 @@ Task
 
 A task that completes when the deletion is done.
 
-#### SearchAsync(string query)
+#### SearchAsync(string query, CancellationToken cancellationToken)
 
 Searches asynchronously all inventory items.
 
 | Parameter | Type | Description |
 |---|---|---|
 | query | string | Search string. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2341,7 +2850,7 @@ Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
 Collection of search results.
 
-#### SearchAsync(int page, string query)
+#### SearchAsync(int page, string query, CancellationToken cancellationToken)
 
 Searches asynchronously all inventory items with pagination.
 
@@ -2349,6 +2858,7 @@ Searches asynchronously all inventory items with pagination.
 |---|---|---|
 | page | int | The page number (1-based). |
 | query | string | Search string. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2357,7 +2867,7 @@ Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
 Collection of search results.
 
-#### SelectArchivedAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku)
+#### SelectArchivedAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku, CancellationToken cancellationToken)
 
 Gets asynchronously list of all archived inventory items.
 
@@ -2369,6 +2879,7 @@ Gets asynchronously list of all archived inventory items.
 | updatedUntil | DateTimeOffset? | List only items updated until certain date. |
 | articleNumber | string | List only items with this article number. |
 | sku | string | List only items with this SKU. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2377,7 +2888,7 @@ Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
 
-#### SelectArchivedAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku)
+#### SelectArchivedAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku, CancellationToken cancellationToken)
 
 Gets asynchronously paged list of archived inventory items.
 
@@ -2390,6 +2901,7 @@ Gets asynchronously paged list of archived inventory items.
 | updatedUntil | DateTimeOffset? | List only items updated until certain date. |
 | articleNumber | string | List only items with this article number. |
 | sku | string | List only items with this SKU. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2398,7 +2910,7 @@ Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
 
-#### SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku)
+#### SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku, CancellationToken cancellationToken)
 
 Gets asynchronously list of all inventory items.
 
@@ -2410,6 +2922,7 @@ Gets asynchronously list of all inventory items.
 | updatedUntil | DateTimeOffset? | List only items updated until certain date. |
 | articleNumber | string | List only items with this article number. |
 | sku | string | List only items with this SKU. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2418,7 +2931,7 @@ Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
 
-#### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku)
+#### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, string articleNumber, string sku, CancellationToken cancellationToken)
 
 Gets asynchronously paged list of inventory items.
 
@@ -2431,6 +2944,7 @@ Gets asynchronously paged list of inventory items.
 | updatedUntil | DateTimeOffset? | List only items updated until certain date. |
 | articleNumber | string | List only items with this article number. |
 | sku | string | List only items with this SKU. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2439,10 +2953,13 @@ Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
 
-#### SelectLowQuantityAsync()
+#### SelectLowQuantityAsync(CancellationToken cancellationToken)
 
 Gets asynchronously all inventory items whose quantity is below the minimum quantity.
 
+| Parameter | Type | Description |
+|---|---|---|
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2451,13 +2968,14 @@ Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
 
-#### SelectLowQuantityAsync(int page)
+#### SelectLowQuantityAsync(int page, CancellationToken cancellationToken)
 
 Gets asynchronously one page of inventory items whose quantity is below the minimum quantity.
 
 | Parameter | Type | Description |
 |---|---|---|
 | page | int | Page number (1-based). |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2466,13 +2984,14 @@ Task<IEnumerable<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** instances.
 
-#### SelectSingleAsync(int id)
+#### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
 Selects asynchronously single inventory item with specified ID.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The inventory item id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2481,13 +3000,14 @@ Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>
 
 Instance of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** class.
 
-#### UnarchiveAsync(int id)
+#### UnarchiveAsync(int id, CancellationToken cancellationToken)
 
 Unarchives asynchronously the inventory item.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The inventory item id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2496,13 +3016,14 @@ Task<[FakturoidInventoryItem](#fakturoidinventoryitem-class)>
 
 Instance of **Altairis.Fakturoid.Client.Models.FakturoidInventoryItem** class with modified entity.
 
-#### UpdateAsync(FakturoidInventoryItem entity)
+#### UpdateAsync(FakturoidInventoryItem entity, CancellationToken cancellationToken)
 
 Updates asynchronously the specified inventory item. Only the members that are not null are sent.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidInventoryItem](#fakturoidinventoryitem-class) | The inventory item to update; its \<c\>Id\</c\> selects the record. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2528,15 +3049,15 @@ Proxy class for working with inventory moves.
 
 | Name | Returns | Summary |
 |---|---|---|
-| [CreateAsync(int inventoryItemId, FakturoidInventoryMove move)](#createasyncint-inventoryitemid-fakturoidinventorymove-move) | Task<int> | Creates asynchronously the specified new inventory move. |
-| [DeleteAsync(int inventoryItemId, int id)](#deleteasyncint-inventoryitemid-int-id) | Task | Deletes asynchronously the inventory move. |
-| [SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? inventoryItemId)](#selectasyncdatetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-int--inventoryitemid) | Task<IEnumerable<[FakturoidInventoryMove](#fakturoidinventorymove-class)>> | Gets asynchronously list of all inventory moves. |
-| [SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? inventoryItemId)](#selectasyncint-page-datetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-int--inventoryitemid) | Task<IEnumerable<[FakturoidInventoryMove](#fakturoidinventorymove-class)>> | Gets asynchronously paged list of inventory moves. |
-| [SelectSingleAsync(int inventoryItemId, int id)](#selectsingleasyncint-inventoryitemid-int-id) | Task<[FakturoidInventoryMove](#fakturoidinventorymove-class)> | Selects asynchronously single inventory move. |
-| [UpdateAsync(int inventoryItemId, FakturoidInventoryMove move)](#updateasyncint-inventoryitemid-fakturoidinventorymove-move) | Task<[FakturoidInventoryMove](#fakturoidinventorymove-class)> | Updates asynchronously the specified inventory move. The direction of an existing move cannot be changed. |
+| [CreateAsync(int inventoryItemId, FakturoidInventoryMove move, CancellationToken cancellationToken)](#createasyncint-inventoryitemid-fakturoidinventorymove-move-cancellationtoken-cancellationtoken) | Task<int> | Creates asynchronously the specified new inventory move. |
+| [DeleteAsync(int inventoryItemId, int id, CancellationToken cancellationToken)](#deleteasyncint-inventoryitemid-int-id-cancellationtoken-cancellationtoken) | Task | Deletes asynchronously the inventory move. |
+| [SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? inventoryItemId, CancellationToken cancellationToken)](#selectasyncdatetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-int--inventoryitemid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInventoryMove](#fakturoidinventorymove-class)>> | Gets asynchronously list of all inventory moves. |
+| [SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? inventoryItemId, CancellationToken cancellationToken)](#selectasyncint-page-datetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-int--inventoryitemid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInventoryMove](#fakturoidinventorymove-class)>> | Gets asynchronously paged list of inventory moves. |
+| [SelectSingleAsync(int inventoryItemId, int id, CancellationToken cancellationToken)](#selectsingleasyncint-inventoryitemid-int-id-cancellationtoken-cancellationtoken) | Task<[FakturoidInventoryMove](#fakturoidinventorymove-class)> | Selects asynchronously single inventory move. |
+| [UpdateAsync(int inventoryItemId, FakturoidInventoryMove move, CancellationToken cancellationToken)](#updateasyncint-inventoryitemid-fakturoidinventorymove-move-cancellationtoken-cancellationtoken) | Task<[FakturoidInventoryMove](#fakturoidinventorymove-class)> | Updates asynchronously the specified inventory move. The direction of an existing move cannot be changed. |
 ### Methods
 
-#### CreateAsync(int inventoryItemId, FakturoidInventoryMove move)
+#### CreateAsync(int inventoryItemId, FakturoidInventoryMove move, CancellationToken cancellationToken)
 
 Creates asynchronously the specified new inventory move.
 
@@ -2544,6 +3065,7 @@ Creates asynchronously the specified new inventory move.
 |---|---|---|
 | inventoryItemId | int | The inventory item id. |
 | move | [FakturoidInventoryMove](#fakturoidinventorymove-class) | The new inventory move. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2552,7 +3074,7 @@ Task<int>
 
 ID of newly created inventory move.
 
-#### DeleteAsync(int inventoryItemId, int id)
+#### DeleteAsync(int inventoryItemId, int id, CancellationToken cancellationToken)
 
 Deletes asynchronously the inventory move.
 
@@ -2560,6 +3082,7 @@ Deletes asynchronously the inventory move.
 |---|---|---|
 | inventoryItemId | int | The inventory item id. |
 | id | int | The inventory move id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2568,7 +3091,7 @@ Task
 
 A task that completes when the deletion is done.
 
-#### SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? inventoryItemId)
+#### SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? inventoryItemId, CancellationToken cancellationToken)
 
 Gets asynchronously list of all inventory moves.
 
@@ -2579,6 +3102,7 @@ Gets asynchronously list of all inventory moves.
 | updatedSince | DateTimeOffset? | List only moves updated since certain date. |
 | updatedUntil | DateTimeOffset? | List only moves updated until certain date. |
 | inventoryItemId | int? | List only moves of the inventory item with this ID. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2587,7 +3111,7 @@ Task<IEnumerable<[FakturoidInventoryMove](#fakturoidinventorymove-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryMove** instances.
 
-#### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? inventoryItemId)
+#### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? inventoryItemId, CancellationToken cancellationToken)
 
 Gets asynchronously paged list of inventory moves.
 
@@ -2599,6 +3123,7 @@ Gets asynchronously paged list of inventory moves.
 | updatedSince | DateTimeOffset? | List only moves updated since certain date. |
 | updatedUntil | DateTimeOffset? | List only moves updated until certain date. |
 | inventoryItemId | int? | List only moves of the inventory item with this ID. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2607,7 +3132,7 @@ Task<IEnumerable<[FakturoidInventoryMove](#fakturoidinventorymove-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidInventoryMove** instances.
 
-#### SelectSingleAsync(int inventoryItemId, int id)
+#### SelectSingleAsync(int inventoryItemId, int id, CancellationToken cancellationToken)
 
 Selects asynchronously single inventory move.
 
@@ -2615,6 +3140,7 @@ Selects asynchronously single inventory move.
 |---|---|---|
 | inventoryItemId | int | The inventory item id. |
 | id | int | The inventory move id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2623,7 +3149,7 @@ Task<[FakturoidInventoryMove](#fakturoidinventorymove-class)>
 
 Instance of **Altairis.Fakturoid.Client.Models.FakturoidInventoryMove** class.
 
-#### UpdateAsync(int inventoryItemId, FakturoidInventoryMove move)
+#### UpdateAsync(int inventoryItemId, FakturoidInventoryMove move, CancellationToken cancellationToken)
 
 Updates asynchronously the specified inventory move. The direction of an existing move cannot be changed.
 
@@ -2631,6 +3157,7 @@ Updates asynchronously the specified inventory move. The direction of an existin
 |---|---|---|
 | inventoryItemId | int | The inventory item id. |
 | move | [FakturoidInventoryMove](#fakturoidinventorymove-class) | The inventory move to update; its \<c\>Id\</c\> selects the record. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2656,10 +3183,10 @@ Proxy class for sending messages related to invoices
 
 | Name | Returns | Summary |
 |---|---|---|
-| [SendAsync(int invoiceId, FakturoidInvoiceMessage message)](#sendasyncint-invoiceid-fakturoidinvoicemessage-message) | Task | Sends message to the invoice's subject |
+| [SendAsync(int invoiceId, FakturoidInvoiceMessage message, CancellationToken cancellationToken)](#sendasyncint-invoiceid-fakturoidinvoicemessage-message-cancellationtoken-cancellationtoken) | Task | Sends message to the invoice's subject |
 ### Methods
 
-#### SendAsync(int invoiceId, FakturoidInvoiceMessage message)
+#### SendAsync(int invoiceId, FakturoidInvoiceMessage message, CancellationToken cancellationToken)
 
 Sends message to the invoice's subject
 
@@ -2667,6 +3194,7 @@ Sends message to the invoice's subject
 |---|---|---|
 | invoiceId | int | Identification of the invoice |
 | message | [FakturoidInvoiceMessage](#fakturoidinvoicemessage-class) | Optional message,  [](https://www.fakturoid.cz/api/v3/invoice-messages) |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2692,12 +3220,12 @@ Proxy class for invoice payments
 
 | Name | Returns | Summary |
 |---|---|---|
-| [CreateAsync(int invoiceId, FakturoidInvoicePayment payment)](#createasyncint-invoiceid-fakturoidinvoicepayment-payment) | Task<int> | Create payment for the invoice |
-| [CreateTaxDocumentAsync(int invoiceId, int paymentId)](#createtaxdocumentasyncint-invoiceid-int-paymentid) | Task<[FakturoidInvoicePayment](#fakturoidinvoicepayment-class)> | Issues a tax document for a payment on a proforma; returns the payment with tax_document_id. Also used for EET partial payments. |
-| [DeleteAsync(int invoiceId, int paymentId)](#deleteasyncint-invoiceid-int-paymentid) | Task | Delete payment for the invoice |
+| [CreateAsync(int invoiceId, FakturoidInvoicePayment payment, CancellationToken cancellationToken)](#createasyncint-invoiceid-fakturoidinvoicepayment-payment-cancellationtoken-cancellationtoken) | Task<int> | Create payment for the invoice |
+| [CreateTaxDocumentAsync(int invoiceId, int paymentId, CancellationToken cancellationToken)](#createtaxdocumentasyncint-invoiceid-int-paymentid-cancellationtoken-cancellationtoken) | Task<[FakturoidInvoicePayment](#fakturoidinvoicepayment-class)> | Issues a tax document for a payment on a proforma; returns the payment with tax_document_id. Also used for EET partial payments. |
+| [DeleteAsync(int invoiceId, int paymentId, CancellationToken cancellationToken)](#deleteasyncint-invoiceid-int-paymentid-cancellationtoken-cancellationtoken) | Task | Delete payment for the invoice |
 ### Methods
 
-#### CreateAsync(int invoiceId, FakturoidInvoicePayment payment)
+#### CreateAsync(int invoiceId, FakturoidInvoicePayment payment, CancellationToken cancellationToken)
 
 Create payment for the invoice
 
@@ -2705,6 +3233,7 @@ Create payment for the invoice
 |---|---|---|
 | invoiceId | int | Identification of the invoice |
 | payment | [FakturoidInvoicePayment](#fakturoidinvoicepayment-class) | [](https://www.fakturoid.cz/api/v3/invoice-payments) |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2713,7 +3242,7 @@ Task<int>
 
 ID of newly created payment.
 
-#### CreateTaxDocumentAsync(int invoiceId, int paymentId)
+#### CreateTaxDocumentAsync(int invoiceId, int paymentId, CancellationToken cancellationToken)
 
 Issues a tax document for a payment on a proforma; returns the payment with tax_document_id. Also used for EET partial payments.
 
@@ -2721,6 +3250,7 @@ Issues a tax document for a payment on a proforma; returns the payment with tax_
 |---|---|---|
 | invoiceId | int | Identification of the invoice |
 | paymentId | int | Identification of the payment |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2729,7 +3259,7 @@ Task<[FakturoidInvoicePayment](#fakturoidinvoicepayment-class)>
 
 The payment, with its tax document ID.
 
-#### DeleteAsync(int invoiceId, int paymentId)
+#### DeleteAsync(int invoiceId, int paymentId, CancellationToken cancellationToken)
 
 Delete payment for the invoice
 
@@ -2737,6 +3267,7 @@ Delete payment for the invoice
 |---|---|---|
 | invoiceId | int | Identification of the invoice |
 | paymentId | int | Identification of the payment |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2762,32 +3293,35 @@ Proxy class for working with invoices.
 
 | Name | Returns | Summary |
 |---|---|---|
-| [Cancel(int invoiceId)](#cancelint-invoiceid) | Task | Cancels the specified invoice asynchronously. |
-| [CreateAsync(FakturoidInvoice entity)](#createasyncfakturoidinvoice-entity) | Task<int> | Creates asynchronously the specified new invoice. |
-| [DeleteAsync(int id)](#deleteasyncint-id) | Task | Deletes asynchronously invoice with specified id. |
-| [DownloadAttachment(int invoiceId, int attachmentId)](#downloadattachmentint-invoiceid-int-attachmentid) | Task<byte[]> | Downloads the attachment for the specified invoice asynchronously. |
-| [DownloadPdfAsync(int id)](#downloadpdfasyncint-id) | Task<byte[]> | Downloads the PDF representation of the specified invoice asynchronously. |
-| [LockAsync(int invoiceId)](#lockasyncint-invoiceid) | Task | Locks the specified invoice asynchronously. |
-| [MarkAsSent(int invoiceId)](#markassentint-invoiceid) | Task | Marks the specified invoice as sent asynchronously. |
-| [MarkAsUncollectibleAsync(int invoiceId)](#markasuncollectibleasyncint-invoiceid) | Task | Marks the specified invoice as uncollectible asynchronously. |
-| [SearchAsync(string query, IEnumerable<string> tags)](#searchasyncstring-query-ienumerablestring-tags) | Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>> | Searches asynchronously for invoices based on the specified query and/or tags. |
-| [SearchAsync(int page, string query, IEnumerable<string> tags)](#searchasyncint-page-string-query-ienumerablestring-tags) | Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>> | Searches asynchronously for invoices based on the specified query and/or tags. |
-| [SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, InvoiceStatusCondition status, InvoiceTypeCondition documentType)](#selectasyncdatetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-int--subjectid-string-customid-string-number-invoicestatuscondition-status-invoicetypecondition-documenttype) | Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>> | Selects asynchronously a list of invoices based on the specified conditions. |
-| [SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, InvoiceStatusCondition status, InvoiceTypeCondition documentType)](#selectasyncint-page-datetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-int--subjectid-string-customid-string-number-invoicestatuscondition-status-invoicetypecondition-documenttype) | Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>> | Selects asynchronously a paged list of invoices based on the specified conditions. |
-| [SelectSingleAsync(int id)](#selectsingleasyncint-id) | Task<[FakturoidInvoice](#fakturoidinvoice-class)> | Selects asynchronously single invoice with specified ID. |
-| [UndoCancelAsync(int invoiceId)](#undocancelasyncint-invoiceid) | Task | Reverts the cancellation of the specified invoice asynchronously. |
-| [UndoUncollectibleAsync(int invoiceId)](#undouncollectibleasyncint-invoiceid) | Task | Reverts the uncollectible status of the specified invoice asynchronously. |
-| [UnlockAsync(int invoiceId)](#unlockasyncint-invoiceid) | Task | Unlocks the specified invoice asynchronously. |
-| [UpdateAsync(FakturoidInvoice entity)](#updateasyncfakturoidinvoice-entity) | Task<[FakturoidInvoice](#fakturoidinvoice-class)> | Updates asynchronously the specified invoice. |
+| [Cancel(int invoiceId, CancellationToken cancellationToken)](#cancelint-invoiceid-cancellationtoken-cancellationtoken) | Task | Cancels the specified invoice asynchronously. |
+| [CreateAsync(FakturoidInvoice entity, CancellationToken cancellationToken)](#createasyncfakturoidinvoice-entity-cancellationtoken-cancellationtoken) | Task<int> | Creates asynchronously the specified new invoice. |
+| [DeleteAsync(int id, CancellationToken cancellationToken)](#deleteasyncint-id-cancellationtoken-cancellationtoken) | Task | Deletes asynchronously invoice with specified id. |
+| [DownloadAttachment(int invoiceId, int attachmentId, CancellationToken cancellationToken)](#downloadattachmentint-invoiceid-int-attachmentid-cancellationtoken-cancellationtoken) | Task<byte[]> | Downloads the attachment for the specified invoice asynchronously. |
+| [DownloadAttachment(int invoiceId, int attachmentId, Stream destination, CancellationToken cancellationToken)](#downloadattachmentint-invoiceid-int-attachmentid-stream-destination-cancellationtoken-cancellationtoken) | Task<bool> | Downloads the attachment for the specified invoice asynchronously into the destination stream, without holding it in memory. |
+| [DownloadPdfAsync(int id, CancellationToken cancellationToken)](#downloadpdfasyncint-id-cancellationtoken-cancellationtoken) | Task<byte[]> | Downloads the PDF representation of the specified invoice asynchronously. |
+| [DownloadPdfAsync(int id, Stream destination, CancellationToken cancellationToken)](#downloadpdfasyncint-id-stream-destination-cancellationtoken-cancellationtoken) | Task<bool> | Downloads the PDF representation of the specified invoice asynchronously into the destination stream, without holding it in memory. |
+| [LockAsync(int invoiceId, CancellationToken cancellationToken)](#lockasyncint-invoiceid-cancellationtoken-cancellationtoken) | Task | Locks the specified invoice asynchronously. |
+| [MarkAsSent(int invoiceId, CancellationToken cancellationToken)](#markassentint-invoiceid-cancellationtoken-cancellationtoken) | Task | Marks the specified invoice as sent asynchronously. |
+| [MarkAsUncollectibleAsync(int invoiceId, CancellationToken cancellationToken)](#markasuncollectibleasyncint-invoiceid-cancellationtoken-cancellationtoken) | Task | Marks the specified invoice as uncollectible asynchronously. |
+| [SearchAsync(string query, IEnumerable<string> tags, CancellationToken cancellationToken)](#searchasyncstring-query-ienumerablestring-tags-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>> | Searches asynchronously for invoices based on the specified query and/or tags. |
+| [SearchAsync(int page, string query, IEnumerable<string> tags, CancellationToken cancellationToken)](#searchasyncint-page-string-query-ienumerablestring-tags-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>> | Searches asynchronously for invoices based on the specified query and/or tags. |
+| [SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, InvoiceStatusCondition status, InvoiceTypeCondition documentType, CancellationToken cancellationToken)](#selectasyncdatetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-int--subjectid-string-customid-string-number-invoicestatuscondition-status-invoicetypecondition-documenttype-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>> | Selects asynchronously a list of invoices based on the specified conditions. |
+| [SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, InvoiceStatusCondition status, InvoiceTypeCondition documentType, CancellationToken cancellationToken)](#selectasyncint-page-datetimeoffset--since-datetimeoffset--until-datetimeoffset--updatedsince-datetimeoffset--updateduntil-int--subjectid-string-customid-string-number-invoicestatuscondition-status-invoicetypecondition-documenttype-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>> | Selects asynchronously a paged list of invoices based on the specified conditions. |
+| [SelectSingleAsync(int id, CancellationToken cancellationToken)](#selectsingleasyncint-id-cancellationtoken-cancellationtoken) | Task<[FakturoidInvoice](#fakturoidinvoice-class)> | Selects asynchronously single invoice with specified ID. |
+| [UndoCancelAsync(int invoiceId, CancellationToken cancellationToken)](#undocancelasyncint-invoiceid-cancellationtoken-cancellationtoken) | Task | Reverts the cancellation of the specified invoice asynchronously. |
+| [UndoUncollectibleAsync(int invoiceId, CancellationToken cancellationToken)](#undouncollectibleasyncint-invoiceid-cancellationtoken-cancellationtoken) | Task | Reverts the uncollectible status of the specified invoice asynchronously. |
+| [UnlockAsync(int invoiceId, CancellationToken cancellationToken)](#unlockasyncint-invoiceid-cancellationtoken-cancellationtoken) | Task | Unlocks the specified invoice asynchronously. |
+| [UpdateAsync(FakturoidInvoice entity, CancellationToken cancellationToken)](#updateasyncfakturoidinvoice-entity-cancellationtoken-cancellationtoken) | Task<[FakturoidInvoice](#fakturoidinvoice-class)> | Updates asynchronously the specified invoice. |
 ### Methods
 
-#### Cancel(int invoiceId)
+#### Cancel(int invoiceId, CancellationToken cancellationToken)
 
 Cancels the specified invoice asynchronously.
 
 | Parameter | Type | Description |
 |---|---|---|
 | invoiceId | int | The ID of the invoice to cancel. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2796,13 +3330,14 @@ Task
 
 
 
-#### CreateAsync(FakturoidInvoice entity)
+#### CreateAsync(FakturoidInvoice entity, CancellationToken cancellationToken)
 
 Creates asynchronously the specified new invoice.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidInvoice](#fakturoidinvoice-class) | The new invoice. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2811,13 +3346,14 @@ Task<int>
 
 ID of newly created invoice.
 
-#### DeleteAsync(int id)
+#### DeleteAsync(int id, CancellationToken cancellationToken)
 
 Deletes asynchronously invoice with specified id.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The contact id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2826,7 +3362,7 @@ Task
 
 
 
-#### DownloadAttachment(int invoiceId, int attachmentId)
+#### DownloadAttachment(int invoiceId, int attachmentId, CancellationToken cancellationToken)
 
 Downloads the attachment for the specified invoice asynchronously.
 
@@ -2834,6 +3370,7 @@ Downloads the attachment for the specified invoice asynchronously.
 |---|---|---|
 | invoiceId | int | The ID of the invoice. |
 | attachmentId | int | The ID of the attachment. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2842,13 +3379,32 @@ Task<byte[]>
 
 A task that represents the asynchronous operation. The task result contains the file bytes, or null when the file cannot be downloaded (204 No Content).
 
-#### DownloadPdfAsync(int id)
+#### DownloadAttachment(int invoiceId, int attachmentId, Stream destination, CancellationToken cancellationToken)
+
+Downloads the attachment for the specified invoice asynchronously into the destination stream, without holding it in memory.
+
+| Parameter | Type | Description |
+|---|---|---|
+| invoiceId | int | The ID of the invoice. |
+| attachmentId | int | The ID of the attachment. |
+| destination | Stream | The stream that receives the file; it is written to, never disposed. |
+| cancellationToken | CancellationToken | The cancellation token. |
+
+
+#### Returns
+
+Task<bool>
+
+True when the file was written; false, with nothing written, when it cannot be downloaded (204 No Content).
+
+#### DownloadPdfAsync(int id, CancellationToken cancellationToken)
 
 Downloads the PDF representation of the specified invoice asynchronously.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The ID of the invoice to download. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2857,13 +3413,31 @@ Task<byte[]>
 
 A task that represents the asynchronous operation. The task result contains the PDF file as a byte array or <c>null</c>, if file is not ready yet. If file is not ready, try again in a second or two.
 
-#### LockAsync(int invoiceId)
+#### DownloadPdfAsync(int id, Stream destination, CancellationToken cancellationToken)
+
+Downloads the PDF representation of the specified invoice asynchronously into the destination stream, without holding it in memory.
+
+| Parameter | Type | Description |
+|---|---|---|
+| id | int | The ID of the invoice to download. |
+| destination | Stream | The stream that receives the PDF; it is written to, never disposed. |
+| cancellationToken | CancellationToken | The cancellation token. |
+
+
+#### Returns
+
+Task<bool>
+
+True when the PDF was written; false, with nothing written, when it is not ready yet (204 No Content). If it is not ready, try again in a second or two.
+
+#### LockAsync(int invoiceId, CancellationToken cancellationToken)
 
 Locks the specified invoice asynchronously.
 
 | Parameter | Type | Description |
 |---|---|---|
 | invoiceId | int | The ID of the invoice to lock. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2872,13 +3446,14 @@ Task
 
 
 
-#### MarkAsSent(int invoiceId)
+#### MarkAsSent(int invoiceId, CancellationToken cancellationToken)
 
 Marks the specified invoice as sent asynchronously.
 
 | Parameter | Type | Description |
 |---|---|---|
 | invoiceId | int | The ID of the invoice to mark as sent. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2887,13 +3462,14 @@ Task
 
 
 
-#### MarkAsUncollectibleAsync(int invoiceId)
+#### MarkAsUncollectibleAsync(int invoiceId, CancellationToken cancellationToken)
 
 Marks the specified invoice as uncollectible asynchronously.
 
 | Parameter | Type | Description |
 |---|---|---|
 | invoiceId | int | The ID of the invoice to mark as uncollectible. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2902,7 +3478,7 @@ Task
 
 
 
-#### SearchAsync(string query, IEnumerable\<string\> tags)
+#### SearchAsync(string query, IEnumerable\<string\> tags, CancellationToken cancellationToken)
 
 Searches asynchronously for invoices based on the specified query and/or tags.
 
@@ -2910,6 +3486,7 @@ Searches asynchronously for invoices based on the specified query and/or tags.
 |---|---|---|
 | query | string | The search query string. |
 | tags | IEnumerable<string> | Tags the invoices must have. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2918,7 +3495,7 @@ Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>>
 
 A task that represents the asynchronous operation. The task result contains a list of **Altairis.Fakturoid.Client.Models.FakturoidInvoice** instances that match the search.
 
-#### SearchAsync(int page, string query, IEnumerable\<string\> tags)
+#### SearchAsync(int page, string query, IEnumerable\<string\> tags, CancellationToken cancellationToken)
 
 Searches asynchronously for invoices based on the specified query and/or tags.
 
@@ -2927,6 +3504,7 @@ Searches asynchronously for invoices based on the specified query and/or tags.
 | page | int | The page number. |
 | query | string | The search query string. |
 | tags | IEnumerable<string> | Tags the invoices must have. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2935,7 +3513,7 @@ Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>>
 
 A task that represents the asynchronous operation. The task result contains a list of **Altairis.Fakturoid.Client.Models.FakturoidInvoice** instances that match the search.
 
-#### SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, InvoiceStatusCondition status, InvoiceTypeCondition documentType)
+#### SelectAsync(DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, InvoiceStatusCondition status, InvoiceTypeCondition documentType, CancellationToken cancellationToken)
 
 Selects asynchronously a list of invoices based on the specified conditions.
 
@@ -2950,6 +3528,7 @@ Selects asynchronously a list of invoices based on the specified conditions.
 | number | string | The invoice number to filter invoices. |
 | status | [InvoiceStatusCondition](#invoicestatuscondition-enum) | The status condition to filter invoices. |
 | documentType | [InvoiceTypeCondition](#invoicetypecondition-enum) | The document type condition to filter invoices. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2958,7 +3537,7 @@ Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>>
 
 A task that represents the asynchronous operation. The task result contains a list of **Altairis.Fakturoid.Client.Models.FakturoidInvoice** instances.
 
-#### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, InvoiceStatusCondition status, InvoiceTypeCondition documentType)
+#### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? until, DateTimeOffset? updatedSince, DateTimeOffset? updatedUntil, int? subjectId, string customId, string number, InvoiceStatusCondition status, InvoiceTypeCondition documentType, CancellationToken cancellationToken)
 
 Selects asynchronously a paged list of invoices based on the specified conditions.
 
@@ -2974,6 +3553,7 @@ Selects asynchronously a paged list of invoices based on the specified condition
 | number | string | The invoice number to filter invoices. |
 | status | [InvoiceStatusCondition](#invoicestatuscondition-enum) | The status condition to filter invoices. |
 | documentType | [InvoiceTypeCondition](#invoicetypecondition-enum) | The document type condition to filter invoices. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2982,13 +3562,14 @@ Task<IEnumerable<[FakturoidInvoice](#fakturoidinvoice-class)>>
 
 A task that represents the asynchronous operation. The task result contains a list of **Altairis.Fakturoid.Client.Models.FakturoidInvoice** instances.
 
-#### SelectSingleAsync(int id)
+#### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
 Selects asynchronously single invoice with specified ID.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The invoice id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -2997,13 +3578,14 @@ Task<[FakturoidInvoice](#fakturoidinvoice-class)>
 
 Instance of **Altairis.Fakturoid.Client.Models.FakturoidInvoice** class.
 
-#### UndoCancelAsync(int invoiceId)
+#### UndoCancelAsync(int invoiceId, CancellationToken cancellationToken)
 
 Reverts the cancellation of the specified invoice asynchronously.
 
 | Parameter | Type | Description |
 |---|---|---|
 | invoiceId | int | The ID of the invoice to undo cancellation. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3012,13 +3594,14 @@ Task
 
 
 
-#### UndoUncollectibleAsync(int invoiceId)
+#### UndoUncollectibleAsync(int invoiceId, CancellationToken cancellationToken)
 
 Reverts the uncollectible status of the specified invoice asynchronously.
 
 | Parameter | Type | Description |
 |---|---|---|
 | invoiceId | int | The ID of the invoice to undo uncollectible status. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3027,13 +3610,14 @@ Task
 
 
 
-#### UnlockAsync(int invoiceId)
+#### UnlockAsync(int invoiceId, CancellationToken cancellationToken)
 
 Unlocks the specified invoice asynchronously.
 
 | Parameter | Type | Description |
 |---|---|---|
 | invoiceId | int | The ID of the invoice to unlock. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3042,13 +3626,14 @@ Task
 
 
 
-#### UpdateAsync(FakturoidInvoice entity)
+#### UpdateAsync(FakturoidInvoice entity, CancellationToken cancellationToken)
 
 Updates asynchronously the specified invoice.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidInvoice](#fakturoidinvoice-class) | The invoice to update. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3074,13 +3659,16 @@ Proxy class for working with number formats
 
 | Name | Returns | Summary |
 |---|---|---|
-| [SelectAsync()](#selectasync) | Task<IEnumerable<[FakturoidNumberFormat](#fakturoidnumberformat-class)>> | Gets asynchronously list of all number formats. |
+| [SelectAsync(CancellationToken cancellationToken)](#selectasynccancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidNumberFormat](#fakturoidnumberformat-class)>> | Gets asynchronously list of all number formats. |
 ### Methods
 
-#### SelectAsync()
+#### SelectAsync(CancellationToken cancellationToken)
 
 Gets asynchronously list of all number formats.
 
+| Parameter | Type | Description |
+|---|---|---|
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3106,17 +3694,17 @@ Proxy class for working with recurring invoice generators.
 
 | Name | Returns | Summary |
 |---|---|---|
-| [ActivateAsync(int id, DateTime? nextOccurrenceOn)](#activateasyncint-id-datetime--nextoccurrenceon) | Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)> | Activates asynchronously the paused recurring generator. |
-| [CreateAsync(FakturoidRecurringGenerator entity)](#createasyncfakturoidrecurringgenerator-entity) | Task<int> | Creates asynchronously the specified new recurring generator. |
-| [DeleteAsync(int id)](#deleteasyncint-id) | Task | Deletes asynchronously the recurring generator with specified id. |
-| [PauseAsync(int id)](#pauseasyncint-id) | Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)> | Pauses asynchronously the recurring generator. Pausing an already paused or finished generator results in HTTP 422. |
-| [SelectAsync(DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId)](#selectasyncdatetimeoffset--since-datetimeoffset--updatedsince-int--subjectid) | Task<IEnumerable<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>> | Gets asynchronously list of all recurring generators. |
-| [SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId)](#selectasyncint-page-datetimeoffset--since-datetimeoffset--updatedsince-int--subjectid) | Task<IEnumerable<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>> | Gets asynchronously paged list of recurring generators. |
-| [SelectSingleAsync(int id)](#selectsingleasyncint-id) | Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)> | Selects asynchronously single recurring generator with specified ID. |
-| [UpdateAsync(FakturoidRecurringGenerator entity)](#updateasyncfakturoidrecurringgenerator-entity) | Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)> | Updates asynchronously the specified recurring generator. Only the members that are not null are sent. |
+| [ActivateAsync(int id, DateTime? nextOccurrenceOn, CancellationToken cancellationToken)](#activateasyncint-id-datetime--nextoccurrenceon-cancellationtoken-cancellationtoken) | Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)> | Activates asynchronously the paused recurring generator. |
+| [CreateAsync(FakturoidRecurringGenerator entity, CancellationToken cancellationToken)](#createasyncfakturoidrecurringgenerator-entity-cancellationtoken-cancellationtoken) | Task<int> | Creates asynchronously the specified new recurring generator. |
+| [DeleteAsync(int id, CancellationToken cancellationToken)](#deleteasyncint-id-cancellationtoken-cancellationtoken) | Task | Deletes asynchronously the recurring generator with specified id. |
+| [PauseAsync(int id, CancellationToken cancellationToken)](#pauseasyncint-id-cancellationtoken-cancellationtoken) | Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)> | Pauses asynchronously the recurring generator. Pausing an already paused or finished generator results in HTTP 422. |
+| [SelectAsync(DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId, CancellationToken cancellationToken)](#selectasyncdatetimeoffset--since-datetimeoffset--updatedsince-int--subjectid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>> | Gets asynchronously list of all recurring generators. |
+| [SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId, CancellationToken cancellationToken)](#selectasyncint-page-datetimeoffset--since-datetimeoffset--updatedsince-int--subjectid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>> | Gets asynchronously paged list of recurring generators. |
+| [SelectSingleAsync(int id, CancellationToken cancellationToken)](#selectsingleasyncint-id-cancellationtoken-cancellationtoken) | Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)> | Selects asynchronously single recurring generator with specified ID. |
+| [UpdateAsync(FakturoidRecurringGenerator entity, CancellationToken cancellationToken)](#updateasyncfakturoidrecurringgenerator-entity-cancellationtoken-cancellationtoken) | Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)> | Updates asynchronously the specified recurring generator. Only the members that are not null are sent. |
 ### Methods
 
-#### ActivateAsync(int id, DateTime? nextOccurrenceOn)
+#### ActivateAsync(int id, DateTime? nextOccurrenceOn, CancellationToken cancellationToken)
 
 Activates asynchronously the paused recurring generator.
 
@@ -3124,6 +3712,7 @@ Activates asynchronously the paused recurring generator.
 |---|---|---|
 | id | int | The recurring generator id. |
 | nextOccurrenceOn | DateTime? | Date of the next invoice. When null, the generator chooses it. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3132,13 +3721,14 @@ Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>
 
 Instance of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator** class with modified entity.
 
-#### CreateAsync(FakturoidRecurringGenerator entity)
+#### CreateAsync(FakturoidRecurringGenerator entity, CancellationToken cancellationToken)
 
 Creates asynchronously the specified new recurring generator.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class) | The new recurring generator. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3147,13 +3737,14 @@ Task<int>
 
 ID of newly created recurring generator.
 
-#### DeleteAsync(int id)
+#### DeleteAsync(int id, CancellationToken cancellationToken)
 
 Deletes asynchronously the recurring generator with specified id.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The recurring generator id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3162,13 +3753,14 @@ Task
 
 A task that completes when the deletion is done.
 
-#### PauseAsync(int id)
+#### PauseAsync(int id, CancellationToken cancellationToken)
 
 Pauses asynchronously the recurring generator. Pausing an already paused or finished generator results in HTTP 422.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The recurring generator id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3177,7 +3769,7 @@ Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>
 
 Instance of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator** class with modified entity.
 
-#### SelectAsync(DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId)
+#### SelectAsync(DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId, CancellationToken cancellationToken)
 
 Gets asynchronously list of all recurring generators.
 
@@ -3186,6 +3778,7 @@ Gets asynchronously list of all recurring generators.
 | since | DateTimeOffset? | List only records created since certain date. |
 | updatedSince | DateTimeOffset? | List only records updated since certain date. |
 | subjectId | int? | List only records of the subject with this ID. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3194,7 +3787,7 @@ Task<IEnumerable<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-clas
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator** instances.
 
-#### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId)
+#### SelectAsync(int page, DateTimeOffset? since, DateTimeOffset? updatedSince, int? subjectId, CancellationToken cancellationToken)
 
 Gets asynchronously paged list of recurring generators.
 
@@ -3204,6 +3797,7 @@ Gets asynchronously paged list of recurring generators.
 | since | DateTimeOffset? | List only records created since certain date. |
 | updatedSince | DateTimeOffset? | List only records updated since certain date. |
 | subjectId | int? | List only records of the subject with this ID. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3212,13 +3806,14 @@ Task<IEnumerable<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-clas
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator** instances.
 
-#### SelectSingleAsync(int id)
+#### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
 Selects asynchronously single recurring generator with specified ID.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The recurring generator id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3227,13 +3822,14 @@ Task<[FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class)>
 
 Instance of **Altairis.Fakturoid.Client.Models.FakturoidRecurringGenerator** class.
 
-#### UpdateAsync(FakturoidRecurringGenerator entity)
+#### UpdateAsync(FakturoidRecurringGenerator entity, CancellationToken cancellationToken)
 
 Updates asynchronously the specified recurring generator. Only the members that are not null are sent.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidRecurringGenerator](#fakturoidrecurringgenerator-class) | The recurring generator to update; its \<c\>Id\</c\> selects the record. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3259,23 +3855,24 @@ Proxy class for working with subjects/contacts.
 
 | Name | Returns | Summary |
 |---|---|---|
-| [CreateAsync(FakturoidSubject entity)](#createasyncfakturoidsubject-entity) | Task<int> | Creates asynchronously the specified new subject. |
-| [DeleteAsync(int id)](#deleteasyncint-id) | Task | Deletes asynchronously with specified id. |
-| [SearchAsync(string query)](#searchasyncstring-query) | Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>> | Searches asynchronously all Subjects in Name, Full name, Email, Email copy, Registration number, VAT number and Private note. |
-| [SearchAsync(int page, string query)](#searchasyncint-page-string-query) | Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>> | Searches asynchronously all Subjects in Name, Full name, Email, Email copy, Registration number, VAT number and Private note with pagination. |
-| [SelectAsync(DateTime? createdSince, DateTimeOffset? updatedSince, string customId)](#selectasyncdatetime--createdsince-datetimeoffset--updatedsince-string-customid) | Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>> | Gets asynchronously list of all subjects. |
-| [SelectAsync(int page, DateTime? createdSince, DateTimeOffset? updatedSince, string customId)](#selectasyncint-page-datetime--createdsince-datetimeoffset--updatedsince-string-customid) | Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>> | Gets asynchronously paged list of subjects |
-| [SelectSingleAsync(int id)](#selectsingleasyncint-id) | Task<[FakturoidSubject](#fakturoidsubject-class)> | Selects asynchronously single subject with specified ID. |
-| [UpdateAsync(FakturoidSubject entity)](#updateasyncfakturoidsubject-entity) | Task<[FakturoidSubject](#fakturoidsubject-class)> | Updates asynchronously the specified subject. |
+| [CreateAsync(FakturoidSubject entity, CancellationToken cancellationToken)](#createasyncfakturoidsubject-entity-cancellationtoken-cancellationtoken) | Task<int> | Creates asynchronously the specified new subject. |
+| [DeleteAsync(int id, CancellationToken cancellationToken)](#deleteasyncint-id-cancellationtoken-cancellationtoken) | Task | Deletes asynchronously with specified id. |
+| [SearchAsync(string query, CancellationToken cancellationToken)](#searchasyncstring-query-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>> | Searches asynchronously all Subjects in Name, Full name, Email, Email copy, Registration number, VAT number and Private note. |
+| [SearchAsync(int page, string query, CancellationToken cancellationToken)](#searchasyncint-page-string-query-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>> | Searches asynchronously all Subjects in Name, Full name, Email, Email copy, Registration number, VAT number and Private note with pagination. |
+| [SelectAsync(DateTime? createdSince, DateTimeOffset? updatedSince, string customId, CancellationToken cancellationToken)](#selectasyncdatetime--createdsince-datetimeoffset--updatedsince-string-customid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>> | Gets asynchronously list of all subjects. |
+| [SelectAsync(int page, DateTime? createdSince, DateTimeOffset? updatedSince, string customId, CancellationToken cancellationToken)](#selectasyncint-page-datetime--createdsince-datetimeoffset--updatedsince-string-customid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>> | Gets asynchronously paged list of subjects |
+| [SelectSingleAsync(int id, CancellationToken cancellationToken)](#selectsingleasyncint-id-cancellationtoken-cancellationtoken) | Task<[FakturoidSubject](#fakturoidsubject-class)> | Selects asynchronously single subject with specified ID. |
+| [UpdateAsync(FakturoidSubject entity, CancellationToken cancellationToken)](#updateasyncfakturoidsubject-entity-cancellationtoken-cancellationtoken) | Task<[FakturoidSubject](#fakturoidsubject-class)> | Updates asynchronously the specified subject. |
 ### Methods
 
-#### CreateAsync(FakturoidSubject entity)
+#### CreateAsync(FakturoidSubject entity, CancellationToken cancellationToken)
 
 Creates asynchronously the specified new subject.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidSubject](#fakturoidsubject-class) | The new subject. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3284,13 +3881,14 @@ Task<int>
 
 ID of newly created subject.
 
-#### DeleteAsync(int id)
+#### DeleteAsync(int id, CancellationToken cancellationToken)
 
 Deletes asynchronously with specified id.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The contact id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3299,13 +3897,14 @@ Task
 
 
 
-#### SearchAsync(string query)
+#### SearchAsync(string query, CancellationToken cancellationToken)
 
 Searches asynchronously all Subjects in Name, Full name, Email, Email copy, Registration number, VAT number and Private note.
 
 | Parameter | Type | Description |
 |---|---|---|
 | query | string | Search string. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3314,7 +3913,7 @@ Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>>
 
 Collection of search results.
 
-#### SearchAsync(int page, string query)
+#### SearchAsync(int page, string query, CancellationToken cancellationToken)
 
 Searches asynchronously all Subjects in Name, Full name, Email, Email copy, Registration number, VAT number and Private note with pagination.
 
@@ -3322,6 +3921,7 @@ Searches asynchronously all Subjects in Name, Full name, Email, Email copy, Regi
 |---|---|---|
 | query | int | Search string. |
 | page | string | The page number. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3330,7 +3930,7 @@ Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>>
 
 Collection of search results.
 
-#### SelectAsync(DateTime? createdSince, DateTimeOffset? updatedSince, string customId)
+#### SelectAsync(DateTime? createdSince, DateTimeOffset? updatedSince, string customId, CancellationToken cancellationToken)
 
 Gets asynchronously list of all subjects.
 
@@ -3339,6 +3939,7 @@ Gets asynchronously list of all subjects.
 | customId | DateTime? | The custom identifier used for filtering. |
 | createdSince | DateTimeOffset? | List only subjects created since certain date. |
 | updatedSince | string | List only subjects updated since certain date. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3347,7 +3948,7 @@ Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidSubject** instances.
 
-#### SelectAsync(int page, DateTime? createdSince, DateTimeOffset? updatedSince, string customId)
+#### SelectAsync(int page, DateTime? createdSince, DateTimeOffset? updatedSince, string customId, CancellationToken cancellationToken)
 
 Gets asynchronously paged list of subjects
 
@@ -3357,6 +3958,7 @@ Gets asynchronously paged list of subjects
 | createdSince | DateTime? | List only subjects created since certain date. |
 | updatedSince | DateTimeOffset? | List only subjects updated since certain date. |
 | customId | string | The custom identifier used for filtering. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3365,13 +3967,14 @@ Task<IEnumerable<[FakturoidSubject](#fakturoidsubject-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidSubject** instances.
 
-#### SelectSingleAsync(int id)
+#### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
 Selects asynchronously single subject with specified ID.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The subject id. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3380,13 +3983,14 @@ Task<[FakturoidSubject](#fakturoidsubject-class)>
 
 Instance of **Altairis.Fakturoid.Client.Models.FakturoidSubject** class.
 
-#### UpdateAsync(FakturoidSubject entity)
+#### UpdateAsync(FakturoidSubject entity, CancellationToken cancellationToken)
 
 Updates asynchronously the specified subject.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidSubject](#fakturoidsubject-class) | The subject to update. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3412,18 +4016,19 @@ Proxy class for working with todo tasks.
 
 | Name | Returns | Summary |
 |---|---|---|
-| [SelectAsync(DateTimeOffset? since)](#selectasyncdatetimeoffset--since) | Task<IEnumerable<[FakturoidTodo](#fakturoidtodo-class)>> | Gets asynchronously list of all current todos. |
-| [SelectAsync(int page, DateTimeOffset? since)](#selectasyncint-page-datetimeoffset--since) | Task<IEnumerable<[FakturoidTodo](#fakturoidtodo-class)>> | Gets asynchronously paged list of current todos |
-| [ToggleCompletion(int id)](#togglecompletionint-id) | Task<[FakturoidTodo](#fakturoidtodo-class)> | Toggles the completion status of a todo task asynchronously. |
+| [SelectAsync(DateTimeOffset? since, CancellationToken cancellationToken)](#selectasyncdatetimeoffset--since-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidTodo](#fakturoidtodo-class)>> | Gets asynchronously list of all current todos. |
+| [SelectAsync(int page, DateTimeOffset? since, CancellationToken cancellationToken)](#selectasyncint-page-datetimeoffset--since-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidTodo](#fakturoidtodo-class)>> | Gets asynchronously paged list of current todos |
+| [ToggleCompletion(int id, CancellationToken cancellationToken)](#togglecompletionint-id-cancellationtoken-cancellationtoken) | Task<[FakturoidTodo](#fakturoidtodo-class)> | Toggles the completion status of a todo task asynchronously. |
 ### Methods
 
-#### SelectAsync(DateTimeOffset? since)
+#### SelectAsync(DateTimeOffset? since, CancellationToken cancellationToken)
 
 Gets asynchronously list of all current todos.
 
 | Parameter | Type | Description |
 |---|---|---|
 | since | DateTimeOffset? | The date since when todos are to be selected. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3432,7 +4037,7 @@ Task<IEnumerable<[FakturoidTodo](#fakturoidtodo-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidTodo** instances.
 
-#### SelectAsync(int page, DateTimeOffset? since)
+#### SelectAsync(int page, DateTimeOffset? since, CancellationToken cancellationToken)
 
 Gets asynchronously paged list of current todos
 
@@ -3440,6 +4045,7 @@ Gets asynchronously paged list of current todos
 |---|---|---|
 | page | int | The page number. |
 | since | DateTimeOffset? | The date since when todos are to be selected. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3448,13 +4054,14 @@ Task<IEnumerable<[FakturoidTodo](#fakturoidtodo-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidTodo** instances.
 
-#### ToggleCompletion(int id)
+#### ToggleCompletion(int id, CancellationToken cancellationToken)
 
 Toggles the completion status of a todo task asynchronously.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The ID of the todo task to toggle. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3480,14 +4087,17 @@ Proxy class for working with users.
 
 | Name | Returns | Summary |
 |---|---|---|
-| [SelectAsync()](#selectasync) | Task<IEnumerable<[FakturoidUser](#fakturoiduser-class)>> | Gets asynchronously list of all users of the account. |
-| [SelectCurrentAsync()](#selectcurrentasync) | Task<[FakturoidUser](#fakturoiduser-class)> | Gets asynchronously the current user, across accounts. |
+| [SelectAsync(CancellationToken cancellationToken)](#selectasynccancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidUser](#fakturoiduser-class)>> | Gets asynchronously list of all users of the account. |
+| [SelectCurrentAsync(CancellationToken cancellationToken)](#selectcurrentasynccancellationtoken-cancellationtoken) | Task<[FakturoidUser](#fakturoiduser-class)> | Gets asynchronously the current user, across accounts. |
 ### Methods
 
-#### SelectAsync()
+#### SelectAsync(CancellationToken cancellationToken)
 
 Gets asynchronously list of all users of the account.
 
+| Parameter | Type | Description |
+|---|---|---|
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3496,10 +4106,13 @@ Task<IEnumerable<[FakturoidUser](#fakturoiduser-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidUser** instances.
 
-#### SelectCurrentAsync()
+#### SelectCurrentAsync(CancellationToken cancellationToken)
 
 Gets asynchronously the current user, across accounts.
 
+| Parameter | Type | Description |
+|---|---|---|
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3525,22 +4138,23 @@ Proxy class for working with webhooks.
 
 | Name | Returns | Summary |
 |---|---|---|
-| [CreateAsync(FakturoidWebhook entity)](#createasyncfakturoidwebhook-entity) | Task<int> | Creates asynchronously new webhook. |
-| [DeleteAsync(int id)](#deleteasyncint-id) | Task | Deletes asynchronously webhook. |
-| [SelectAsync()](#selectasync) | Task<IEnumerable<[FakturoidWebhook](#fakturoidwebhook-class)>> | Gets asynchronously list of all webhooks. |
-| [SelectAsync(int page)](#selectasyncint-page) | Task<IEnumerable<[FakturoidWebhook](#fakturoidwebhook-class)>> | Gets asynchronously paged list of webhooks, paged by 40. |
-| [SelectFailedDeliveriesAsync(Guid failedDeliveriesUuid)](#selectfaileddeliveriesasyncguid-faileddeliveriesuuid) | Task<IEnumerable<[FakturoidWebhookFailedDelivery](#fakturoidwebhookfaileddelivery-class)>> | Gets asynchronously list of failed deliveries of a webhook. |
-| [SelectSingleAsync(int id)](#selectsingleasyncint-id) | Task<[FakturoidWebhook](#fakturoidwebhook-class)> | Gets asynchronously single webhook. |
-| [UpdateAsync(FakturoidWebhook entity)](#updateasyncfakturoidwebhook-entity) | Task<[FakturoidWebhook](#fakturoidwebhook-class)> | Updates asynchronously existing webhook. |
+| [CreateAsync(FakturoidWebhook entity, CancellationToken cancellationToken)](#createasyncfakturoidwebhook-entity-cancellationtoken-cancellationtoken) | Task<int> | Creates asynchronously new webhook. |
+| [DeleteAsync(int id, CancellationToken cancellationToken)](#deleteasyncint-id-cancellationtoken-cancellationtoken) | Task | Deletes asynchronously webhook. |
+| [SelectAsync(CancellationToken cancellationToken)](#selectasynccancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidWebhook](#fakturoidwebhook-class)>> | Gets asynchronously list of all webhooks. |
+| [SelectAsync(int page, CancellationToken cancellationToken)](#selectasyncint-page-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidWebhook](#fakturoidwebhook-class)>> | Gets asynchronously paged list of webhooks, paged by 40. |
+| [SelectFailedDeliveriesAsync(Guid failedDeliveriesUuid, CancellationToken cancellationToken)](#selectfaileddeliveriesasyncguid-faileddeliveriesuuid-cancellationtoken-cancellationtoken) | Task<IEnumerable<[FakturoidWebhookFailedDelivery](#fakturoidwebhookfaileddelivery-class)>> | Gets asynchronously list of failed deliveries of a webhook. |
+| [SelectSingleAsync(int id, CancellationToken cancellationToken)](#selectsingleasyncint-id-cancellationtoken-cancellationtoken) | Task<[FakturoidWebhook](#fakturoidwebhook-class)> | Gets asynchronously single webhook. |
+| [UpdateAsync(FakturoidWebhook entity, CancellationToken cancellationToken)](#updateasyncfakturoidwebhook-entity-cancellationtoken-cancellationtoken) | Task<[FakturoidWebhook](#fakturoidwebhook-class)> | Updates asynchronously existing webhook. |
 ### Methods
 
-#### CreateAsync(FakturoidWebhook entity)
+#### CreateAsync(FakturoidWebhook entity, CancellationToken cancellationToken)
 
 Creates asynchronously new webhook.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidWebhook](#fakturoidwebhook-class) | The webhook to create. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3549,13 +4163,14 @@ Task<int>
 
 The ID of the new webhook.
 
-#### DeleteAsync(int id)
+#### DeleteAsync(int id, CancellationToken cancellationToken)
 
 Deletes asynchronously webhook.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The webhook ID. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3564,10 +4179,13 @@ Task
 
 
 
-#### SelectAsync()
+#### SelectAsync(CancellationToken cancellationToken)
 
 Gets asynchronously list of all webhooks.
 
+| Parameter | Type | Description |
+|---|---|---|
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3576,13 +4194,14 @@ Task<IEnumerable<[FakturoidWebhook](#fakturoidwebhook-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidWebhook** instances.
 
-#### SelectAsync(int page)
+#### SelectAsync(int page, CancellationToken cancellationToken)
 
 Gets asynchronously paged list of webhooks, paged by 40.
 
 | Parameter | Type | Description |
 |---|---|---|
 | page | int | The page number. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3591,13 +4210,14 @@ Task<IEnumerable<[FakturoidWebhook](#fakturoidwebhook-class)>>
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidWebhook** instances.
 
-#### SelectFailedDeliveriesAsync(Guid failedDeliveriesUuid)
+#### SelectFailedDeliveriesAsync(Guid failedDeliveriesUuid, CancellationToken cancellationToken)
 
 Gets asynchronously list of failed deliveries of a webhook.
 
 | Parameter | Type | Description |
 |---|---|---|
 | failedDeliveriesUuid | Guid | The **Altairis.Fakturoid.Client.Models.FakturoidWebhook.FailedDeliveriesUuid** of the webhook. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3606,13 +4226,14 @@ Task<IEnumerable<[FakturoidWebhookFailedDelivery](#fakturoidwebhookfaileddeliver
 
 List of **Altairis.Fakturoid.Client.Models.FakturoidWebhookFailedDelivery** instances.
 
-#### SelectSingleAsync(int id)
+#### SelectSingleAsync(int id, CancellationToken cancellationToken)
 
 Gets asynchronously single webhook.
 
 | Parameter | Type | Description |
 |---|---|---|
 | id | int | The webhook ID. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns
@@ -3621,13 +4242,14 @@ Task<[FakturoidWebhook](#fakturoidwebhook-class)>
 
 The **Altairis.Fakturoid.Client.Models.FakturoidWebhook** instance.
 
-#### UpdateAsync(FakturoidWebhook entity)
+#### UpdateAsync(FakturoidWebhook entity, CancellationToken cancellationToken)
 
 Updates asynchronously existing webhook.
 
 | Parameter | Type | Description |
 |---|---|---|
 | entity | [FakturoidWebhook](#fakturoidwebhook-class) | The webhook to update. Its **Altairis.Fakturoid.Client.Models.FakturoidWebhook.Id** selects the webhook. |
+| cancellationToken | CancellationToken | The cancellation token. |
 
 
 #### Returns

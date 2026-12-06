@@ -60,6 +60,10 @@ internal static class FakturoidJson {
     private static Action<JsonTypeInfo> Modifier(bool forUpdate) => typeInfo => {
         if (typeInfo.Kind != JsonTypeInfoKind.Object) return;
         foreach (var property in typeInfo.Properties) {
+            // Attachments: only entries with DataUrl (uploads) are written; entries read from the API never are, and without uploads the member is null, so omitted.
+            if (property.PropertyType == typeof(List<FakturoidAttachment>) && property.Get is { } getAttachments) {
+                property.Get = obj => getAttachments(obj) is List<FakturoidAttachment> list && list.Any(a => a.DataUrl != null) ? list.Where(a => a.DataUrl != null).ToList() : null;
+            }
             var provider = property.AttributeProvider;
             if (provider == null) continue;
             if (provider.IsDefined(typeof(FakturoidReadOnlyAttribute), true) || (forUpdate && provider.IsDefined(typeof(FakturoidCreateOnlyAttribute), true))) {

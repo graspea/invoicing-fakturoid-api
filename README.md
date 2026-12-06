@@ -3,7 +3,7 @@
 [![NuGet](https://img.shields.io/nuget/v/Graspea.Fakturoid.Client?label=nuget)](https://www.nuget.org/packages/Graspea.Fakturoid.Client)
 [![CI](https://img.shields.io/github/actions/workflow/status/graspea/invoicing-fakturoid-api/ci.yml?branch=master&label=ci)](https://github.com/graspea/invoicing-fakturoid-api/actions/workflows/ci.yml)
 
-Unofficial .NET client for the API v3 of [Fakturoid](https://www.fakturoid.cz), the Czech online invoicing and accounting service. It targets .NET Standard 2.0, so it runs on current .NET and on .NET Framework, its only dependency is System.Text.Json, and every call is asynchronous. This project has no official relation to Fakturoid or its owner, and the original author of the library is not involved in this fork.
+Unofficial .NET client for the API v3 of [Fakturoid](https://www.fakturoid.cz), the Czech online invoicing and accounting service. It targets .NET 10 and .NET Standard 2.0, so it runs on current .NET and on .NET Framework 4.6.2 and later; its only dependency is System.Text.Json (on .NET 10 none, as it is part of the runtime), and every call is asynchronous and cancellable. This project has no official relation to Fakturoid or its owner, and the original author of the library is not involved in this fork.
 
 It is a fork of [Fakturoid-API](https://github.com/ridercz/Fakturoid-API) (the `Altairis.Fakturoid.Client` package) by [Michal A. Valášek](https://github.com/ridercz) of Altairis, maintained by GRASPEA s.r.o. under a new package id. The namespaces and the assembly name are unchanged; see the migration section below.
 
@@ -17,17 +17,18 @@ The types live in `Altairis.Fakturoid.Client` (the context and the exceptions), 
 
 ## Quick start
 
-You need the account name (the slug in `https://app.fakturoid.cz/<slug>/...`) and the Client ID and Client Secret from Settings → User account in Fakturoid. Fakturoid also requires every request to carry a `User-Agent` with your application name and a technical contact, `YourAppName (admin@example.com)`, and rejects requests without it. The library's default carries no contact, so always pass your own.
+You need the account name (the slug in `https://app.fakturoid.cz/<slug>/...`) and the Client ID and Client Secret from Settings → User account in Fakturoid. Fakturoid also requires every request to carry a `User-Agent` with your application name and a technical contact, `YourAppName (admin@example.com)`, and rejects requests without it. The library has no default: `UserAgent` is required, in printable ASCII and of the form `name (contact e-mail)`, and the constructor throws `ArgumentException` without it.
 
 ```csharp
 using Altairis.Fakturoid.Client;
 using Altairis.Fakturoid.Client.Models;
 
-var context = new FakturoidContext(
-	accountName: "your-account",
-	clientId: "your-client-id",
-	clientSecret: "your-client-secret",
-	userAgent: "YourAppName (admin@example.com)");
+var context = new FakturoidContext(new FakturoidContextOptions {
+	AccountName = "your-account",
+	ClientId = "your-client-id",
+	ClientSecret = "your-client-secret",
+	UserAgent = "YourAppName (admin@example.com)",
+});
 
 var account = await context.GetAccountInfoAsync();
 Console.WriteLine($"Connected to {account.Name}");
@@ -37,13 +38,13 @@ foreach (FakturoidSubject subject in await context.Subjects.SelectAsync(page: 1)
 }
 ```
 
-The context gets an OAuth access token on the first call and renews it after two thirds of its lifetime. Each resource has a proxy on the context (`context.Subjects`, `context.Invoices`, ...); see the list of supported endpoints below. The other examples in this README assume the two `using` directives and the `context` of this one, in a current .NET project (implicit usings, top-level `await`).
+The context copies the options, so changing the object later has no effect on it. It gets an OAuth access token on the first call and a new one five minutes before it expires (see Sharing access tokens). Every asynchronous method also takes a `CancellationToken` as its last parameter (see Cancellation and timeouts). Each resource has a proxy on the context (`context.Subjects`, `context.Invoices`, ...); see the list of supported endpoints below. The other examples in this README assume the two `using` directives and the `context` of this one, in a current .NET project (implicit usings, top-level `await`).
 
 ## Authentication
 
 ### Client credentials
 
-Use it for your own account: scripts and your own services. Pass the Client ID and Client Secret from Settings → User account to the constructor, as in the quick start. Fakturoid does not recommend this flow for apps that work with other people's accounts and may revoke access of such an integration.
+Use it for your own account: scripts and your own services. Set the Client ID and Client Secret from Settings → User account in the options, as in the quick start. Fakturoid does not recommend this flow for apps that work with other people's accounts and may revoke access of such an integration.
 
 ### Authorization code flow
 
@@ -55,28 +56,35 @@ const string clientSecret = "your-client-secret";
 const string userAgent = "YourAppName (admin@example.com)";
 const string redirectUri = "https://example.com/fakturoid/callback";
 
+// The settings of one connection. The static methods ignore the account name.
+FakturoidContextOptions Options(string? accountName = null, string? refreshToken = null) => new() {
+	AccountName = accountName,
+	ClientId = clientId,
+	ClientSecret = clientSecret,
+	RefreshToken = refreshToken,
+	UserAgent = userAgent,
+};
+
 // 1. Send the user to this URL. Keep `state` (for example in the session) to compare it on the callback.
 string GetLoginUrl(string state) => FakturoidContext.GetAuthorizationUrl(clientId, redirectUri, state);
 
 // 2. On the redirect URI, after checking `state`, exchange the code within 5 minutes.
 async Task<string> ExchangeCodeAsync(string code) {
-	FakturoidAccessToken token = await FakturoidContext.ExchangeAuthorizationCodeAsync(clientId, clientSecret, code, redirectUri, userAgent);
+	FakturoidAccessToken token = await FakturoidContext.ExchangeAuthorizationCodeAsync(Options(), code, redirectUri);
 	return token.RefreshToken; // store it securely; it is valid until revoked
 }
 
 // 3. Work with the account: the context gets access tokens from the refresh token.
-FakturoidContext Connect(string accountName, string refreshToken) =>
-	new FakturoidContext(accountName, clientId, clientSecret, userAgent, refreshToken: refreshToken);
+FakturoidContext Connect(string accountName, string refreshToken) => new FakturoidContext(Options(accountName, refreshToken));
 ```
 
-`GetAuthorizationUrl` builds the address from `FakturoidContext.AUTHORIZATION_URL`; the token and revoke endpoints are `FakturoidContext.ACCESS_TOKEN_URL` and `FakturoidContext.REVOKE_TOKEN_URL`. `ExchangeAuthorizationCodeAsync` is static, so it takes the `userAgent` (and optionally an `httpClient`) itself. A context created with `refreshToken` uses the authorization code flow; without it, client credentials.
+`GetAuthorizationUrl` builds the address from `FakturoidContext.AUTHORIZATION_URL`; the token and revoke endpoints are `FakturoidContext.ACCESS_TOKEN_URL` and `FakturoidContext.REVOKE_TOKEN_URL`. `ExchangeAuthorizationCodeAsync` and `GetCurrentUserAsync` are static, so they take the options (and optionally an `HttpClient`) themselves. A context whose options have a `RefreshToken` uses the authorization code flow; without it, client credentials. A changed refresh token needs a new context; a rotated Client Secret does not, when you set `ClientSecretProvider` instead of `ClientSecret`: the library calls it before every request.
 
-After the code exchange the account slug is not known yet. Read it from `Users.SelectCurrentAsync()`, which does not depend on the account name of the context, so any non-empty placeholder works there. `Connect` is the function above and `refreshToken` the value that `ExchangeCodeAsync` returned.
+After the code exchange the account slug is not known yet. `FakturoidContext.GetCurrentUserAsync` returns the user and the accounts they can access, and needs no account name; `user.DefaultAccount` is the slug of the user's default account and can be null, so choose from `user.Accounts` when it is. Without a refresh token it returns the API user who owns the client credentials. `Connect` and `Options` are the functions above and `refreshToken` the value that `ExchangeCodeAsync` returned.
 
 ```csharp
-// The accounts the user can access. Any non-empty account name works for the user endpoint.
-var lookup = Connect("placeholder", refreshToken);
-var user = await lookup.Users.SelectCurrentAsync();
+// The accounts the user can access; no account name is needed.
+var user = await FakturoidContext.GetCurrentUserAsync(Options(refreshToken: refreshToken));
 foreach (var userAccount in user.Accounts) {
 	Console.WriteLine($"{userAccount.Slug}: {userAccount.Name}");
 }
@@ -88,29 +96,202 @@ var userContext = Connect(user.Accounts[0].Slug, refreshToken);
 await userContext.RevokeRefreshTokenAsync();
 ```
 
-`RevokeRefreshTokenAsync` throws `InvalidOperationException` on a context without a refresh token. If you need to call an endpoint yourself, `GetAccessTokenAsync()` returns the current access token and its type, renewing it first when needed.
+`RevokeRefreshTokenAsync` throws `InvalidOperationException` on a context without a refresh token. If you need to call an endpoint yourself, `GetAccessTokenAsync()` returns the current access token, its expiry and its type, renewing it first when it expires within five minutes.
+
+### When the connection is revoked
+
+Once the refresh token is gone, because the user removed your app in Fakturoid or you called `RevokeRefreshTokenAsync`, the context can no longer get an access token, and its calls throw `FakturoidInvalidGrantException`, a subclass of `FakturoidException`. `ExchangeAuthorizationCodeAsync` throws it too, for a code that expired or was already used. Retrying does not help: the user has to connect again.
+
+```csharp
+try {
+	await userContext.Invoices.SelectAsync(page: 1);
+} catch (FakturoidInvalidGrantException) {
+	// Mark the connection as disconnected and ask the user to connect again.
+} catch (FakturoidException ex) when (ex.ErrorCode == "invalid_client") {
+	// The Client ID or Client Secret is wrong, deleted or regenerated.
+}
+```
+
+A call made with an access token that Fakturoid has already deleted gets HTTP 401; the context then drops that token and requests a new one at once, so that call ends with `FakturoidInvalidGrantException` too. Wrong application credentials are not this exception but a `FakturoidException` with `ErrorCode` `invalid_client`, because they affect every connection at once. With client credentials there is no grant besides the credentials themselves, so deleted or regenerated credentials show as `invalid_client` as well.
 
 ## HttpClient and lifetime
 
-Keep a context for as long as you work with the account: it holds the access token, and every new context requests a new one on its first call. Without the `httpClient` argument the context creates one `HttpClient` and uses it for its whole lifetime.
+Create one context per Fakturoid connection: one per account with client credentials, one per connected user and account with the authorization code flow. A context is cheap. It owns no connection pool and no access token (see Sharing access tokens below), it cannot be changed after construction, and any number of threads can use it at once. Keep it as long as you like, or create one per request or job.
 
-If you pass `httpClient`, give every context its own instance that has not sent a request yet. The constructor sets the client's `BaseAddress` to the account's API URL and adds `User-Agent` and `Accept: application/json` to its `DefaultRequestHeaders`, so do not set these yourself or share the instance with another context. Per request the library sets only the `Authorization` header, on the request message and never on the client, plus the JSON content type of request bodies. Token requests go through the same client with their own Basic authorization.
+By default all contexts send their requests through one transport that the library creates once per process:
 
-`IHttpClientFactory.CreateClient` returns a new `HttpClient` on every call while the factory pools the handlers behind them, so it fits, for example with one context per connected account. A client kept by a long-lived context keeps its handler too, so the factory's handler rotation does not apply to it. Outside ASP.NET Core, `AddHttpClient` comes from the `Microsoft.Extensions.Http` package (`services` is your `IServiceCollection`):
+* On .NET 10 and later it is a `SocketsHttpHandler` that retires its connections after `ConnectionLifetime` (5 minutes by default), so a long-running process follows a changed DNS record.
+* On .NET Framework and on .NET 8 and 9 (the .NET Standard 2.0 build) the library replaces its `HttpClientHandler` at the same interval for the same reason, and disposes the old one only after its requests finish.
+* Cookies are off, so nothing a response sets for one account travels with the request of another.
+* It does not follow redirects: a 3xx answer throws `FakturoidException`, so the access token never goes to another address.
+* `ConnectionLifetime` and `MaxConnectionsPerServer` belong to this one transport. The first context or static call of the process that uses it sets them, and a later one with other values throws `ArgumentException`; set them the same way everywhere, or leave them at their defaults.
+
+For most applications, servers included, this default is all you need: pass no transport.
+
+### Why the library never sets up a client per tenant
+
+`HttpClient` is safe for concurrent requests, but not for changing its `DefaultRequestHeaders`, `BaseAddress` or `Timeout` while requests run. Taking a shared client, setting it up for one tenant and handing it on would sooner or later send one tenant's `Authorization` with another tenant's request. The library therefore puts everything that belongs to one connection on each request message: the `Authorization` header, read from the token store right before each attempt, the account in the absolute request URL, `User-Agent` and `Accept`. It never writes to an `HttpClient` you give it and never touches its handler, so one client can serve every tenant at the same time and needs no setup. The requests keep the default HTTP version, 1.1: the client's `DefaultRequestVersion` does not apply to them, and a handler of yours may change the version of a request.
+
+There is nothing to hand back either. `HttpClient` is not a pooled object: `IHttpClientFactory` pools the handlers, which hold the connections, and `CreateClient` returns a new lightweight `HttpClient` over one of them on every call. Use it for one operation and drop it; disposing it leaves the pooled connections open.
+
+### Your own transport
+
+Pass a transport to the constructor when you need control over the handler, for example a proxy, logging or a test handler. The context uses it for its API calls and for its token requests. Switch cookies (`UseCookies = false`) and automatic redirects (`AllowAutoRedirect = false`) off on a handler you supply, as the default transport does: the contexts of all tenants share it.
+
+| Constructor | How the library uses the transport | How long the context may live |
+|---|---|---|
+| `new FakturoidContext(options)` | the shared transport described above | any time, a singleton too |
+| `new FakturoidContext(() => factory.CreateClient("fakturoid"), options)` | calls the delegate once per operation (an API call with its retries and its token request) and then drops the client | any time, a singleton too: the factory keeps rotating its handlers |
+| `new FakturoidContext(httpClient, options)` | sends every request through that client; you own and dispose it | as long as the client may live. A client from `IHttpClientFactory` keeps the handler it was created with, so neither the client nor the context should outlive the factory's handler lifetime (two minutes by default) |
+| `new FakturoidContext(handler, options)` | wraps the handler in its own `HttpClient` and never disposes the handler | as long as the handler lives; dispose the context when you are done |
+
+All contexts on one transport share its connections, so the limit on connections per server applies to all tenants together. On current .NET the default transport allows 20 (`MaxConnectionsPerServer`) per connection pool; where the library replaces the pool after `ConnectionLifetime` (the netstandard2.0 assembly on .NET 8 and 9), the old pool drains while the new one opens connections, so the total can briefly exceed the limit. On .NET Framework the limit is `ServicePointManager.DefaultConnectionLimit` (2 outside ASP.NET), which the library leaves to your application unless you set `MaxConnectionsPerServer`. There a value you set applies to the API host for the whole process, also to other code that calls that host.
+
+With `IHttpClientFactory` (ASP.NET Core, or the `Microsoft.Extensions.Http` package) use the delegate form:
 
 ```csharp
 using Microsoft.Extensions.DependencyInjection;
 
-// Configure the handler, timeout or logging here, but not BaseAddress or default headers.
-services.AddHttpClient("fakturoid", client => client.Timeout = TimeSpan.FromSeconds(30));
+// Configure the handler, a proxy or logging here. Leave BaseAddress and the default headers unset: requests use absolute
+// URLs and set their own headers. Add no resilience handler unless MaxRetries is 0: two retry layers multiply the attempts.
+services.AddHttpClient("fakturoid")
+	.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false })
+	.RedactLoggedHeaders(new[] { "Authorization" }); // keeps the bearer tokens out of the factory's logs
 
-// Later, one context per account:
+// Later, one context per connection, kept as long as you like:
 FakturoidContext CreateContext(IHttpClientFactory factory, string accountName, string refreshToken) =>
-	new FakturoidContext(accountName, "your-client-id", "your-client-secret",
-		userAgent: "YourAppName (admin@example.com)",
-		httpClient: factory.CreateClient("fakturoid"),
-		refreshToken: refreshToken);
+	new FakturoidContext(() => factory.CreateClient("fakturoid"), new FakturoidContextOptions {
+		AccountName = accountName,
+		ClientId = "your-client-id",
+		ClientSecret = "your-client-secret",
+		RefreshToken = refreshToken,
+		UserAgent = "YourAppName (admin@example.com)",
+	});
 ```
+
+## Sharing access tokens
+
+Every API request carries an OAuth access token. Fakturoid issues it for the credentials of a connection (the Client ID and Client Secret, plus the refresh token in the authorization code flow), and it is valid for two hours. The library looks after the token:
+
+* It requests a token when there is none, and a new one five minutes before the current one expires.
+* Concurrent calls in one process that need a token for the same credentials wait for a single token request instead of each making their own.
+* When the API answers HTTP 401, it drops that token, gets a new one and sends the request once more.
+
+Where the tokens are kept is up to you, through `IFakturoidAccessTokenCache`:
+
+* Without it, the library keeps the tokens in memory, shared by all contexts of the process. There is one token per set of credentials, whatever the account: a token belongs to the API user and serves all of the user's accounts.
+* With it, the library keeps no copy of its own. Before every attempt it reads the token from your implementation (`GetAsync`), stores each new token there (`SetAsync`) and removes a refused one (`RemoveAsync`). Your implementation alone decides how and where the tokens live: in memory, in a database, in Redis, or in memory in front of one of them. Use it when your application runs in several processes, so that they share the tokens instead of each requesting its own.
+
+Because `GetAsync` runs before every request, a store across the network costs one round trip per Fakturoid call; keep a memory layer in front of it. This implementation keeps the tokens in `IMemoryCache` in front of a SQL Server table, through ADO.NET: only `System.Data.Common` types, with the connection supplied by your application as a `Func<DbConnection>`, so no provider package is needed beyond the one your application already uses.
+
+```sql
+CREATE TABLE FakturoidTokens (
+	CacheKey nvarchar(100) NOT NULL PRIMARY KEY,
+	AccessToken nvarchar(2000) NOT NULL,
+	TokenType nvarchar(32) NOT NULL,
+	ExpiresAt datetimeoffset NOT NULL
+);
+```
+
+```csharp
+using System.Data.Common;
+using Microsoft.Extensions.Caching.Memory;
+
+sealed class DatabaseTokenCache(IMemoryCache memory, Func<DbConnection> createConnection) : IFakturoidAccessTokenCache {
+	public async Task<FakturoidCachedAccessToken?> GetAsync(string key, CancellationToken cancellationToken) {
+		if (memory.TryGetValue(key, out FakturoidCachedAccessToken? cached)) return cached;
+		await using var connection = createConnection();
+		await connection.OpenAsync(cancellationToken);
+		await using var command = Command(connection,
+			"SELECT AccessToken, TokenType, ExpiresAt FROM FakturoidTokens WHERE CacheKey = @key AND ExpiresAt > SYSDATETIMEOFFSET()",
+			("@key", key));
+		await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+		if (!await reader.ReadAsync(cancellationToken)) return null;
+		var token = new FakturoidCachedAccessToken {
+			AccessToken = reader.GetString(0),
+			TokenType = reader.GetString(1),
+			ExpiresAt = reader.GetFieldValue<DateTimeOffset>(2),
+		};
+		memory.Set(key, token, token.ExpiresAt);
+		return token;
+	}
+
+	public async Task SetAsync(string key, FakturoidCachedAccessToken token, CancellationToken cancellationToken) {
+		await using var connection = createConnection();
+		await connection.OpenAsync(cancellationToken);
+		await using var command = Command(connection,
+			"""
+			MERGE FakturoidTokens WITH (HOLDLOCK) AS t
+			USING (SELECT @key AS CacheKey) AS s ON t.CacheKey = s.CacheKey
+			WHEN MATCHED THEN UPDATE SET AccessToken = @accessToken, TokenType = @tokenType, ExpiresAt = @expiresAt
+			WHEN NOT MATCHED THEN INSERT (CacheKey, AccessToken, TokenType, ExpiresAt) VALUES (@key, @accessToken, @tokenType, @expiresAt);
+			""",
+			("@key", key), ("@accessToken", token.AccessToken), ("@tokenType", token.TokenType), ("@expiresAt", token.ExpiresAt));
+		await command.ExecuteNonQueryAsync(cancellationToken);
+		memory.Set(key, token, token.ExpiresAt);
+	}
+
+	// One statement removes the row only while it still holds the refused token, so a newer token stays.
+	public async Task RemoveAsync(string key, string accessToken, CancellationToken cancellationToken) {
+		if (memory.TryGetValue(key, out FakturoidCachedAccessToken? cached) && cached!.AccessToken == accessToken) memory.Remove(key);
+		await using var connection = createConnection();
+		await connection.OpenAsync(cancellationToken);
+		await using var command = Command(connection,
+			"DELETE FROM FakturoidTokens WHERE CacheKey = @key AND AccessToken = @accessToken",
+			("@key", key), ("@accessToken", accessToken));
+		await command.ExecuteNonQueryAsync(cancellationToken);
+	}
+
+	static DbCommand Command(DbConnection connection, string sql, params (string Name, object Value)[] parameters) {
+		var command = connection.CreateCommand();
+		command.CommandText = sql;
+		foreach (var (name, value) in parameters) {
+			var parameter = command.CreateParameter();
+			parameter.ParameterName = name;
+			parameter.Value = value;
+			command.Parameters.Add(parameter);
+		}
+		return command;
+	}
+}
+```
+
+The table is the source of truth; the memory layer is a copy. When a race removes a newer token from the memory layer, it costs only a database read, because the next `GetAsync` finds the newer token in the table. Redis does the same with a compare-and-delete script.
+
+Register it as a singleton and set it as `AccessTokenCache` in the options of every context and of `GetCurrentUserAsync`:
+
+```csharp
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
+
+services.AddMemoryCache();
+// SqlConnection comes from Microsoft.Data.SqlClient, a dependency of your application, not of this library.
+services.AddSingleton<IFakturoidAccessTokenCache>(provider => new DatabaseTokenCache(
+	provider.GetRequiredService<IMemoryCache>(), () => new SqlConnection("your-connection-string")));
+
+// Later, one context per connection, with the "fakturoid" client from HttpClient and lifetime above:
+FakturoidContext CreateSharingContext(IServiceProvider provider, string accountName, string refreshToken) {
+	var factory = provider.GetRequiredService<IHttpClientFactory>();
+	return new FakturoidContext(() => factory.CreateClient("fakturoid"), new FakturoidContextOptions {
+		AccountName = accountName,
+		ClientId = "your-client-id",
+		ClientSecret = "your-client-secret",
+		RefreshToken = refreshToken,
+		UserAgent = "YourAppName (admin@example.com)",
+		AccessTokenCache = provider.GetRequiredService<IFakturoidAccessTokenCache>(),
+	});
+}
+```
+
+* The keys are opaque, fixed-length ASCII strings (83 characters: `fakturoid:token:`, the flow `cc` or `rt`, a colon and 64 hex digits; size the column for at least that) with no secret in clear: the Client Secret and the refresh token enter them only through an HMAC. A key never contains the account name.
+* The values are bearer tokens valid for up to two hours. Protect the store as you protect the refresh tokens, for example by encrypting the values in a shared database or Redis.
+* `ExpiresAt` is the expiry the server reported (UTC). Use it as the absolute expiration of the entry; the library asks for a new token five minutes before it.
+* `RemoveAsync` gets the refused access token. Remove the entry only while it still holds that token, so that a newer token stored by another process stays. The sample does it in one statement, `DELETE FROM FakturoidTokens WHERE CacheKey = @key AND AccessToken = @accessToken`. A store without a compare-and-delete (`IDistributedCache`, a plain Redis `DEL`) can remove a newer token between your check and your delete; give it an atomic primitive, for example a Lua script in Redis.
+* Every method gets the cancellation token of the call; pass it on.
+* The cache is an optimization. When a method throws, the library works as without a cache, except that a cancellation of the call still cancels it: it keeps the token it has just obtained in memory and uses it while your implementation returns none, so a broken cache costs one token request, not one per call. The library reports the failure on its event source by the exception type only (see Diagnostics); log the details in your implementation.
+* The single token request per set of credentials holds within one process: processes that miss the token at the same moment may each request one, and the token stored last wins.
+* `RevokeRefreshTokenAsync` removes the entry too.
 
 ## Common tasks
 
@@ -217,6 +398,14 @@ var withAttachmentId = await context.Invoices.CreateAsync(new FakturoidInvoice {
 
 `context.Invoices.DownloadAttachment(invoiceId, attachmentId)` and `context.Expenses.DownloadAttachmentAsync(expenseId, attachmentId)` return the file, or `null` when the server answers 204.
 
+Each download also has an overload that writes into a `Stream` of yours instead of returning the bytes, so a large file is never held in memory: `DownloadPdfAsync(invoiceId, stream)`, `DownloadAttachment(invoiceId, attachmentId, stream)`, `Expenses.DownloadAttachmentAsync(expenseId, attachmentId, stream)` and `InboxFiles.DownloadAsync(inboxFileId, stream)`. They return `false` for 204. Once the content begins to arrive the download is not retried. `OperationTimeout` covers the whole download, including the copy into your stream, and the writes to your stream get the token of the call; a single stalled read of the server is still bounded by `AttemptTimeout`. The stream is written to, never disposed.
+
+```csharp
+await using (var file = File.Create("invoice.pdf")) {
+	if (!await context.Invoices.DownloadPdfAsync(invoiceId, file)) Console.WriteLine("The PDF is not ready yet.");
+}
+```
+
 ### Listing, paging and search
 
 Every listing of a paged endpoint has two overloads. Without `page` it requests page after page (40 records each) until an empty one and returns them all; with `page` (1-based) it returns one page. Each page is one request and counts towards the rate limit, and a record changed while the pages are read can appear twice.
@@ -251,7 +440,7 @@ var webhookId = await context.Webhooks.CreateAsync(new FakturoidWebhook {
 
 // In your endpoint: check the header, parse the body and answer 2xx within 30 seconds.
 void HandleWebhook(string authorizationHeader, string requestBody) {
-	if (authorizationHeader != "Bearer your-random-secret") throw new UnauthorizedAccessException();
+	if (!FakturoidWebhookPayload.VerifyAuthorizationHeader(authorizationHeader, "Bearer your-random-secret")) throw new UnauthorizedAccessException();
 
 	var payload = FakturoidWebhookPayload.Parse(requestBody);
 	if (payload.EventName == FakturoidWebhookEvents.InvoicePaid) {
@@ -262,7 +451,7 @@ void HandleWebhook(string authorizationHeader, string requestBody) {
 }
 ```
 
-Failed deliveries are retried, so deduplicate by the `Idempotency-Key` header of the request. Deliveries that failed every retry are listed by `context.Webhooks.SelectFailedDeliveriesAsync(uuid)`, where `uuid` is the webhook's `FailedDeliveriesUuid`.
+`VerifyAuthorizationHeader` compares the whole value, `Bearer` included, character for character and in constant time, so the time it takes does not reveal how close a guess was. Failed deliveries are retried, so deduplicate by the `Idempotency-Key` header of the request. Deliveries that failed every retry are listed by `context.Webhooks.SelectFailedDeliveriesAsync(uuid)`, where `uuid` is the webhook's `FailedDeliveriesUuid`.
 
 ### Inventory
 
@@ -313,11 +502,11 @@ Scanned receipts go to `context.InboxFiles.CreateAsync` (a `FakturoidInboxFile` 
 
 The models mirror the API attributes (`PascalCase` in C#, `snake_case` in JSON). When the library sends a model:
 
-* `null` means "not sent". The writable value-type members are nullable (`bool?`, `int?`, `decimal?`, `DateTime?`), so an unset member takes the server default on create and keeps the stored value on update. A member cannot be set to JSON `null` through the models; an empty list is sent as `[]` (except `Attachments`, which is not sent when empty).
+* `null` means "not sent". The writable value-type members are nullable (`bool?`, `int?`, `decimal?`, `DateTime?`), so an unset member takes the server default on create and keeps the stored value on update. A member cannot be set to JSON `null` through the models; an empty list is sent as `[]` (except `Attachments`, see below).
 * Read-only members (`Id`, `CreatedAt`, `UpdatedAt`, totals, `Status`, URLs, ...) are never sent. Create-only members are sent by `CreateAsync` only: invoice `DocumentType`, `NumberFormatId` and `BankAccountId`, inventory item `Quantity`, inventory move `Direction`.
 * `UpdateAsync` sends a PATCH with every non-null writable member; nothing tracks which members you changed. `Id` only selects the record. To change one attribute, send a new object with `Id` and that attribute; an object read from the API sends all its writable values back.
 * Lines: a line without `Id` is added, a line with `Id` is changed, and a line with `Id` and `Destroy = true` is removed. Send the `Id` of an existing line, or Fakturoid adds the line again.
-* Attachments: the list is sent only when at least one entry carries `DataUrl`, and then the whole list goes out; entries read from the API are sent as empty objects. To add a file to an existing invoice or expense, send a new list with only the new attachment; do not append to the list of a fetched object.
+* Attachments: only the entries that carry `DataUrl` are sent, each as `data_url` and, when set, `filename`. Entries read from the API (which have no `DataUrl`) are never sent, and when no entry carries `DataUrl` the `attachments` member is left out. A fetched invoice or expense can therefore be sent back with its list unchanged or with new attachments added to it: only the new ones are sent. On update, Fakturoid adds the uploaded files to the attachments the document already has; it does not replace them.
 
 ```csharp
 // Sends {"email":"accounts@example.com"}; the other attributes of the subject stay as they are.
@@ -342,49 +531,129 @@ await context.Invoices.UpdateAsync(new FakturoidInvoice {
 
 ## Errors and rate limits
 
-Every unsuccessful response throws `FakturoidException`, also when a token request fails (for example a wrong client secret or a revoked refresh token). It carries:
+Every unsuccessful response throws `FakturoidException`, also when a token request fails (for example a wrong client secret). It carries:
 
-* `Response`, the `HttpResponseMessage`, with the status code in `Response.StatusCode`, and `ResponseBody`, the raw body;
+* `StatusCode`, `ResponseHeaders` (a copy of the response and content headers, keyed case-insensitively) and `ResponseBody`, the raw body; the response itself is disposed before the exception is thrown;
 * `Errors`, the validation errors as attribute and message pairs (`KeyValuePair<string, string>`), filled whenever the body has an `errors` object (typically with 422) and never null;
 * `ErrorCode` and `ErrorDescription`, from bodies such as `{ "error": "forbidden", "error_description": "..." }` (for example 403 for a locked document or an invoice that is already paid);
 * `Message`, the status code followed by the server's description when there is one.
 
-HTTP 429 throws `FakturoidRateLimitException`, a subclass with the rate-limit state of that response: `RateLimit`, `PolicyQuantity` and `PolicyInterval` (the quota per window), `RemainingQuantity`, and `RemainingInterval` (seconds until the window resets). `context.RateLimit` holds the same state from the most recent response that carried the headers, or `null` before one did. Fakturoid answers 503 during maintenance (and some search endpoints when they are busy), and 402 when the account is blocked because of an overdue invoice from Fakturoid. Network failures and timeouts are not wrapped (`HttpRequestException`, `TaskCanceledException`), and invalid arguments, such as an id parameter below 1, throw `ArgumentException` or its subclasses before any request. `UpdateAsync` does not check the `Id` of the object you pass (webhooks excepted), so an object without `Id` is sent to `.../0.json`.
+HTTP 429 throws `FakturoidRateLimitException`, a subclass with the rate-limit state of that response: `RetryAfter` (the wait the server asked for: `Retry-After`, else the reset time of the window), `RateLimit`, `PolicyQuantity` and `PolicyInterval` (the quota per window), `RemainingQuantity`, and `RemainingInterval` (seconds until the window resets). `context.RateLimit` holds the same state from the most recent response that carried the headers, or `null` before one did. A token request rejected with `invalid_grant` (a revoked refresh token, an expired or used authorization code) throws `FakturoidInvalidGrantException`, the other subclass; see When the connection is revoked under Authentication. Fakturoid answers 503 during maintenance (and some search endpoints when they are busy), and 402 when the account is blocked because of an overdue invoice from Fakturoid. A failure without a response throws `HttpRequestException` (or `IOException`) as it is, a timeout `TimeoutException` (see Cancellation and timeouts), and invalid arguments, such as an id parameter below 1, throw `ArgumentException` or its subclasses before any request. Every `UpdateAsync` checks the object it is given the same way: `null` throws `ArgumentNullException`, and an `Id` below 1 (also an object created without `Id`, which has 0) throws `ArgumentOutOfRangeException`.
 
 ```csharp
 try {
 	await context.Invoices.LockAsync(invoiceId);
 } catch (FakturoidRateLimitException ex) {
-	Console.WriteLine($"Rate limit reached, retry in {ex.RemainingInterval} s");
+	Console.WriteLine($"Rate limit reached, retry in {ex.RetryAfter}");
 } catch (FakturoidException ex) {
 	Console.WriteLine($"{ex.Message} ({ex.ErrorCode})");
 	foreach (var error in ex.Errors) Console.WriteLine($"  {error.Key}: {error.Value}");
 }
 ```
 
-The library never retries or waits by itself. Retry 429 after `RemainingInterval` and 503 with a growing delay, for example:
+### Retries
+
+The library sends a request again by itself, up to `MaxRetries` times (3 by default; 0 sends each request once):
+
+| Outcome | GET, PUT, DELETE | POST, PATCH |
+|---|---|---|
+| 429 | retried | retried |
+| 408, 500, 502, 503, 504, no response, `AttemptTimeout` | retried | retried only with `AllowWriteRetries` |
+| 401 | resent once with a new access token, not counted as a retry | the same |
+| anything else | thrown | thrown |
+
+Before a retry it waits: what `Retry-After` says, on 429 without it until the rate-limit window resets (`X-RateLimit`), otherwise `RetryBaseDelay` (1 second) doubled with every retry, with random jitter, at most `MaxRetryDelay` (60 seconds). When the server asks for a longer wait than `MaxRetryDelay`, or than the rest of `OperationTimeout`, the call throws at once; for 429 `RetryAfter` then says how long to wait. A 429 or 401 means the server did not apply the request, which is why every method is retried after them. The token request follows the table of the call that needs it: for a GET, PUT or DELETE it is retried after a 5xx or a timeout, for a POST or PATCH only with `AllowWriteRetries`.
+
+A retried write the server had already applied is applied twice, for example as a second invoice. `AllowWriteRetries` is off by default, and it is a setting of the options, copied when the context is created. Switch it on only for writes that are safe to repeat; a host that wants both uses two contexts, which share the transport and the access tokens:
 
 ```csharp
-static async Task<T> WithRetryAsync<T>(Func<Task<T>> call, int maxAttempts = 5) {
-	for (var attempt = 1; ; attempt++) {
-		try {
-			return await call();
-		} catch (FakturoidRateLimitException ex) when (attempt < maxAttempts) {
-			await Task.Delay(TimeSpan.FromSeconds(ex.RemainingInterval ?? 60));
-		} catch (FakturoidException ex) when (attempt < maxAttempts && (int?)ex.Response?.StatusCode == 503) {
-			await Task.Delay(TimeSpan.FromSeconds(10 * attempt));
-		}
-	}
-}
+var credentials = new FakturoidContextOptions {
+	AccountName = "your-account",
+	ClientId = "your-client-id",
+	ClientSecret = "your-client-secret",
+	RefreshToken = "your-refresh-token",
+	UserAgent = "YourAppName (admin@example.com)",
+};
+var context = new FakturoidContext(credentials);
 
-var page = await WithRetryAsync(() => context.Invoices.SelectAsync(page: 1));
+var retryingContext = new FakturoidContext(new FakturoidContextOptions {
+	AccountName = credentials.AccountName,
+	ClientId = credentials.ClientId,
+	ClientSecret = credentials.ClientSecret,
+	RefreshToken = credentials.RefreshToken,
+	UserAgent = credentials.UserAgent,
+	AllowWriteRetries = true,
+});
+await retryingContext.Invoices.LockAsync(invoiceId); // safe to repeat
 ```
 
-Do not retry a create blindly after a timeout or a 5xx other than 503: the record may exist already. Give records a `CustomId` and look them up before you create them again.
+Keep one retry layer. With a resilience handler on your `HttpClient`, set `MaxRetries = 0` in the options of the contexts that use it, and keep the handler off POST and PATCH; two layers multiply the attempts. A resend by your handler carries the access token the library attached, which had at least five minutes left when it was attached; when the server refuses such a resend with 401, the library resends once more with a new token.
+
+```csharp
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http.Resilience;
+
+services.AddHttpClient("fakturoid-resilient")
+	.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false, AllowAutoRedirect = false })
+	.RedactLoggedHeaders(new[] { "Authorization" })
+	.AddStandardResilienceHandler(o => o.Retry.DisableForUnsafeHttpMethods());
+```
+
+Do not retry a create blindly after a timeout or a 5xx: the record may exist already. Give records a `CustomId` and look them up before you create them again.
+
+## Cancellation and timeouts
+
+Every asynchronous method takes a `CancellationToken` as its last, optional parameter. Cancelling it ends the call at once, also during a token request, a wait before a retry or a download, with `OperationCanceledException` whose `CancellationToken` is yours; a token cancelled before the call sends nothing. The library passes a token of the call to `IFakturoidAccessTokenCache` too.
+
+Two settings of the options bound a call:
+
+* `AttemptTimeout` (30 seconds): one request, a token request or one attempt of an API call, with its body; for a download, the time to the response headers and the longest pause of the body. A timed-out attempt is retried like a failure without a response.
+* `OperationTimeout` (100 seconds): the whole call, with its token request, retries and waits. A download is covered whole, including the copy into your stream; raise it (or set `Timeout.InfiniteTimeSpan`) for large files.
+
+When one runs out the call throws `TimeoutException`, whose message names it. `Timeout.InfiniteTimeSpan` turns either off. An `HttpClient` you supply keeps its own `Timeout` (100 seconds unless you changed it), which the library never changes; the shortest deadline wins, and when the client's runs out first the `TimeoutException` says so.
+
+```csharp
+using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+try {
+	var subject = await context.Subjects.SelectSingleAsync(subjectId, cancellation.Token);
+} catch (TimeoutException) {
+	// Fakturoid did not answer in time, also after the retries.
+} catch (OperationCanceledException) when (cancellation.IsCancellationRequested) {
+	// Your own token: here, the ten seconds above ran out.
+}
+```
+
+## Diagnostics
+
+The library writes events to the `EventSource` named `Graspea-Fakturoid-Client`, which an `EventListener`, `dotnet-trace` or PerfView can read; there is no dependency on a logging package.
+
+| Event | Level | Payload |
+|---|---|---|
+| `RequestStart`, `RequestStop` | Verbose | method, path, attempt; status and elapsed milliseconds on stop |
+| `RequestRetry` | Informational | method, path, attempt, reason (status code or exception type), wait in milliseconds |
+| `RequestFailed` | Warning | method, path, attempts, reason; once per call that finally failed, never for a call you cancelled |
+| `TokenAcquired`, `TokenRefused`, `TokenCacheFailed` | Informational | the flow and source of a token and its seconds to expiry; the path of a refused one; the cache method and exception type |
+
+Paths have no query string. No event carries a header, a body, a token, a secret or a cache key.
+
+```csharp
+using System.Diagnostics.Tracing;
+
+sealed class FakturoidEvents : EventListener {
+	protected override void OnEventSourceCreated(EventSource source) {
+		if (source.Name == "Graspea-Fakturoid-Client") EnableEvents(source, EventLevel.Informational);
+	}
+
+	protected override void OnEventWritten(EventWrittenEventArgs e) =>
+		Console.WriteLine($"{e.Level} {e.EventName}: {(e.Payload == null ? "" : string.Join(", ", e.Payload))}");
+}
+```
+
+Create one instance at startup and keep it, `var fakturoidEvents = new FakturoidEvents();`: a listener receives events until it is disposed.
 
 ## What is supported
 
-Authentication: client credentials and the authorization code flow, including refresh and revoke. Endpoints of Fakturoid API v3, by context member:
+Authentication: client credentials and the authorization code flow, including refresh and revoke, the user and their accounts without an account name (`GetCurrentUserAsync`), `FakturoidInvalidGrantException` for a revoked connection, and access tokens shared between contexts and processes (`IFakturoidAccessTokenCache`). Endpoints of Fakturoid API v3, by context member:
 
 | Resource | Member of `FakturoidContext` | Operations |
 | --- | --- | --- |
@@ -407,25 +676,29 @@ Authentication: client credentials and the authorization code flow, including re
 | Todos | `Todos` | `SelectAsync`, `ToggleCompletion` |
 | Webhooks | `Webhooks` | `SelectAsync`, `SelectSingleAsync`, `CreateAsync`, `UpdateAsync`, `DeleteAsync`, `SelectFailedDeliveriesAsync` |
 
-Also: parsing of webhook deliveries (`FakturoidWebhookPayload`, event names in `FakturoidWebhookEvents`) and the rate-limit state (`FakturoidContext.RateLimit`, `FakturoidRateLimitException`). The invoice model has the EET 2.0 fields (`Eet`, `EetStore`, `EetCashRegister`, read-only `EetRecords`); they carry the data the API returns, and the library implements no EET logic of its own.
+Also: parsing of webhook deliveries (`FakturoidWebhookPayload`, event names in `FakturoidWebhookEvents`), the constant-time check of their Authorization header (`FakturoidWebhookPayload.VerifyAuthorizationHeader`) and the rate-limit state (`FakturoidContext.RateLimit`, `FakturoidRateLimitException`). The invoice model has the EET 2.0 fields (`Eet`, `EetStore`, `EetCashRegister`, read-only `EetRecords`); they carry the data the API returns, and the library implements no EET logic of its own.
 
 ## Migrating from Altairis.Fakturoid.Client 3.x
 
 Compared with `Altairis.Fakturoid.Client` 3.1.0, the latest release of the original package:
 
 * **Package.** Replace the package `Altairis.Fakturoid.Client` with `Graspea.Fakturoid.Client` and do not reference both. The namespaces and the assembly name are unchanged, so `using` directives need no edit.
-* **Rebuild.** The constructor of `FakturoidContext`, `Invoices.SearchAsync` and `Events.SelectAsync(page, ...)` gained optional parameters. That is source compatible but binary breaking, so rebuild everything that calls the library.
+* **Options.** A context is built from `FakturoidContextOptions` (account name, Client ID, Client Secret or `ClientSecretProvider`, refresh token, `UserAgent`, token cache, base address, timeouts, retries) and one of four constructors: options only, or with an `HttpClient`, an `HttpMessageHandler` or a `Func<HttpClient>`. The string constructor is gone, and so is the context's `ClientSecret` getter. `ExchangeAuthorizationCodeAsync` and `GetCurrentUserAsync` take the options too. The context implements `IDisposable`; only a context over a handler holds something to dispose.
+* **Rebuild.** Every asynchronous method gained a last, optional `CancellationToken cancellationToken`, and `Invoices.SearchAsync` and `Events.SelectAsync(page, ...)` gained optional parameters. That is source compatible for callers but binary breaking, so rebuild everything that calls the library; a class that derives from a proxy, and a delegate bound to an old signature, need the new parameter.
+* **Target frameworks.** .NET 10 and .NET Standard 2.0 (.NET Framework 4.6.2 and later, .NET 8 and 9).
 * **Dependencies.** Newtonsoft.Json and Microsoft.AspNet.WebApi.Client are no longer used; System.Text.Json is the only dependency. The public `MimeTypes` class is gone.
 * **Renamed and moved.** `RecurringGenerator` is now `FakturoidRecurringGenerator`. `Invoices.CreatePaymentAsync` and `Invoices.DeleteInvoicePaymentAsync` moved to `context.InvoicePayments` as `CreateAsync` and `DeleteAsync`.
 * **Nullable members.** Value-type members of 13 models became nullable (`bool?`, `int?`, `decimal?`, `DateTime?`): the writable ones, which are now omitted from the request unless set, and read-only ones the API can return empty, such as invoice `PaidOn`, `SentAt` and `LockedAt`. Reading them needs `.Value`, `??` or a null check.
 * **Defaults are no longer sent.** Members that 3.1.0 always sent with a default are now sent only when set: payment `Amount`, `MarkDocumentAsPaid`, `SendThankYouEmail` and `PaidOn` (3.1.0 filled in `DateTime.Today`); subject settings such as `HasDeliveryAddress`, `AresUpdate` and `SuggestionEnabled`; invoice `ClientHasDeliveryAddress`. So `new FakturoidInvoicePayment { PaidOn = d }` now sends only `paid_on`, and Fakturoid records the remaining amount and marks the document paid; 3.1.0 also sent `amount: 0` and `mark_document_as_paid: false`, a zero-amount payment that left the document unpaid. Set the members explicitly to keep the old behaviour (see Payments above). An update no longer resets what you did not set.
 * **Create-only and read-only members.** Invoice `DocumentType`, `NumberFormatId` and `BankAccountId`, inventory item `Quantity` and inventory move `Direction` are not sent on update; read-only members are never sent.
-* **Attachments** are sent only when at least one carries `DataUrl`; a list read from the API and left unchanged is not sent back. `DownloadAttachment` returns `null` when the server answers 204 instead of throwing, and `DownloadPdfAsync` no longer checks the content type of the response.
+* **Attachments.** Only the entries with `DataUrl` are sent; entries read from the API are never sent back, and a list without an entry with `DataUrl` is left out of the request. `DownloadAttachment` returns `null` when the server answers 204 instead of throwing, and `DownloadPdfAsync` no longer checks the content type of the response.
 * **Search.** `Invoices.SearchAsync` takes `(string query = null, IEnumerable<string> tags = null)` and throws `ArgumentException` when neither is given. `Events.SelectAsync` takes an optional `subjectId`.
-* **Errors.** HTTP 429 throws `FakturoidRateLimitException`, a subclass of `FakturoidException`, and `FakturoidContext.RateLimit` exposes the last rate-limit headers. `FakturoidException.Errors` is filled for any error response with an `errors` object, `ErrorCode` and `ErrorDescription` are new, and `Message` appends the server's description. Failed OAuth token requests throw `FakturoidException` instead of `HttpRequestException`.
+* **Errors.** `FakturoidException.Response` is gone; use `StatusCode`, `ResponseHeaders` and `ResponseBody`. The exception is no longer `[Serializable]`. HTTP 429 throws `FakturoidRateLimitException`, a subclass of `FakturoidException` with `RetryAfter`, and `FakturoidContext.RateLimit` exposes the last rate-limit headers. `FakturoidException.Errors` is filled for any error response with an `errors` object, `ErrorCode` and `ErrorDescription` are new, and `Message` appends the server's description. Failed OAuth token requests throw `FakturoidException` instead of `HttpRequestException`. `UpdateAsync` throws `ArgumentOutOfRangeException` when the `Id` of the object is below 1 instead of sending the request.
 * **Serialization.** Requests and responses use System.Text.Json, and date-only attributes are sent as `yyyy-MM-dd`. If you relied on Newtonsoft behaviour, for example custom converters on the models, check it again.
-* **User-Agent.** The default value no longer contains a contact e-mail; pass your own, see the quick start.
-* **HttpClient.** The constructor takes an optional `HttpClient`, and the `Authorization` header is set per request, never on the client's default headers.
+* **Retries and timeouts.** The library now retries by itself (see Retries) and resends once after 401 with a new token; drop your own retry loop, or set `MaxRetries = 0`. A timeout throws `TimeoutException` instead of `TaskCanceledException`, and a cancelled call `OperationCanceledException` with your token.
+* **User-Agent.** There is no default value; `UserAgent` is required, see the quick start.
+* **HttpClient.** The library never changes an `HttpClient` you give it, and the `Authorization` header is set per request, never on the client's default headers. Without one, all contexts share one transport per process (see HttpClient and lifetime). Cookies are off and redirects are not followed.
+* **Access tokens.** Contexts with the same credentials share their tokens within the process, one token request at a time. `IFakturoidAccessTokenCache.RemoveAsync` takes the refused access token, and `FakturoidCachedAccessToken.ExpiresAt` is the real expiry; with a cache, `GetAsync` runs before every attempt.
 
 New in this package: expenses and expense payments, generators and recurring generators, inbox files, inventory items and moves, users, webhooks, invoice messages, `events/paid`, the authorization code flow and the current fields of the models. The [CHANGELOG](https://github.com/graspea/invoicing-fakturoid-api/blob/master/CHANGELOG.md) has the full list.
 
@@ -441,7 +714,7 @@ The major version is the Fakturoid API version the library targets: 1.x for API 
 
 * All public members have XML documentation, which shows up in IntelliSense. The [API reference](https://github.com/graspea/invoicing-fakturoid-api/blob/master/API-Reference.md) lists the public types and members.
 * The [demo app](https://github.com/graspea/invoicing-fakturoid-api/tree/master/Altairis.Fakturoid.Client.DemoApp) is a runnable example. It works against the live API of the account you give it.
-* Bugs and feature requests go to the [issues](https://github.com/graspea/invoicing-fakturoid-api/issues). [DEVELOPMENT.md](https://github.com/graspea/invoicing-fakturoid-api/blob/master/DEVELOPMENT.md) describes the build, the offline checks and the release; see also the [code of conduct](https://github.com/graspea/invoicing-fakturoid-api/blob/master/CODE_OF_CONDUCT.md).
+* Bugs and feature requests go to the [issues](https://github.com/graspea/invoicing-fakturoid-api/issues). [DEVELOPMENT.md](https://github.com/graspea/invoicing-fakturoid-api/blob/master/DEVELOPMENT.md) describes the build, the offline checks, the tests and the release; see also the [code of conduct](https://github.com/graspea/invoicing-fakturoid-api/blob/master/CODE_OF_CONDUCT.md).
 * Report security problems privately as described in [SECURITY.md](https://github.com/graspea/invoicing-fakturoid-api/blob/master/SECURITY.md), not in public issues.
 
 ## License and credits

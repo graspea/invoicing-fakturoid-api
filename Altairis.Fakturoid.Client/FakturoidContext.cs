@@ -1,18 +1,14 @@
 ﻿global using Altairis.Fakturoid.Client.Models;
 using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
 using Altairis.Fakturoid.Client.Proxies;
 
 namespace Altairis.Fakturoid.Client;
 
 /// <summary>
 /// Class representing connection to Fakturoid API, holds authentication information etc.
+/// Immutable and safe for concurrent use; requests carry their own headers, so the HTTP client it uses is never changed.
 /// </summary>
-public class FakturoidContext {
-    private const string DEFAULT_USER_AGENT = "Graspea.Fakturoid.Client (+https://github.com/graspea/invoicing-fakturoid-api)";
-    private const string API_BASE_URL_FORMAT = "https://app.fakturoid.cz/api/v3/accounts/{0}/";
+public class FakturoidContext : IDisposable {
 
     /// <summary>
     /// URL for obtaining access token using OAuth 2
@@ -28,64 +24,73 @@ public class FakturoidContext {
     /// URL for revoking a refresh token
     /// </summary>
     public const string REVOKE_TOKEN_URL = "https://app.fakturoid.cz/api/v3/oauth/revoke";
-    private const float ACCESS_TOKEN_REFRESH_MARGIN = 0.66f; // Refresh access token in 2/3 of its lifetime
 
-    private bool useClientCredentials = true; // Use client credentials flow by default
-    private const string GRANT_CLIENT_CREDENTIALS = "client_credentials";
-    private const string GRANT_REFRESH_TOKEN = "refresh_token";
     private const string GRANT_AUTHORIZATION_CODE = "authorization_code";
-    private string refreshTokenValue; // For Authorization Code Flow
 
-    private string accessTokenType;
-    private string accessTokenValue;
-    private DateTime accessTokenRefresh;
-    private bool IsAccessTokenValid => this.accessTokenType != null && this.accessTokenValue != null && this.accessTokenRefresh > DateTime.Now;
+    private HttpClient ownedClient; // The client this context made around a supplied handler; the only thing it disposes
 
-    private HttpClient httpClient; // Reuse a static HttpClient instance to avoid socket exhaustion issues.
+    // Constructors
 
-
-    // Constructor
     /// <summary>
-    /// Initializes a new instance of the <see cref="FakturoidContext" /> class.
+    /// Initializes a new instance of the <see cref="FakturoidContext" /> class on the default transport: one HTTP client and handler per process,
+    /// shared by all contexts and static calls without a transport of their own, never disposed by a context.
+    /// It retires its connections after <see cref="FakturoidContextOptions.ConnectionLifetime"/>, does not keep cookies and does not follow redirects.
     /// </summary>
-    /// <param name="accountName">Account name (accountName).</param>
-    /// <param name="clientId">The client ID for OAuth 2 Client Credentials Flow.</param>
-    /// <param name="clientSecret">The client secret for OAuth 2 Client Credentials Flow.</param>
-    /// <param name="userAgent">The User-Agent HTTP header value. Fakturoid requires it to identify your application and a technical contact, <c>"YourAppName (admin@contact.com)"</c>; requests without it are rejected. The default is a neutral library identifier without a contact, so pass your own.</param>
-    /// <param name="httpClient">Optional HTTP client to use for requests. 
-    /// If not provided, a new instance will be created and shared between request for the lifetime of this context. 
-    /// The client must be used by this context only: the constructor sets its BaseAddress and default User-Agent and Accept headers,
-    /// so do not share one instance between contexts or reuse a client that has already sent a request; create one per context.
-    /// For proper HttpClient lifetime management (.NET Core 2.1.+) use IHttpClientFactory
-    /// and pass created instance <see href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-9.0"/>
-    /// </param>
-    /// <param name="refreshToken">Optional refresh token for OAuth 2 Authorization Code Flow. If provided, the client will use this token to authenticate (authorization code flow).</param>
-    /// <exception cref="ArgumentNullException">accountName
-    /// or
-    /// authenticationToken
-    /// or
-    /// userAgent</exception>
-    /// <exception cref="ArgumentException">Value cannot be empty or whitespace only string.;accountName
-    /// or
-    /// Value cannot be empty or whitespace only string.;authenticationToken
-    /// or
-    /// Value cannot be empty or whitespace only string.;userAgent</exception>
-    public FakturoidContext(string accountName, string clientId, string clientSecret, string userAgent = DEFAULT_USER_AGENT, HttpClient httpClient = null, string refreshToken = null) {
-        if (accountName == null) throw new ArgumentNullException(nameof(accountName));
-        if (string.IsNullOrWhiteSpace(accountName)) throw new ArgumentException("Value cannot be empty or whitespace only string.", nameof(accountName));
-        if (clientId == null) throw new ArgumentNullException(nameof(clientId));
-        if (string.IsNullOrWhiteSpace(clientId)) throw new ArgumentException("Value cannot be empty or whitespace only string.", nameof(clientId));
-        if (clientSecret == null) throw new ArgumentNullException(nameof(clientSecret));
-        if (string.IsNullOrWhiteSpace(clientSecret)) throw new ArgumentException("Value cannot be empty or whitespace only string.", nameof(clientSecret));
-        if (userAgent == null) throw new ArgumentNullException(nameof(userAgent));
-        if (string.IsNullOrWhiteSpace(userAgent)) throw new ArgumentException("Value cannot be empty or whitespace only string.", nameof(userAgent));
+    /// <param name="options">The settings; the context keeps a copy.</param>
+    /// <exception cref="ArgumentNullException">options</exception>
+    /// <exception cref="ArgumentException">A setting is missing or not valid, or the default transport of the process was created with another
+    /// <see cref="FakturoidContextOptions.ConnectionLifetime"/> or <see cref="FakturoidContextOptions.MaxConnectionsPerServer"/>.</exception>
+    public FakturoidContext(FakturoidContextOptions options) : this() {
+        this.Pipeline = CreatePipeline(options, null, forContext: true);
+    }
 
-        // Configuration properties
-        this.AccountName = accountName;
-        this.ClientId = clientId;
-        this.ClientSecret = clientSecret;
-        this.UserAgent = userAgent;
+    /// <summary>
+    /// Initializes a new instance of the <see cref="FakturoidContext" /> class that sends through the given client, for example a typed client of IHttpClientFactory.
+    /// The client is never changed or disposed and may be shared: every request carries its own headers and an absolute URI.
+    /// A client from IHttpClientFactory keeps its handler, so keep such a context no longer than the factory's handler lifetime, or use the constructor with a factory.
+    /// </summary>
+    /// <param name="httpClient">The HTTP client.</param>
+    /// <param name="options">The settings; the context keeps a copy.</param>
+    /// <exception cref="ArgumentNullException">httpClient or options</exception>
+    /// <exception cref="ArgumentException">A setting is missing or not valid.</exception>
+    public FakturoidContext(HttpClient httpClient, FakturoidContextOptions options) : this() {
+        if (httpClient == null) throw new ArgumentNullException(nameof(httpClient));
+        this.Pipeline = CreatePipeline(options, httpClient, forContext: true);
+    }
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="FakturoidContext" /> class that sends through the given handler. The handler is never disposed;
+    /// <see cref="Dispose"/> disposes only the client the context made around it.
+    /// </summary>
+    /// <param name="handler">The HTTP message handler.</param>
+    /// <param name="options">The settings; the context keeps a copy.</param>
+    /// <exception cref="ArgumentNullException">handler or options</exception>
+    /// <exception cref="ArgumentException">A setting is missing or not valid.</exception>
+    public FakturoidContext(HttpMessageHandler handler, FakturoidContextOptions options) : this() {
+        if (handler == null) throw new ArgumentNullException(nameof(handler));
+        var checkedOptions = FakturoidContextOptions.Validate(options, forContext: true);
+        this.ownedClient = new HttpClient(handler, disposeHandler: false) { Timeout = Timeout.InfiniteTimeSpan };
+        this.Pipeline = new FakturoidPipeline(checkedOptions, FakturoidPipeline.Fixed(this.ownedClient), suppliedClient: false);
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="FakturoidContext" /> class that asks the factory for a client for every operation and never keeps it,
+    /// for example <c>() =&gt; factory.CreateClient("fakturoid")</c> of IHttpClientFactory; such a context may live as long as the application.
+    /// </summary>
+    /// <param name="httpClientFactory">The factory; called once per operation. Its clients are never changed or disposed.</param>
+    /// <param name="options">The settings; the context keeps a copy.</param>
+    /// <exception cref="ArgumentNullException">httpClientFactory or options</exception>
+    /// <exception cref="ArgumentException">A setting is missing or not valid.</exception>
+    public FakturoidContext(Func<HttpClient> httpClientFactory, FakturoidContextOptions options) : this() {
+        if (httpClientFactory == null) throw new ArgumentNullException(nameof(httpClientFactory));
+        var checkedOptions = FakturoidContextOptions.Validate(options, forContext: true);
+        this.Pipeline = new FakturoidPipeline(checkedOptions, (out IDisposable lease) => {
+            lease = null;
+            return httpClientFactory() ?? throw new InvalidOperationException("The HttpClient factory returned null.");
+        }, suppliedClient: true);
+    }
+
+    private FakturoidContext() {
         // Proxies
         this.BankAccounts = new(this);
         this.Events = new(this);
@@ -104,16 +109,6 @@ public class FakturoidContext {
         this.Todos = new(this);
         this.Users = new(this);
         this.Webhooks = new(this);
-
-        // Configure flow
-        if (refreshToken is not null && refreshToken.Length > 0) {
-            this.useClientCredentials = false; // use Authorization Code Flow
-            this.refreshTokenValue = refreshToken;
-        }
-
-        // Configure HTTP client
-        this.httpClient ??= httpClient ?? new HttpClient();
-        ConfigureHttpClient(this.httpClient);
     }
 
     #region Properties
@@ -123,23 +118,15 @@ public class FakturoidContext {
     /// <value>
     /// The name of the Fakturoid account.
     /// </value>
-    public string AccountName { get; private set; }
+    public string AccountName => this.Pipeline.Options.AccountName;
 
     /// <summary>
-    /// Gets the Fakturoid account email address.
+    /// Gets the client ID of the OAuth 2 application.
     /// </summary>
     /// <value>
-    /// The email address associated with Fakturoid account being used.
+    /// The client ID.
     /// </value>
-    public string ClientId { get; private set; }
-
-    /// <summary>
-    /// Gets the Fakturoid authentication token.
-    /// </summary>
-    /// <value>
-    /// The Fakturoid authentication token.
-    /// </value>
-    public string ClientSecret { get; private set; }
+    public string ClientId => this.Pipeline.Options.ClientId;
 
     /// <summary>
     /// Gets the User-Agent header used for HTTP requests.
@@ -147,13 +134,13 @@ public class FakturoidContext {
     /// <value>
     /// The User-Agent header value.
     /// </value>
-    public string UserAgent { get; private set; }
+    public string UserAgent => this.Pipeline.Options.UserAgent;
 
     /// <summary>
     /// Gets the rate-limit state from the most recent API response that carried the rate-limit headers; null until then.
     /// Last writer wins when requests run concurrently.
     /// </summary>
-    public FakturoidRateLimit RateLimit { get; private set; }
+    public FakturoidRateLimit RateLimit => this.Pipeline.RateLimit;
 
     // Proxies
 
@@ -243,6 +230,11 @@ public class FakturoidContext {
     public FakturoidWebhooksProxy Webhooks { get; }
     #endregion
 
+    /// <summary>
+    /// Gets the pipeline that sends the requests of this context.
+    /// </summary>
+    internal FakturoidPipeline Pipeline { get; }
+
     // Public methods
 
     /// <summary>
@@ -271,144 +263,106 @@ public class FakturoidContext {
     /// <summary>
     /// Exchanges the authorization code for tokens (OAuth 2 Authorization Code Flow).
     /// </summary>
-    /// <param name="clientId">The client ID.</param>
-    /// <param name="clientSecret">The client secret.</param>
+    /// <param name="options">The settings: <see cref="FakturoidContextOptions.ClientId"/>, <see cref="FakturoidContextOptions.ClientSecret"/>, <see cref="FakturoidContextOptions.UserAgent"/> and <see cref="FakturoidContextOptions.BaseAddress"/>; the account name and the refresh token are ignored.</param>
     /// <param name="code">The authorization code received on the redirect URI.</param>
     /// <param name="redirectUri">The redirect URI used when requesting the code.</param>
-    /// <param name="userAgent">The User-Agent HTTP header value. Fakturoid requires it to identify your application and a technical contact, <c>"YourAppName (admin@contact.com)"</c>; requests without it are rejected. The default is a neutral library identifier without a contact, so pass your own.</param>
-    /// <param name="httpClient">Optional HTTP client. If not provided, a temporary one is created and disposed.</param>
-    /// <returns>The tokens. Pass <see cref="FakturoidAccessToken.RefreshToken"/> to the constructor as the refresh token.</returns>
-    /// <exception cref="ArgumentNullException">Any required argument is null.</exception>
-    /// <exception cref="ArgumentException">Value cannot be empty or whitespace only string.</exception>
-    /// <exception cref="FakturoidException">The server rejected the request.</exception>
-    public static async Task<FakturoidAccessToken> ExchangeAuthorizationCodeAsync(string clientId, string clientSecret, string code, string redirectUri, string userAgent = DEFAULT_USER_AGENT, HttpClient httpClient = null) {
-        ValidateRequired(clientId, nameof(clientId));
-        ValidateRequired(clientSecret, nameof(clientSecret));
+    /// <param name="httpClient">Optional HTTP client, used for this call only and never changed or disposed; null uses the default transport.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The tokens. Set <see cref="FakturoidAccessToken.RefreshToken"/> as <see cref="FakturoidContextOptions.RefreshToken"/>, and pass it to <see cref="GetCurrentUserAsync"/> to find the accounts.</returns>
+    /// <exception cref="ArgumentNullException">options, code or redirectUri is null.</exception>
+    /// <exception cref="ArgumentException">A setting is missing or not valid, or code or redirectUri is empty.</exception>
+    /// <exception cref="FakturoidInvalidGrantException">The code expired or was already used.</exception>
+    /// <exception cref="FakturoidException">The server rejected the request, or its answer holds no usable token.</exception>
+    /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
+    public static async Task<FakturoidAccessToken> ExchangeAuthorizationCodeAsync(FakturoidContextOptions options, string code, string redirectUri, HttpClient httpClient = null, CancellationToken cancellationToken = default) {
+        var pipeline = CreatePipeline(options, httpClient, forContext: false);
         ValidateRequired(code, nameof(code));
         ValidateRequired(redirectUri, nameof(redirectUri));
-        ValidateRequired(userAgent, nameof(userAgent));
 
-        var body = new { grant_type = GRANT_AUTHORIZATION_CODE, code, redirect_uri = redirectUri };
-        var client = httpClient ?? new HttpClient();
-        try {
-            using var request = CreateTokenRequest(ACCESS_TOKEN_URL, clientId, clientSecret, userAgent, body);
-            var response = await client.SendAsync(request);
-            await response.EnsureFakturoidSuccessAsync();
-            var token = await response.Content.FakturoidReadAsAsync<FakturoidAccessToken>();
-            response.Dispose();
-            return token;
-        } finally {
-            if (httpClient == null) client.Dispose();
-        }
+        return await pipeline.ExchangeAuthorizationCodeAsync(new { grant_type = GRANT_AUTHORIZATION_CODE, code, redirect_uri = redirectUri }, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Gets the current user and the accounts the user can access, without an account name.
+    /// Use it after <see cref="ExchangeAuthorizationCodeAsync"/> to find the account slug; without a refresh token it returns the API user who owns the client credentials.
+    /// </summary>
+    /// <param name="options">The settings; the account name is ignored. With <see cref="FakturoidContextOptions.AccessTokenCache"/>, the token obtained here is reused by the contexts with the same credentials.</param>
+    /// <param name="httpClient">Optional HTTP client, used for this call only and never changed or disposed; null uses the default transport.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The current <see cref="FakturoidUser"/>; <see cref="FakturoidUser.Accounts"/> lists the accounts and <see cref="FakturoidUser.DefaultAccount"/> the default slug.</returns>
+    /// <exception cref="ArgumentNullException">options is null.</exception>
+    /// <exception cref="ArgumentException">A setting is missing or not valid.</exception>
+    /// <exception cref="FakturoidInvalidGrantException">The refresh token was revoked or is not valid.</exception>
+    /// <exception cref="FakturoidException">The server rejected the request.</exception>
+    /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
+    public static async Task<FakturoidUser> GetCurrentUserAsync(FakturoidContextOptions options, HttpClient httpClient = null, CancellationToken cancellationToken = default) {
+        var pipeline = CreatePipeline(options, httpClient, forContext: false);
+        var response = await pipeline.SendAsync(HttpMethod.Get, "user.json", null, cancellationToken).ConfigureAwait(false);
+        return FakturoidJson.Deserialize<FakturoidUser>(response.Body);
     }
 
     /// <summary>
     /// Gets the account information.
     /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>Instance of <see cref="FakturoidAccount"/> class containing the account information.</returns>
     /// <exception cref="FakturoidException">The server rejected the request.</exception>
-    public async Task<FakturoidAccount> GetAccountInfoAsync() {
-        var r = await this.SendAsync(new HttpRequestMessage(HttpMethod.Get, "account.json"));
-        await r.EnsureFakturoidSuccessAsync();
-        return await r.Content.FakturoidReadAsAsync<FakturoidAccount>();
+    public async Task<FakturoidAccount> GetAccountInfoAsync(CancellationToken cancellationToken = default) {
+        var response = await this.Pipeline.SendAsync(HttpMethod.Get, "account.json", null, cancellationToken).ConfigureAwait(false);
+        return FakturoidJson.Deserialize<FakturoidAccount>(response.Body);
     }
 
     /// <summary>
-    /// Get the access token for the Fakturoid API. If not valid, it will obtaint a new one.
+    /// Gets an access token for the Fakturoid API: the one an API call would use now, from the access-token cache or the built-in store, or a new one when there is none
+    /// or it expires within five minutes. The token request is retried like a GET (<see cref="FakturoidContextOptions.MaxRetries"/>).
     /// </summary>
-    /// <returns>Tuple of access token and its validity</returns>
-    public async ValueTask<(string accessToken, DateTime accessTokenValidity, string accessTokenType)> GetAccessTokenAsync() {
-        if (!this.IsAccessTokenValid) await this.RefreshAccessTokenAsync();
-        return (this.accessTokenValue, this.accessTokenRefresh, this.accessTokenType);
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The access token, its expiry as the server reported it (local time) and its type.</returns>
+    /// <exception cref="FakturoidInvalidGrantException">The refresh token was revoked or is not valid.</exception>
+    /// <exception cref="FakturoidException">The token request failed.</exception>
+    /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
+    public async ValueTask<(string accessToken, DateTime accessTokenValidity, string accessTokenType)> GetAccessTokenAsync(CancellationToken cancellationToken = default) {
+        var token = await this.Pipeline.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false);
+        return (token.AccessToken, token.ExpiresAt.LocalDateTime, token.TokenType);
     }
 
     /// <summary>
-    /// Revokes the refresh token of this context (Authorization Code Flow).
+    /// Revokes the refresh token of this context (Authorization Code Flow) and removes its access token from the built-in store and from the access-token cache.
     /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the token is revoked.</returns>
     /// <exception cref="InvalidOperationException">The context has no refresh token.</exception>
     /// <exception cref="FakturoidException">The server rejected the request.</exception>
-    public async Task RevokeRefreshTokenAsync() {
-        if (string.IsNullOrEmpty(this.refreshTokenValue)) throw new InvalidOperationException("The context has no refresh token.");
+    /// <exception cref="TimeoutException">The call ran out of <see cref="FakturoidContextOptions.AttemptTimeout"/> or <see cref="FakturoidContextOptions.OperationTimeout"/>.</exception>
+    public async Task RevokeRefreshTokenAsync(CancellationToken cancellationToken = default) {
+        if (string.IsNullOrEmpty(this.Pipeline.Options.RefreshToken)) throw new InvalidOperationException("The context has no refresh token.");
+        await this.Pipeline.RevokeRefreshTokenAsync(cancellationToken).ConfigureAwait(false);
+    }
 
-        using var request = CreateTokenRequest(REVOKE_TOKEN_URL, this.ClientId, this.ClientSecret, this.UserAgent, new { token = this.refreshTokenValue });
-        var response = await this.httpClient.SendAsync(request);
-        await response.EnsureFakturoidSuccessAsync();
-        response.Dispose();
-
-        // The server deleted the access token together with the refresh token.
-        this.accessTokenType = null;
-        this.accessTokenValue = null;
-        this.accessTokenRefresh = default;
+    /// <summary>
+    /// Disposes the HTTP client the context made around a supplied handler, if any. A supplied client, handler or factory and the default transport are never disposed.
+    /// Calling it again does nothing.
+    /// </summary>
+    public void Dispose() {
+        Interlocked.Exchange(ref this.ownedClient, null)?.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     // Non-public methods
 
     /// <summary>
-    /// Sends the request to the API with up-to-date authentication.
-    /// Checks validity of the access token and refreshes it if necessary. The caller checks the response status.
+    /// Checks the settings and builds the pipeline on the given client, or on the default transport when it is null.
     /// </summary>
-    /// <param name="request">The request, with a URI relative to the account base address (or absolute).</param>
-    /// <returns>The response.</returns>
-    internal async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request) {
-        // Get authentication token if needed
-        if (!this.IsAccessTokenValid) await this.RefreshAccessTokenAsync();
+    private static FakturoidPipeline CreatePipeline(FakturoidContextOptions options, HttpClient httpClient, bool forContext) {
+        var checkedOptions = FakturoidContextOptions.Validate(options, forContext);
+        if (httpClient != null) return new FakturoidPipeline(checkedOptions, FakturoidPipeline.Fixed(httpClient), suppliedClient: true);
 
-        // Set authentication header per request, never on the shared client
-        request.Headers.Authorization = new AuthenticationHeaderValue(this.accessTokenType, this.accessTokenValue);
-
-        var response = await this.httpClient.SendAsync(request);
-        this.RateLimit = FakturoidRateLimit.FromHeaders(response.Headers) ?? this.RateLimit;
-        return response;
-    }
-
-    /// <summary>
-    /// Retrieves and sets the access token for the Fakturoid API.
-    /// </summary>
-    /// <exception cref="FakturoidException">Thrown when the request to get the access token fails.</exception>
-    private async ValueTask RefreshAccessTokenAsync() {
-        // Prepare request body
-        object body = this.useClientCredentials ? new { grant_type = GRANT_CLIENT_CREDENTIALS } : new { grant_type = GRANT_REFRESH_TOKEN, refresh_token = this.refreshTokenValue };
-
-        // Send request with its own Basic header; this bypasses SendAsync on purpose
-        using var request = CreateTokenRequest(ACCESS_TOKEN_URL, this.ClientId, this.ClientSecret, null, body);
-        var response = await this.httpClient.SendAsync(request);
-        await response.EnsureFakturoidSuccessAsync();
-
-        // Parse response
-        var token = await response.Content.FakturoidReadAsAsync<FakturoidAccessToken>();
-        response.Dispose();
-        this.accessTokenType = token.TokenType;
-        this.accessTokenValue = token.AccessToken;
-        this.accessTokenRefresh = DateTime.Now.AddSeconds(token.ExpiresIn * ACCESS_TOKEN_REFRESH_MARGIN);
-    }
-
-    private static HttpRequestMessage CreateTokenRequest(string url, string clientId, string clientSecret, string userAgent, object body) {
-        var request = new HttpRequestMessage(HttpMethod.Post, url) {
-            Content = new StringContent(JsonSerializer.Serialize(body, FakturoidJson.Options), Encoding.UTF8, "application/json")
-        };
-        var authHeader = Convert.ToBase64String(Encoding.UTF8.GetBytes(string.Join(":", clientId, clientSecret)));
-        request.Headers.Authorization = new AuthenticationHeaderValue("Basic", authHeader);
-        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        if (userAgent != null) request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
-        return request;
+        FakturoidDefaultTransport.Use(checkedOptions.ConnectionLifetime, checkedOptions.MaxConnectionsPerServer);
+        return new FakturoidPipeline(checkedOptions, FakturoidDefaultTransport.Rent, suppliedClient: false);
     }
 
     private static void ValidateRequired(string value, string name) {
         if (value == null) throw new ArgumentNullException(name);
         if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Value cannot be empty or whitespace only string.", name);
-    }
-
-    /// <summary>
-    /// Configures the HTTP client for use with the Fakturoid API.
-    /// </summary>
-    /// <param name="client">HttpClient to be configured</param>
-    private void ConfigureHttpClient(HttpClient client) {
-        // Setup HTTP client
-        var baseAddress = new Uri(string.Format(API_BASE_URL_FORMAT, this.AccountName));
-        client.BaseAddress = baseAddress; // should be singleton! this is not correct way to do it, since on each call it will create new instance of HttpClient
-
-        // Set default headers
-        client.DefaultRequestHeaders.Add("User-Agent", this.UserAgent);
-        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
     }
 }

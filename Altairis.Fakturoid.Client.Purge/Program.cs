@@ -32,7 +32,12 @@ namespace Altairis.Fakturoid.Client.Purge {
                 Console.WriteLine("Set environment variable FAKTUROID_USER_AGENT to \"YourAppName (contact@e-mail)\".");
                 return;
             }
-            var context = new FakturoidContext(accountName, clientId, clientSecret, userAgent);
+            var context = new FakturoidContext(new FakturoidContextOptions {
+                AccountName = accountName,
+                ClientId = clientId,
+                ClientSecret = clientSecret,
+                UserAgent = userAgent,
+            });
 
             // Get account info
             var info = await context.GetAccountInfoAsync();

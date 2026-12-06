@@ -10,13 +10,15 @@ public class FakturoidUsersProxy : FakturoidEntityProxy {
     /// <summary>
     /// Gets asynchronously list of all users of the account.
     /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>List of <see cref="FakturoidUser"/> instances.</returns>
-    public Task<IEnumerable<FakturoidUser>> SelectAsync() => this.GetUnpagedEntitiesAsync<FakturoidUser>("users.json");
+    public Task<IEnumerable<FakturoidUser>> SelectAsync(CancellationToken cancellationToken = default) => this.GetUnpagedEntitiesAsync<FakturoidUser>("users.json", cancellationToken: cancellationToken);
 
     /// <summary>
     /// Gets asynchronously the current user, across accounts.
     /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The current <see cref="FakturoidUser"/>.</returns>
-    public Task<FakturoidUser> SelectCurrentAsync() => this.GetSingleEntityAsync<FakturoidUser>("https://app.fakturoid.cz/api/v3/user.json");
+    public Task<FakturoidUser> SelectCurrentAsync(CancellationToken cancellationToken = default) => this.GetSingleEntityAsync<FakturoidUser>("../../user.json", cancellationToken); // user.json is at the API root, two levels above the account
 
 }

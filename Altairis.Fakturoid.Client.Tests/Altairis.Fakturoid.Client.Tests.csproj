@@ -1,0 +1,44 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+	The acceptance tests of the HTTP, auth and async rules (issue #1); every test carries its rule ID as TestCategory.
+	They use local servers on 127.0.0.1 and fake handlers only. Runs (DEVELOPMENT.md):
+	  1. dotnet test Altairis.Fakturoid.Client.Tests -c Release -f net10.0
+	  2. the same with -p:LibraryTargetFramework=netstandard2.0: the netstandard2.0 assembly on .NET 10
+	  3. and 4. -f net462 and -f net48, on Windows: the netstandard2.0 assembly on .NET Framework
+	-->
+	<PropertyGroup>
+		<TargetFrameworks>net10.0</TargetFrameworks>
+		<!-- The .NET Framework test hosts build on Windows, and anywhere with -p:CompileNetFx=true; they run on Windows only. -->
+		<TargetFrameworks Condition="'$(OS)' == 'Windows_NT' Or '$(CompileNetFx)' == 'true'">$(TargetFrameworks);net48;net462</TargetFrameworks>
+		<LangVersion>latestMajor</LangVersion>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<IsPackable>false</IsPackable>
+		<EnableNETAnalyzers>true</EnableNETAnalyzers>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="MSTest" Version="4.5.3" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="10.0.15" />
+		<PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
+		<PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" />
+	</ItemGroup>
+
+	<!-- DOC-01 compiles the C# blocks of README.md with Roslyn; only the net10.0 host does it. -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+		<PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.15" />
+		<PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.6" />
+		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Include="..\README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<!-- LibraryTargetFramework=netstandard2.0 makes the net10.0 test host load the netstandard2.0 assembly of the library. -->
+	<ItemGroup>
+		<ProjectReference Include="..\Altairis.Fakturoid.Client\Altairis.Fakturoid.Client.csproj" Condition="'$(LibraryTargetFramework)' == ''" />
+		<ProjectReference Include="..\Altairis.Fakturoid.Client\Altairis.Fakturoid.Client.csproj" Condition="'$(LibraryTargetFramework)' != ''" SetTargetFramework="TargetFramework=$(LibraryTargetFramework)" />
+	</ItemGroup>
+
+</Project>

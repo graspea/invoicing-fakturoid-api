@@ -268,14 +268,9 @@ public class FakturoidExpense {
 
     /// <summary>
     /// List of attachments.
-    /// Only attachments with <see cref="FakturoidAttachment.DataUrl"/> are uploaded. To add files to an existing document, assign a new list holding only the new attachments; do not append to the list read from the API.
+    /// Only the entries with <see cref="FakturoidAttachment.DataUrl"/> are sent, as uploads; entries read from the API are never sent, and the list is not sent when no entry has DataUrl.
     /// </summary>
     public List<FakturoidAttachment> Attachments { get; set; }
-
-    /// <remarks>
-    /// Only attachments with <see cref="FakturoidAttachment.DataUrl"/> are uploaded. To add files to an existing expense, assign a list holding only the new attachments.
-    /// </remarks>
-    internal bool ShouldSerializeAttachments() => this.Attachments != null && this.Attachments.Any(a => a.DataUrl != null);
 
     /// <summary>
     /// Expense HTML web address.

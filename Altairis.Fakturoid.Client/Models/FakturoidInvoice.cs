@@ -522,15 +522,9 @@ public class FakturoidInvoice {
 
     /// <summary>
     /// List of attachments.
-    /// Only attachments with <see cref="FakturoidAttachment.DataUrl"/> are uploaded. To add files to an existing document, assign a new list holding only the new attachments; do not append to the list read from the API.
+    /// Only the entries with <see cref="FakturoidAttachment.DataUrl"/> are sent, as uploads; entries read from the API are never sent, and the list is not sent when no entry has DataUrl.
     /// </summary>
     public List<FakturoidAttachment> Attachments { get; set; }
-
-    /// <summary>
-    /// Serializes the attachments only when at least one holds a DataUrl.
-    /// Only attachments with DataUrl are uploaded; to add files to an existing invoice assign a list holding only the new attachments.
-    /// </summary>
-    internal bool ShouldSerializeAttachments() => this.Attachments != null && this.Attachments.Any(a => a.DataUrl != null);
 
     /// <summary>
     /// Document HTML web address.

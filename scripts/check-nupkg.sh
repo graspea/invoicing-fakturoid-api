@@ -1,11 +1,11 @@
 #!/usr/bin/env sh
 # Fails unless a Graspea.Fakturoid.Client package and the symbol package next to it are what nuget.org should get: the
 # id Graspea.Fakturoid.Client in the given version, authors GRASPEA, the MIT license expression, README.md,
-# the git repository url and commit, one dependency group, netstandard2.0, with System.Text.Json as its only dependency,
-# a LICENSE file with the original copyright notice, then GRASPEA s.r.o.'s, and the MIT permission notice (MIT asks
-# for both in all copies), and no files but the library, its XML documentation, README.md and LICENSE (the demo app,
-# the purge tool and the checks are never packed). The .snupkg of the same name carries the PDB of the library and
-# nothing else.
+# the git repository url and commit, two dependency groups, net10.0 with no dependency and netstandard2.0 with
+# System.Text.Json as its only dependency, a LICENSE file with the original copyright notice, then GRASPEA s.r.o.'s, and
+# the MIT permission notice (MIT asks for both in all copies), and no files but the library and its XML documentation
+# for netstandard2.0 and net10.0, README.md and LICENSE (the demo app, the purge tool and the checks are never packed).
+# The .snupkg of the same name carries the two PDBs of the library and nothing else.
 # Usage: scripts/check-nupkg.sh <file.nupkg> <expected version>
 set -eu
 [ "$#" -eq 2 ] || { echo "usage: $0 <file.nupkg> <expected version>" >&2; exit 2; }
@@ -13,6 +13,7 @@ pkg=$1
 version=$2
 id=Graspea.Fakturoid.Client
 lib=lib/netstandard2.0/Altairis.Fakturoid.Client
+lib10=lib/net10.0/Altairis.Fakturoid.Client
 repository=https://github.com/graspea/invoicing-fakturoid-api.git
 symbols=${pkg%.nupkg}.snupkg
 
@@ -42,7 +43,7 @@ check_package() {
 
 [ "${pkg##*/}" = "$id.$version.nupkg" ] || fail "$pkg" "the file name is not $id.$version.nupkg"
 
-check_package "$pkg" README.md LICENSE "$lib.dll" "$lib.xml"
+check_package "$pkg" README.md LICENSE "$lib.dll" "$lib.xml" "$lib10.dll" "$lib10.xml"
 [ "$(element authors)" = GRASPEA ] || fail "$pkg" "the authors are not GRASPEA"
 printf '%s\n' "$nuspec" | sed 's/^ *//' | grep -qFx '<license type="expression">MIT</license>' || fail "$pkg" "no MIT license expression"
 [ "$(element readme)" = README.md ] || fail "$pkg" "the readme is not README.md"
@@ -52,8 +53,11 @@ repo=$(printf '%s\n' "$nuspec" | grep '<repository ')
 printf '%s\n' "$repo" | grep -qF ' type="git"' || fail "$pkg" "the repository type is not git"
 printf '%s\n' "$repo" | grep -qF " url=\"$repository\"" || fail "$pkg" "the repository url is not $repository"
 printf '%s\n' "$repo" | grep -qE ' commit="[0-9a-f]{40}"' || fail "$pkg" "no repository commit"
-groups=$(printf '%s\n' "$nuspec" | grep '<group' | sed 's/^ *//' || true)
-[ "$groups" = '<group targetFramework=".NETStandard2.0">' ] || fail "$pkg" "the dependency groups are not netstandard2.0 alone: $groups"
+groups=$(printf '%s\n' "$nuspec" | grep '<group' | sed 's/^ *//' | LC_ALL=C sort || true)
+[ "$groups" = '<group targetFramework=".NETStandard2.0">
+<group targetFramework="net10.0" />' ] || fail "$pkg" "the dependency groups are not netstandard2.0 and an empty net10.0: $groups"
+# The analyzer the build uses (Microsoft.CodeAnalysis.BannedApiAnalyzers) is private: leaked, it would show up here as a
+# second dependency, or as files under analyzers/ (the file check above).
 dependencies=$(printf '%s\n' "$nuspec" | sed -n 's/^ *<dependency id="\([^"]*\)".*/\1/p')
 [ "$dependencies" = System.Text.Json ] || fail "$pkg" "the dependencies are not System.Text.Json alone: $dependencies"
 # LICENSE: the whole text, word for word (line endings aside): upstream's notice, GRASPEA s.r.o.'s, the MIT text.
@@ -87,7 +91,7 @@ if printf '%s\n' "$types" | grep -q 'PartName="[^"]*//'; then
   fail "$pkg" "[Content_Types].xml has a part name with an empty segment"
 fi
 
-check_package "$symbols" "$lib.pdb"
+check_package "$symbols" "$lib.pdb" "$lib10.pdb"
 printf '%s\n' "$nuspec" | grep -qF '<packageType name="SymbolsPackage" />' || fail "$symbols" "the package type is not SymbolsPackage"
 
-echo "$pkg: $id $version, authors GRASPEA, MIT, README.md, LICENSE with both copyright notices and the MIT permission notice, repository commit, netstandard2.0 -> System.Text.Json only, no files but the library, XML documentation, README.md and LICENSE; $symbols: PDB only"
+echo "$pkg: $id $version, authors GRASPEA, MIT, README.md, LICENSE with both copyright notices and the MIT permission notice, repository commit, netstandard2.0 -> System.Text.Json only, net10.0 -> nothing, no files but the libraries, XML documentation, README.md and LICENSE; $symbols: the two PDBs only"

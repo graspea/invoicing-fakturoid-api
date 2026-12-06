@@ -1,4 +1,5 @@
-﻿using System.Runtime.Serialization;
+﻿using System.Globalization;
+using System.Net;
 using System.Text.Json;
 
 namespace Altairis.Fakturoid.Client;
@@ -6,7 +7,6 @@ namespace Altairis.Fakturoid.Client;
 /// <summary>
 /// The exception representing error returned by Fakturoid API.
 /// </summary>
-[Serializable]
 public class FakturoidException : Exception {
 
     #region Required by exception infrastructure
@@ -51,76 +51,64 @@ public class FakturoidException : Exception {
     #endregion
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="FakturoidException"/> class.
+    /// Initializes a new instance of the <see cref="FakturoidException"/> class from an unsuccessful response.
     /// </summary>
-    /// <param name="response">The HTTP response to get exception information from.</param>
-    public FakturoidException(HttpResponseMessage response)
-        : base(string.Format("API returned HTTP error {0} {1}",
-            (int)response.StatusCode,
-            Enum.GetName(typeof(System.Net.HttpStatusCode), response.StatusCode))) {
-
-        this.Response = response;
-        this.Populate(response.Content == null ? null : response.Content.ReadAsStringAsync().Result);
-    }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="FakturoidException"/> class from an already read response body.
-    /// </summary>
-    /// <param name="response">The HTTP response to get exception information from.</param>
+    /// <param name="statusCode">The status code of the response.</param>
+    /// <param name="responseHeaders">A copy of the response and content headers, keyed case-insensitively; null for none.</param>
     /// <param name="responseBody">The response body, already read; may be null.</param>
-    internal FakturoidException(HttpResponseMessage response, string responseBody)
-        : base(string.Format("API returned HTTP error {0} {1}",
-            (int)response.StatusCode,
-            Enum.GetName(typeof(System.Net.HttpStatusCode), response.StatusCode))) {
+    internal FakturoidException(HttpStatusCode statusCode, IReadOnlyDictionary<string, IReadOnlyList<string>> responseHeaders, string responseBody)
+        : base(string.Format(CultureInfo.InvariantCulture, "API returned HTTP error {0} {1}", (int)statusCode, Enum.GetName(typeof(HttpStatusCode), statusCode))) {
 
-        this.Response = response;
+        this.StatusCode = statusCode;
+        if (responseHeaders != null) this.ResponseHeaders = responseHeaders;
         this.Populate(responseBody);
     }
 
     /// <summary>
-    /// Creates the exception for an unsuccessful response, reading its body asynchronously.
+    /// Initializes a new instance of the <see cref="FakturoidException"/> class for a response that cannot be used, without its headers and body.
     /// </summary>
-    /// <param name="response">The unsuccessful HTTP response.</param>
-    /// <returns>A <see cref="FakturoidRateLimitException"/> for HTTP 429, otherwise a <see cref="FakturoidException"/>.</returns>
-    internal static async Task<FakturoidException> CreateAsync(HttpResponseMessage response) {
-        var body = response.Content == null ? null : await response.Content.ReadAsStringAsync();
-        return (int)response.StatusCode == 429 ? new FakturoidRateLimitException(response, body) : new FakturoidException(response, body);
+    /// <param name="statusCode">The status code of the response.</param>
+    /// <param name="message">The message; it must not contain anything from the response.</param>
+    internal FakturoidException(HttpStatusCode statusCode, string message)
+        : base(message) {
+
+        this.StatusCode = statusCode;
+        this.Populate(null);
     }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="FakturoidException"/> class.
+    /// Creates the exception for an unsuccessful response.
     /// </summary>
-    /// <param name="info">The <see cref="T:System.Runtime.Serialization.SerializationInfo" /> that holds the serialized object data about the exception being thrown.</param>
-    /// <param name="context">The <see cref="T:System.Runtime.Serialization.StreamingContext" /> that contains contextual information about the source or destination.</param>
-    protected FakturoidException(SerializationInfo info, StreamingContext context)
-        : base(info, context) {
+    /// <param name="statusCode">The status code of the response.</param>
+    /// <param name="responseHeaders">A copy of the response and content headers, keyed case-insensitively.</param>
+    /// <param name="responseBody">The response body, already read; may be null.</param>
+    /// <param name="tokenEndpoint">True for a response of the token endpoint, where the error code <c>invalid_grant</c> gives <see cref="FakturoidInvalidGrantException"/>.</param>
+    /// <param name="now">The current time, for a Retry-After date.</param>
+    /// <returns>A <see cref="FakturoidRateLimitException"/> for HTTP 429, a <see cref="FakturoidInvalidGrantException"/> for a rejected grant, otherwise a <see cref="FakturoidException"/>.</returns>
+    internal static FakturoidException Create(HttpStatusCode statusCode, IReadOnlyDictionary<string, IReadOnlyList<string>> responseHeaders, string responseBody, bool tokenEndpoint, DateTimeOffset now) {
+        if ((int)statusCode == 429) return new FakturoidRateLimitException(statusCode, responseHeaders, responseBody, now);
 
-        this.Response = (HttpResponseMessage)info.GetValue("Response", typeof(HttpResponseMessage));
-        this.Populate(this.Response?.Content == null ? null : this.Response.Content.ReadAsStringAsync().Result);
+        var exception = new FakturoidException(statusCode, responseHeaders, responseBody);
+        return tokenEndpoint && string.Equals(exception.ErrorCode, "invalid_grant", StringComparison.Ordinal)
+            ? new FakturoidInvalidGrantException(statusCode, responseHeaders, responseBody)
+            : exception;
     }
 
     /// <summary>
-    /// Sets the <see cref="T:System.Runtime.Serialization.SerializationInfo" /> with information about the exception.
-    /// </summary>
-    /// <param name="info">The <see cref="T:System.Runtime.Serialization.SerializationInfo" /> that holds the serialized object data about the exception being thrown.</param>
-    /// <param name="context">The <see cref="T:System.Runtime.Serialization.StreamingContext" /> that contains contextual information about the source or destination.</param>
-    /// <PermissionSet>
-    ///   <IPermission class="System.Security.Permissions.FileIOPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Read="*AllFiles*" PathDiscovery="*AllFiles*" />
-    ///   <IPermission class="System.Security.Permissions.SecurityPermission, mscorlib, Version=2.0.3600.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" version="1" Flags="SerializationFormatter" />
-    /// </PermissionSet>
-    public override void GetObjectData(SerializationInfo info, StreamingContext context) {
-        base.GetObjectData(info, context);
-
-        info.AddValue("Response", this.Response);
-    }
-
-    /// <summary>
-    /// Gets or sets the related HTTP response object.
+    /// Gets the HTTP status code of the response.
     /// </summary>
     /// <value>
-    /// The HTTP response.
+    /// The status code, or null when the exception was not built from a response.
     /// </value>
-    public HttpResponseMessage Response { get; private set; }
+    public HttpStatusCode? StatusCode { get; }
+
+    /// <summary>
+    /// Gets a copy of the response and content headers, keyed case-insensitively.
+    /// </summary>
+    /// <value>
+    /// The headers; empty when the exception was not built from a response. Never null.
+    /// </value>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> ResponseHeaders { get; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Gets the HTTP response body as string.
@@ -196,7 +184,7 @@ public class FakturoidException : Exception {
 #pragma warning disable CA1031 // Do not catch general exception types
         } catch (Exception ex) {
             // Deserialization failed
-            if (this.Response != null && (int)this.Response.StatusCode == 422) {
+            if (this.StatusCode == (HttpStatusCode)422) {
                 errors.Add(new KeyValuePair<string, string>("json_parse_on_client_failed", "Error while parsing received body: " + ex.Message));
             }
         }
