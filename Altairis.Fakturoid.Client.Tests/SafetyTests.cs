@@ -208,13 +208,16 @@ public sealed class SafetyTests : TestBase {
     public async Task SAFE_06_DefaultTransport_BoundsItsConnections() {
 #if NETFRAMEWORK
         // The host sets its own limit, which the library leaves alone. An untouched loopback ServicePoint is no baseline:
-        // its limit is a guess (unlimited) until the first connection.
+        // its limit is a guess (unlimited) until the first connection. The System.Net.Http 4.2.0.0 that the SDK copies beside
+        // apps for net461 to net471 (not from the GAC) writes its own limit, ServicePointManager.DefaultConnectionLimit, on every
+        // request of any HttpClientHandler; the one in the GAC (net472 and later) writes only a MaxConnectionsPerServer that was set.
+        var expected = typeof(HttpClientHandler).Assembly.GlobalAssemblyCache ? 37 : ServicePointManager.DefaultConnectionLimit;
         using (var server = new TestServer()) {
             var servicePoint = ServicePointManager.FindServicePoint(server.Root);
             servicePoint.ConnectionLimit = 37;
             await ManyCallsAsync(server, null);
-            Assert.AreEqual(37, servicePoint.ConnectionLimit);
-            Assert.IsLessThanOrEqualTo(37, server.MaxOpen);
+            Assert.AreEqual(expected, servicePoint.ConnectionLimit);
+            Assert.IsLessThanOrEqualTo(expected, server.MaxOpen);
         }
 #else
         using (var server = new TestServer()) {
