@@ -18,7 +18,7 @@ Problems in the Fakturoid service or its API belong to Fakturoid. Never put clie
 
 | Version | Supported |
 | ------- | --------- |
-| 3.4.x   | yes       |
+| 3.5.x   | yes       |
 | older   | no        |
 
 Fixes go into the newest release line and are released from `master`. Upgrade to the newest release.
