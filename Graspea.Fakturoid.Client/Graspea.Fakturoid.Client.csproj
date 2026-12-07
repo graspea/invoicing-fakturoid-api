@@ -8,7 +8,7 @@
 		<Description>Unofficial .NET client for the Fakturoid.cz API v3. An independent fork of Altairis.Fakturoid.Client (originally by Michal A. Valášek, Altairis), maintained by GRASPEA. Not affiliated with or endorsed by Fakturoid or the original author.</Description>
 		<PackageTags>fakturoid;invoicing;accounting;api-client;rest;oauth2</PackageTags>
 		<!-- The last published release; dotnet pack fails on a break against it. -->
-		<PackageValidationBaselineVersion>3.4.0</PackageValidationBaselineVersion>
+		<PackageValidationBaselineVersion>3.5.0</PackageValidationBaselineVersion>
 	</PropertyGroup>
 
 	<!-- A local pack carries the placeholder version 0.0.0, which is below the baseline by definition; a release stamps the real version. -->
